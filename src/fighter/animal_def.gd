@@ -38,3 +38,15 @@ var prop_bat_mult := 1.0
 var swimmer := false
 var heavy_word := ""
 var mouth := Vector2(14, -10)
+## Immune to skunk clouds.
+var stink_immune := false
+## Multiplier on knockback taken from thrown junk (the sheep's wool).
+var prop_kb_mult := 1.0
+## Multiplier on prop throw speed.
+var throw_mult := 1.0
+## Seconds before a thrown prop hits you in which a grab press still catches it.
+var catch_window := 0.2
+## Standing still on the ground trims the knockback it takes.
+var stubborn := false
+## Grabbing it hurts.
+var spiky := false

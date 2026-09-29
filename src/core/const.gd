@@ -19,7 +19,7 @@ const PLAYER_COLORS_DARK: Array[Color] = [
 const TEAM_COLORS: Array[Color] = [Color("e8413c"), Color("3d86ee")]
 const TEAM_NAMES: Array[String] = ["RED BARN", "BLUE BARN"]
 
-const ANIMALS: Array[StringName] = [&"cow", &"ram", &"horse", &"chicken", &"pig", &"goat", &"goose", &"llama", &"bunny", &"frog", &"turkey", &"cat"]
+const ANIMALS: Array[StringName] = [&"cow", &"ram", &"horse", &"chicken", &"pig", &"goat", &"goose", &"llama", &"bunny", &"frog", &"turkey", &"cat", &"sheep", &"skunk", &"possum", &"dog", &"donkey", &"hedgehog"]
 
 const INK := Color("1c1223")
 const CREAM := Color("fff4d6")

@@ -236,6 +236,29 @@ func honk_waves(pos: Vector2, dir: int) -> void:
 		_add(pos, Vector2(cos(a), sin(a)) * randf_range(120.0, 220.0), 0.25, Vector2(2, 1), Color(1, 1, 1, 0.9), 0.0, 4.0)
 
 
+## The sheep's lullaby: soft blue rings and drifting music notes.
+func sleep_wave(pos: Vector2, radius: float) -> void:
+	for i in 3:
+		var r := Ring.new()
+		r.pos = pos
+		r.radius = radius * (0.55 + i * 0.25)
+		r.color = Color("b8c8ff")
+		r.life = 0.45 + i * 0.12
+		r.max_life = r.life
+		_rings.append(r)
+	for i in 6:
+		var a := i * TAU / 6.0 + _rng.randf_range(-0.3, 0.3)
+		text_pop(pos + Vector2(cos(a), sin(a) * 0.6) * radius * 0.6, "~" if i % 2 else "z", Color("dfe6ff"))
+
+
+## Dirt flung backwards by a digging dog.
+func dirt(pos: Vector2, dir: float) -> void:
+	for i in 3:
+		var v := Vector2(dir * _rng.randf_range(60.0, 150.0), _rng.randf_range(-170.0, -60.0))
+		var c := Color("8e5c34") if _rng.randf() < 0.6 else Color("6b4424")
+		_add(pos, v, _rng.randf_range(0.35, 0.6), Vector2(2, 2), c, 520.0, 0.4)
+
+
 func confetti(pos: Vector2, count: int) -> void:
 	var cols := [Color("e8413c"), Color("3d86ee"), Color("3fc35a"), Color("f2c230"), Color.WHITE, Color("ff8ad8")]
 	for i in count:

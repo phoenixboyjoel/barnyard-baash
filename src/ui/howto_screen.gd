@@ -1,8 +1,8 @@
 extends Node2D
-## How to play: controls, the rules of hitting, twelve animals, the party
+## How to play: controls, the rules of hitting, eighteen animals, the party
 ## modes, the junk and the farms.
 
-const PAGES := ["CONTROLS", "HOW TO WIN", "ANIMALS 1", "ANIMALS 2", "MODES", "JUNK", "FARMS"]
+const PAGES := ["CONTROLS", "WINNING", "HERD 1", "HERD 2", "HERD 3", "MODES", "EVENTS", "JUNK", "FARMS"]
 
 var _page := 0
 var _t := 0.0
@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func _show_sprites() -> void:
 	for i in _sprites.size():
-		_sprites[i].visible = (_page == 2 and i < 6) or (_page == 3 and i >= 6)
+		_sprites[i].visible = _page >= 2 and _page <= 4 and int(i / 6) == _page - 2
 
 
 func _process(delta: float) -> void:
@@ -56,7 +56,7 @@ func _line(y: float, text: String, col: Color = Const.CREAM, x: float = 24.0) ->
 func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("2a3a2a"), Color("4a6a3a"))
 	TextDraw.centered(self, Art.font_big, 240.0, 20.0, "HOW TO BAASH", 16, Const.GOLD)
-	var w := 62.0
+	var w := 50.0
 	var x0 := 240.0 - (PAGES.size() * (w + 3.0) - 3.0) * 0.5
 	for i in PAGES.size():
 		var r := Rect2(x0 + i * (w + 3.0), 28, w, 12)
@@ -76,10 +76,14 @@ func _draw() -> void:
 		3:
 			_page_animals(6)
 		4:
-			_page_modes()
+			_page_animals(12)
 		5:
-			_page_junk()
+			_page_modes()
 		6:
+			_page_happenings()
+		7:
+			_page_junk()
+		8:
 			_page_farms()
 	TextDraw.centered(self, Art.font_small, 240.0, 256.0, "< > turn the page    B / ESC back", 8, Color(Const.CREAM, 0.8))
 
@@ -145,35 +149,48 @@ func _page_animals(start: int) -> void:
 func _animal_lines(id: StringName) -> Array:
 	match id:
 		&"cow":
-			return ["HEAVY: stomp sends shockwaves both ways", "AIR HEAVY: cannonball dive, spikes down"]
+			return ["HEAVY: stomp. Shockwaves roll out", "AIR HEAVY: cannonball dive"]
 		&"ram":
 			return ["HEAVY: armored battering charge", "AIR HEAVY: headfirst air dash"]
 		&"horse":
 			return ["HEAVY: huge BACK kick. Face away!", "Fastest runner, longest legs"]
 		&"chicken":
-			return ["HEAVY: peck flurry, fills rattle fast", "AIR HEAVY: egg bomb. 3 air jumps, glide"]
+			return ["HEAVY: peck flurry. Rattles fast", "Egg bombs. 3 air jumps. Glides"]
 		&"pig":
-			return ["HEAVY: belly flop. Very heavy", "AIR HEAVY: ground pound. Fast in mud"]
+			return ["HEAVY: belly flop. Very heavy", "Ground pound. Fast in mud"]
 		&"goat":
-			return ["HEAVY: charging headbutt", "Clings to walls and wall-jumps. Never slips"]
+			return ["HEAVY: charging headbutt", "Wall-jumps and never slips"]
 		&"goose":
-			return ["HEAVY: HONK. A shout that shoves", "GRAB steals what others hold. Swims fast"]
+			return ["HEAVY: HONK. A shout that shoves", "GRAB steals held junk. Swims"]
 		&"llama":
 			return ["HEAVY: spit. Slimed animals slide", "AIR HEAVY: spits straight down"]
 		&"bunny":
-			return ["HEAVY: burrow under, let go to pop up", "AIR HEAVY: stomp and bounce. Huge jumps"]
+			return ["HEAVY: burrow, let go to pop up", "AIR HEAVY: stomp. Huge jumps"]
 		&"frog":
-			return ["HEAVY: tongue grabs animals, junk, walls", "Hold UP for a grapple. Long light reach"]
+			return ["HEAVY: tongue grabs anything", "Aim UP to grapple walls"]
 		&"turkey":
-			return ["HEAVY: puff up huge and bouncy", "Puffed turkeys bounce everyone away"]
+			return ["HEAVY: puff up huge and bouncy", "Puffed up, everyone bounces off"]
 		&"cat":
-			return ["HEAVY: zoomies. Bounces off walls", "Bats junk extra hard. Climbs walls"]
+			return ["HEAVY: zoomies. Bounces off walls", "Bats junk hard. Climbs walls"]
+		&"sheep":
+			return ["HEAVY: lullaby puts foes to sleep", "AIR HEAVY: float. Soft vs junk"]
+		&"skunk":
+			return ["HEAVY: stink cloud. Slow + rattle", "AIR HEAVY: fart jet. Stink-proof"]
+		&"possum":
+			return ["Hold HEAVY: play dead. SURPRISE!", "AIR HEAVY: dead drop. Throws far"]
+		&"dog":
+			return ["HEAVY: dig up junk. Charge: rarer", "AIR HEAVY: fetch dive. Good catch"]
+		&"donkey":
+			return ["Hold HEAVY: soak hits, then BUCK", "Standing still: hard to launch"]
+		&"hedgehog":
+			return ["Hold HEAVY: roll. Let go to stop", "Spike bomb in air. Ouch to grab"]
 	return []
 
 
 func _page_modes() -> void:
 	var modes := [
 		["FREE-FOR-ALL", "Everybody for themselves. Last one standing wins."],
+		["PARTY MIX", "A different party mode every single round."],
 		["TEAMS", "Red Barn vs Blue Barn. No friendly fire from attacks."],
 		["BARNYARD CHAOS", "A random wild rule every round. 15 of them."],
 		["GOLDEN EGG", "Hold the golden egg to score. First to 20. Nobody's out."],
@@ -182,9 +199,26 @@ func _page_modes() -> void:
 	]
 	for i in modes.size():
 		var m: Array = modes[i]
-		var y := 64.0 + i * 26.0
+		var y := 58.0 + i * 25.0
 		TextDraw.draw(self, Art.font_big, Vector2(30, y), m[0], 8, Const.GOLD)
 		TextDraw.draw(self, Art.font_small, Vector2(30, y + 11.0), m[1], 8, Const.CREAM)
+
+
+func _page_happenings() -> void:
+	var evs := [
+		["FARMER'S COMING!", "When he looks, FREEZE. Move and he bags you. Knock others into moving!"],
+		["BARN SHUFFLE", "Everybody swaps places. Poof."],
+		["DINNER TIME", "The bell drags everyone into one big pile."],
+		["KING OF THE HAY", "Stand on the golden hay the longest: extra life and a crown."],
+		["CHICKEN CURSE", "Everybody is a chicken for a while. Bawk."],
+		["LIGHTS OUT / RAINING COWS", "Hayloft, fair and storm blackouts. Cows fall where shadows grow."],
+		["FLOOD / CHICKEN STAMPEDE", "Swim for it. Jump the stampede or get trampled."],
+	]
+	for i in evs.size():
+		var e: Array = evs[i]
+		var y := 58.0 + i * 25.0
+		TextDraw.draw(self, Art.font_big, Vector2(30, y), e[0], 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, Vector2(30, y + 11.0), e[1], 8, Const.CREAM)
 
 
 func _page_junk() -> void:

@@ -14,21 +14,27 @@ const DEFAULT_SETTINGS := {
 	"rumble": true,
 }
 
+## Short, punchy rounds (Stick Fight pacing): one life, first to five.
 const DEFAULT_RULES := {
 	"mode": "ffa",
 	"stage": "random",
-	"rounds_to_win": 3,
-	"stocks": 2,
+	"rounds_to_win": 5,
+	"stocks": 1,
 	"props": 1,
 	"cpu_level": 1,
 	"time_limit": 60,
 	"hazards": true,
+	"events": 1,
 }
 
-const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit"]
+const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events"]
+## Party Mix picks one of these per round.
+const PARTY_MODES := ["ffa", "chaos", "golden_egg", "hot_potato"]
 
 var settings: Dictionary = {}
 var rules: Dictionary = {}
+## The mode actually being played this round (Party Mix changes it every round).
+var round_mode := ""
 var players: Array[Dictionary] = []
 var stats: Array[Dictionary] = []
 var round_wins: Array[int] = [0, 0, 0, 0]
@@ -60,6 +66,11 @@ func _ready() -> void:
 		for k in r:
 			if rules.has(k):
 				rules[k] = int(r[k]) if k in INT_RULES else r[k]
+		# saves from before Barnyard Happenings still hold the old untouched defaults
+		# (3 rounds, 2 lives): move them to the new quick-round pacing once
+		if not r.has("events") and int(rules["rounds_to_win"]) == 3 and int(rules["stocks"]) == 2:
+			rules["rounds_to_win"] = 5
+			rules["stocks"] = 1
 		var rec: Variant = data.get("records", {})
 		if typeof(rec) == TYPE_DICTIONARY:
 			records = rec
@@ -126,7 +137,15 @@ func is_teams() -> bool:
 
 
 func is_chaos() -> bool:
-	return rules.get("mode", "ffa") == "chaos"
+	return mode_id() == "chaos"
+
+
+## The rules mode, except in Party Mix where it is this round's pick.
+func mode_id() -> String:
+	var m := str(rules.get("mode", "ffa"))
+	if m == "party" and round_mode != "":
+		return round_mode
+	return m
 
 
 func slot_color(slot: int) -> Color:
@@ -218,10 +237,10 @@ func start_demo() -> void:
 		var ids := Art.hat_ids()
 		p["hat"] = ids[session_rng.randi() % ids.size()]
 		p["team"] = 0 if i < 2 else 1
-	var modes := ["ffa", "chaos", "golden_egg", "hot_potato", "barn_ball", "teams"]
+	var modes := ["ffa", "chaos", "golden_egg", "hot_potato", "barn_ball", "teams", "party", "party"]
 	rules["mode"] = modes[session_rng.randi() % modes.size()]
 	rules["rounds_to_win"] = 2
-	rules["stocks"] = 2
+	rules["stocks"] = 1
 	rules["stage"] = "random"
 	rules["cpu_level"] = 2
 	go(&"match")

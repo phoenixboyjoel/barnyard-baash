@@ -9,6 +9,9 @@ const ATTACK_COOL := [0.55, 0.32, 0.18]
 const PROP_CHANCE := [0.25, 0.55, 0.8]
 const RECOVER_SKILL := [0.72, 0.93, 1.0]
 const MASH_RATE := [0.25, 0.5, 0.8]
+## Chance per FREEZE that the CPU panics and keeps moving.
+const FREEZE_SLIP := [0.3, 0.1, 0.03]
+const HAY_WANT := [0.4, 0.7, 0.9]
 
 var level := 1
 var rng := RandomNumberGenerator.new()
@@ -31,6 +34,11 @@ var _flubbed_recovery := false
 var _in_recovery := false
 var _stuck_t := 0.0
 var _last_x := 0.0
+var _hold_heavy_until := 0.0
+var _in_freeze := false
+var _freeze_slip := false
+var _hay_seen := false
+var _hay_want := false
 
 
 func _init(p_level: int, seed_value: int) -> void:
@@ -45,6 +53,9 @@ func think(f: Fighter, delta: float) -> InputFrame:
 	_attack_cool = maxf(0.0, _attack_cool - delta)
 	_think -= delta
 	_retarget -= delta
+	if _frozen(f):
+		_move = Vector2.ZERO
+		return _finalize()
 	match f.st:
 		Fighter.St.HELD, Fighter.St.DIZZY:
 			_mash(f)
@@ -57,6 +68,58 @@ func think(f: Fighter, delta: float) -> InputFrame:
 		_:
 			_play(f, delta)
 	return _finalize()
+
+
+## FARMER'S COMING: stop dead once the farmer looks, unless this CPU panics.
+func _frozen(f: Fighter) -> bool:
+	var hp: Happenings = f.arena.happenings if f.arena != null else null
+	if hp == null or not is_instance_valid(hp):
+		_in_freeze = false
+		return false
+	if hp.freeze_soon() and level > 0 and f.st != Fighter.St.HELD:
+		return true
+	if not hp.freeze_live():
+		_in_freeze = false
+		return false
+	if not _in_freeze:
+		_in_freeze = true
+		_freeze_slip = rng.randf() < FREEZE_SLIP[level]
+	if _freeze_slip:
+		return false
+	return hp.freeze_t() > REACT[level] * 0.6 and f.st != Fighter.St.HELD
+
+
+## Barnyard Happenings the CPU reacts to: falling cows, stampedes, the hay crown.
+## Returns true when it set the input.
+func _event_play(f: Fighter, delta: float) -> bool:
+	var hp: Happenings = f.arena.happenings
+	if hp == null or not is_instance_valid(hp):
+		return false
+	var ed := hp.danger_for(f)
+	if ed == 2:
+		if f.is_on_floor() and rng.randf() < 0.25 + 0.3 * level:
+			_tap(InputFrame.JUMP)
+	elif ed != 0 and (level > 0 or rng.randf() < 0.5):
+		_move.x = ed
+		return true
+	var hz := hp.hay_zone()
+	if hz.size.x <= 0.0:
+		_hay_seen = false
+		return false
+	if not _hay_seen:
+		_hay_seen = true
+		_hay_want = rng.randf() < HAY_WANT[level]
+	if not _hay_want:
+		return false
+	var on_zone := f.is_on_floor() and hz.grow_individual(0.0, 10.0, 0.0, 3.0).has_point(f.global_position)
+	if on_zone:
+		if target != null and target.global_position.distance_to(f.global_position) < 40.0:
+			_engage(f, delta)
+		else:
+			_move.x = signf(hz.get_center().x - f.global_position.x) * 0.3 if absf(hz.get_center().x - f.global_position.x) > 10.0 else 0.0
+		return true
+	_seek(f, Vector2(hz.get_center().x, hz.position.y), 8.0)
+	return true
 
 
 func _finalize() -> InputFrame:
@@ -142,6 +205,8 @@ func _play(f: Fighter, delta: float) -> void:
 		if f.is_on_floor():
 			_tap(InputFrame.JUMP)
 		_hold(InputFrame.JUMP)
+		return
+	if _event_play(f, delta):
 		return
 	if _mode_play(f, delta):
 		return
@@ -439,11 +504,27 @@ func _engage(f: Fighter, delta: float) -> void:
 		_charge_hold -= delta
 
 
-## Animal-specific tricks: ranged spit and tongue, burrow ambush, honk, puff, zoomies.
+## Animal-specific tricks: ranged spit and tongue, burrow ambush, honk, puff,
+## zoomies, lullaby, stink, playing dead, digging, planting, rolling.
 func _special_play(f: Fighter, dx: float, dy: float, dir: int, aligned: bool, _delta: float) -> bool:
 	if f.burrowed:
 		_move.x = dir
 		if absf(dx) > 8.0:
+			_hold(InputFrame.HEAVY)
+		return true
+	if f.playing_dead or f.planted:
+		_move = Vector2.ZERO
+		if f.move_t < _hold_heavy_until:
+			_hold(InputFrame.HEAVY)
+		return true
+	if f.balled and f.st == Fighter.St.ATTACK:
+		# keep rolling while the floor ahead holds and the target is not behind us
+		var clear := true
+		for d: float in [18.0, 36.0, 56.0]:
+			if _rect_under(f.arena, f.global_position + Vector2(f.facing * (f.body_w() * 0.5 + d), -2.0), 60.0).is_empty():
+				clear = false
+		var past := target != null and (target.global_position.x - f.global_position.x) * f.facing < -30.0
+		if (clear or rng.randf() < 0.1 - 0.04 * level) and not past:
 			_hold(InputFrame.HEAVY)
 		return true
 	if _attack_cool > 0.0 or not f.is_on_floor():
@@ -484,6 +565,49 @@ func _special_play(f: Fighter, dx: float, dy: float, dir: int, aligned: bool, _d
 			if aligned and adx > 24.0 and adx < 110.0 and rng.randf() < 0.04 * (level + 1):
 				_move.x = dir
 				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.5
+				return true
+		&"sheep":
+			if f.ability_cool <= 0.0 and adx < 60.0 and absf(dy) < 30.0 and rng.randf() < 0.06 * (level + 1):
+				_tap(InputFrame.HEAVY)
+				if level >= 1 and rng.randf() < 0.4:
+					_charge_hold = rng.randf_range(0.2, 0.5)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"skunk":
+			if f.ability_cool <= 0.0 and aligned and adx < 70.0 and adx > 12.0 and rng.randf() < 0.05 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"possum":
+			if f.ability_cool <= 0.0 and adx < 46.0 and absf(dy) < 24.0 and target != null and target.st == Fighter.St.NORMAL and rng.randf() < 0.035 * (level + 1):
+				_hold(InputFrame.HEAVY)
+				_hold_heavy_until = rng.randf_range(0.8, 1.8)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"dog":
+			var live := 0
+			for p in f.arena.props:
+				if is_instance_valid(p):
+					live += 1
+			if f.ability_cool <= 0.0 and f.held_prop == null and live < 6 and adx > 50.0 and rng.randf() < 0.06 * (level + 1):
+				_tap(InputFrame.HEAVY)
+				if rng.randf() < 0.4:
+					_charge_hold = rng.randf_range(0.3, 0.8)
+				_attack_cool = ATTACK_COOL[level] * 2.5
+				return true
+		&"donkey":
+			var threat := target != null and (target.st == Fighter.St.ATTACK or target.launched)
+			if f.ability_cool <= 0.0 and adx < 36.0 and absf(dy) < 22.0 and (threat or rng.randf() < 0.02) and rng.randf() < 0.1 * (level + 1):
+				_hold(InputFrame.HEAVY)
+				_hold_heavy_until = rng.randf_range(0.35, 0.9)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"hedgehog":
+			if aligned and adx > 30.0 and adx < 130.0 and _ground_ahead(f, dir) and rng.randf() < 0.04 * (level + 1):
+				_move.x = dir
+				_hold(InputFrame.HEAVY)
 				_attack_cool = ATTACK_COOL[level] * 2.5
 				return true
 		&"bunny":
@@ -589,6 +713,10 @@ func _recover(f: Fighter) -> void:
 	var far := absf(gx - pos.x) > 60.0
 	if f.def.id == &"frog" and f.st == Fighter.St.NORMAL and f.air_jumps_left == 0 and not is_instance_valid(f.tongue):
 		_move = Vector2(signf(gx - pos.x), -1.0)
+		_tap(InputFrame.HEAVY)
+		return
+	if (f.def.id == &"sheep" or f.def.id == &"skunk") and f.st == Fighter.St.NORMAL and f.air_jumps_left == 0 and not f.air_special_used and f.velocity.y > 0.0 and below_top:
+		_move.x = signf(gx - pos.x)
 		_tap(InputFrame.HEAVY)
 		return
 	if f.def.id == &"ram" and not f.air_special_used and far and absf(pos.y - r.position.y) < 50.0 and f.st == Fighter.St.NORMAL:

@@ -37,7 +37,7 @@ func on_round_start() -> void:
 	if not m.modifier.is_empty():
 		banner(str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.25)
 		Events.modifier_announced.emit(m.modifier["id"])
-	elif m.mode.id != &"brawl" and Game.round_number == 1:
+	elif m.mode.id != &"brawl" and (Game.round_number == 1 or str(Game.rules.get("mode", "")) == "party"):
 		banner(m.mode.display_name, m.mode.description, Const.GOLD, 1.8)
 	else:
 		banner(title, m.stage.display_name + "  -  " + sub, Const.CREAM, 1.25)

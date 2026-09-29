@@ -134,6 +134,13 @@ func _move_frame(anim: StringName) -> void:
 			if f.move["special"] == "flurry" or f.move["special"] == "ram_charge":
 				p2 = fmod(f.move_t * 8.0, 1.0)
 			idx = wind + int(p2 * act)
+		Fighter.Ph.RECOVERY:
+			# the dog's "look what I found" and the donkey's double buck play after the special
+			if f.move["special"] == "dig" or f.move["special"] == "stubborn":
+				var p3 := clampf(f.move_t / maxf(0.001, float(f.move["recovery"])), 0.0, 0.999)
+				idx = wind + int(p3 * 1.25 * act) if p3 < 0.8 else mini(wind + act, n - 1)
+			else:
+				idx = mini(wind + act, n - 1)
 		_:
 			idx = mini(wind + act, n - 1)
 	_set_frame(anim, idx)
@@ -146,8 +153,12 @@ func tick(delta: float) -> void:
 	_wiggle_t = maxf(0.0, _wiggle_t - delta)
 	scale.x = float(f.facing) * f.size_mult
 	scale.y = f.size_mult
-	visible = f.st != Fighter.St.KO
+	visible = f.st != Fighter.St.KO and not f.bagged
 	var st := f.st
+	var sp := _special_anim()
+	if sp != &"":
+		_play(sp)
+		st = -1
 	match st:
 		Fighter.St.SPAWN:
 			_play(&"idle")
@@ -198,6 +209,10 @@ func tick(delta: float) -> void:
 	if has_sheet:
 		if f.slimed_t > 0.0:
 			sprite.modulate = Color(0.72, 1.15, 0.62)
+		elif f.stinky_t > 0.0:
+			sprite.modulate = Color(0.86, 1.04, 0.68)
+		elif f.asleep:
+			sprite.modulate = Color(0.85, 0.88, 1.08)
 		elif f.confused_t > 0.0:
 			sprite.modulate = Color(1.05, 0.95, 1.2)
 		else:
@@ -223,6 +238,30 @@ func tick(delta: float) -> void:
 			_ghost_t = 0.035
 			_spawn_ghost()
 	queue_redraw()
+
+
+## Status and signature-move animations that override the state animation.
+func _special_anim() -> StringName:
+	if not has_sheet:
+		return &""
+	var cand := &""
+	if f.st == Fighter.St.DIZZY and f.asleep:
+		cand = &"sleep"
+	elif f.surprise_t > 0.0 and f.st != Fighter.St.HITSTUN:
+		cand = &"surprise"
+	elif f.playing_dead:
+		cand = &"dead"
+	elif f.planted:
+		cand = &"plant"
+	elif f.balled:
+		cand = &"ball"
+	elif f.st == Fighter.St.ATTACK and not f.move.is_empty() and str(f.move["special"]) == "dig" and f.phase == Fighter.Ph.ACTIVE:
+		cand = &"dig"
+	elif f.st == Fighter.St.NORMAL and f.float_t > 0.0 and not f.is_on_floor():
+		cand = &"float"
+	if cand != &"" and sprite.sprite_frames.has_animation(cand):
+		return cand
+	return &""
 
 
 ## Big hits knock the hat off; it tumbles away and comes back on respawn.
@@ -315,6 +354,11 @@ func _draw_overlays() -> void:
 			var qa := _time * 4.0 + i * PI
 			var qp := Vector2(cos(qa) * 7.0, -h - 8.0 + sin(qa) * 2.0)
 			draw_string(Art.font_small, qp + Vector2(-2, 3), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd23a"))
+	if f.stinky_t > 0.0 and f.st != Fighter.St.KO:
+		for i in 3:
+			var sy := -h - 2.0 - fmod(_time * 16.0 + i * 5.0, 12.0)
+			var sxp := (i - 1) * 5.0 + sin(_time * 9.0 + i * 2.0) * 1.5
+			draw_rect(Rect2(Vector2(sxp, sy).round(), Vector2(1, 2)), Color(0.72, 0.92, 0.4, 0.85))
 	if f.slimed_t > 0.0 and f.st != Fighter.St.KO:
 		var dy := fmod(_time * 20.0, 6.0)
 		draw_rect(Rect2(-3.0, -h * 0.4 + dy, 1.0, 2.0), Color("b8f07a"))
@@ -323,7 +367,12 @@ func _draw_overlays() -> void:
 		return
 	var sx := signf(scale.x) if scale.x != 0.0 else 1.0
 	var top := -h - 6.0
-	if f.st == Fighter.St.DIZZY or (f.dizzy_pending and f.st != Fighter.St.KO):
+	if f.asleep and f.st == Fighter.St.DIZZY:
+		for i in 3:
+			var k := fmod(_time * 0.9 + i / 3.0, 1.0)
+			var zp := Vector2((4.0 + k * 8.0) * sx, top + 4.0 - k * 14.0)
+			draw_string(Art.font_small, zp.round(), "z" if i != 1 else "Z", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.85, 0.9, 1.0, 1.0 - k))
+	elif f.st == Fighter.St.DIZZY or (f.dizzy_pending and f.st != Fighter.St.KO):
 		for i in 3:
 			var a := _time * 6.0 + i * TAU / 3.0
 			var p := Vector2(cos(a) * 8.0, top + sin(a) * 2.5)

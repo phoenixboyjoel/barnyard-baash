@@ -1,10 +1,11 @@
 extends Node2D
 ## Match rules. Any controller can drive it. Remembered between sessions.
 
-const MODES := ["ffa", "teams", "chaos", "golden_egg", "barn_ball", "hot_potato"]
-const MODE_NAMES := ["FREE-FOR-ALL", "TEAMS", "BARNYARD CHAOS", "GOLDEN EGG", "BARN BALL", "HOT POTATO"]
+const MODES := ["ffa", "party", "teams", "chaos", "golden_egg", "barn_ball", "hot_potato"]
+const MODE_NAMES := ["FREE-FOR-ALL", "PARTY MIX", "TEAMS", "BARNYARD CHAOS", "GOLDEN EGG", "BARN BALL", "HOT POTATO"]
 const MODE_DESC := [
 	"Every animal for itself. Last one standing takes the round.",
+	"A different party mode every round: brawl, chaos, golden egg, hot potato.",
 	"Red Barn versus Blue Barn. Your own attacks never hit your team.",
 	"Free-for-all with a random wild rule every round.",
 	"Keep-away. Hold the golden egg to score. Nobody is ever out.",
@@ -27,7 +28,8 @@ const STAGE_DESC := [
 const TIMERS := [0, 60, 90, 120]
 const PROPS := ["OFF", "SOME", "LOTS", "CHAOS"]
 const CPU := ["EASY", "NORMAL", "HARD"]
-const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "props", "hazards", "cpu", "go"]
+const EVENTS := ["OFF", "SOME", "LOTS"]
+const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "props", "hazards", "events", "cpu", "go"]
 
 var _sel := 0
 var _t := 0.0
@@ -56,6 +58,8 @@ func _row_value(key: String) -> String:
 			return PROPS[clampi(int(r["props"]), 0, 3)]
 		"hazards":
 			return "ON" if r["hazards"] else "OFF"
+		"events":
+			return EVENTS[clampi(int(r.get("events", 1)), 0, 2)]
 		"cpu":
 			return CPU[clampi(int(r["cpu_level"]), 0, 2)]
 	return ""
@@ -63,7 +67,7 @@ func _row_value(key: String) -> String:
 
 func _row_label(key: String) -> String:
 	return {"mode": "MODE", "stage": "STAGE", "rounds": "ROUNDS TO WIN", "stocks": "LIVES PER ROUND", "timer": "ROUND TIMER",
-		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
+		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
 
 
 func _row_desc(key: String) -> String:
@@ -87,6 +91,8 @@ func _row_desc(key: String) -> String:
 			return "How much throwable junk falls from the hayloft."
 		"hazards":
 			return "Tractors, hoses, lanterns and wind."
+		"events":
+			return "Mid-round surprises: FARMER'S COMING, raining cows, lights out..."
 		"cpu":
 			return "How hard the computer animals try."
 		"go":
@@ -112,6 +118,8 @@ func _change(key: String, d: int) -> void:
 			r["props"] = (int(r["props"]) + d + 4) % 4
 		"hazards":
 			r["hazards"] = not bool(r["hazards"])
+		"events":
+			r["events"] = (int(r.get("events", 1)) + d + 3) % 3
 		"cpu":
 			r["cpu_level"] = (int(r["cpu_level"]) + d + 3) % 3
 	Audio.sfx("ui_move")
@@ -151,7 +159,7 @@ func _draw() -> void:
 		var x := fmod(i * 53.0 + _t * 8.0, 520.0) - 20.0
 		draw_rect(Rect2(x, 20 + (i * 37) % 200, 2, 2), Color(1, 1, 1, 0.15))
 	TextDraw.centered(self, Art.font_big, 240.0, 30.0, "HOUSE RULES", 16, Const.GOLD)
-	var r := Rect2(96, 42, 288, 160)
+	var r := Rect2(96, 42, 288, 176)
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
@@ -166,7 +174,7 @@ func _draw() -> void:
 			continue
 		UiKit.option_row(self, y, _row_label(key), _row_value(key), i == _sel, 112.0, 368.0)
 	var desc := _row_desc(ROWS[_sel])
-	TextDraw.centered(self, Art.font_small, 240.0, 218.0, desc, 8, Color(Const.CREAM, 0.9))
+	TextDraw.centered(self, Art.font_small, 240.0, 232.0, desc, 8, Color(Const.CREAM, 0.9))
 	var x := 118.0
 	x += UiKit.generic_hint(self, Vector2(x, 252.0), "A", "ENTER", "SELECT", Const.CREAM) + 16.0
 	UiKit.generic_hint(self, Vector2(x, 252.0), "B", "ESC", "BACK", Const.CREAM)

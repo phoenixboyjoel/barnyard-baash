@@ -108,6 +108,44 @@ var in_water := false
 var tongue: Node = null
 var base_size := 1.0
 var speed_bonus := 1.0
+## Sheep lullaby: an asleep animal is DIZZY with this flag; the next hit wakes it harder.
+var asleep := false
+var sleep_immune := 0.0
+var _snore_t := 0.0
+## Sheep wool cloud: floaty slow fall.
+var float_t := 0.0
+## Skunk clouds: slower, coughing, rattle creeps up.
+var stinky_t := 0.0
+var _cough_t := 0.0
+## Possum: lying there. Touch her and find out.
+var playing_dead := false
+var _sniff_t := 0.0
+var surprise_t := 0.0
+## Shared cooldown for the new animals' heavies.
+var ability_cool := 0.0
+## Donkey: hooves planted, soaking hits for the buck.
+var planted := false
+var _absorbed := 0
+var _still_t := 0.0
+## Hedgehog: rolled into a ball.
+var balled := false
+var _roll_speed := 0.0
+var _hop_cool := 0.0
+## Dog: props this dog dug up and the charge of the current dig.
+var dug: Array = []
+var _dig_charge := 0.0
+## Held by a Barnyard Happening (the farmer's hand): physics and input are off.
+var event_lock := false
+## Stuffed in the farmer's sack: hidden until the knockout.
+var bagged := false
+## Won KING OF THE HAY: wears the crown and is a little harder to launch.
+var crowned := false
+## Chicken Curse: the real animal while polymorphed.
+var _orig_def: AnimalDef = null
+var _orig_skin := 0
+
+const DIG_COMMON := {&"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1}
+const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1}
 
 var visual: FighterVisual
 var _shape: CollisionShape2D
@@ -137,6 +175,42 @@ func setup(p_slot: int, p_def: AnimalDef, p_skin: int, p_device: String, p_team:
 	add_child(visual)
 	visual.setup(self)
 	air_jumps_left = def.air_jumps
+
+
+## Chicken Curse and friends: become another animal until unpolymorph().
+func polymorph(animal: StringName) -> void:
+	if _orig_def == null:
+		_orig_def = def
+		_orig_skin = skin
+	_cancel_all()
+	if puff_t > 0.0:
+		puff_t = 0.0
+	def = Animals.get_def(animal)
+	skin = 0
+	_rebuild_body()
+
+
+func unpolymorph() -> void:
+	if _orig_def == null:
+		return
+	_cancel_all()
+	if puff_t > 0.0:
+		puff_t = 0.0
+	def = _orig_def
+	skin = _orig_skin
+	_orig_def = null
+	_rebuild_body()
+
+
+func _rebuild_body() -> void:
+	set_size_mult(base_size)
+	air_jumps_left = def.air_jumps
+	var was_lost := visual.hat_lost
+	visual.queue_free()
+	visual = FighterVisual.new()
+	add_child(visual)
+	visual.setup(self)
+	visual.hat_lost = was_lost
 
 
 func set_size_mult(m: float) -> void:
@@ -178,7 +252,7 @@ func is_alive() -> bool:
 
 
 func hittable_by(attacker_slot: int) -> bool:
-	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0 or burrowed:
+	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0 or burrowed or event_lock:
 		return false
 	if attacker_slot >= 0 and attacker_slot != slot and Game.same_team(attacker_slot, slot):
 		return false
@@ -189,6 +263,9 @@ func hittable_by(attacker_slot: int) -> bool:
 
 func _physics_process(delta: float) -> void:
 	if arena == null or st == St.KO:
+		return
+	if event_lock:
+		visual.tick(delta)
 		return
 	_read_input(delta)
 	_timers(delta)
@@ -212,7 +289,7 @@ func _physics_process(delta: float) -> void:
 	if st == St.HELD or st == St.SPAWN or st == St.KO:
 		visual.tick(delta)
 		return
-	var ext: Vector2 = arena.stage.external_force(self)
+	var ext: Vector2 = arena.stage.external_force(self) + arena.event_force(self)
 	if ext != Vector2.ZERO:
 		velocity += ext * delta
 	_pre_vel = velocity
@@ -248,6 +325,22 @@ func _timers(delta: float) -> void:
 	slimed_t = maxf(0.0, slimed_t - delta)
 	confused_t = maxf(0.0, confused_t - delta)
 	puff_cool = maxf(0.0, puff_cool - delta)
+	sleep_immune = maxf(0.0, sleep_immune - delta)
+	ability_cool = maxf(0.0, ability_cool - delta)
+	surprise_t = maxf(0.0, surprise_t - delta)
+	_hop_cool = maxf(0.0, _hop_cool - delta)
+	if float_t > 0.0:
+		float_t -= delta
+	if stinky_t > 0.0:
+		stinky_t -= delta
+		rattle = minf(rattle + 0.9 * delta * arena.rattle_mult, RATTLE_MAX)
+		rattle_idle = 0.0
+		if rattle >= RATTLE_MAX - 0.01 and st != St.DIZZY:
+			dizzy_pending = true
+		_cough_t -= delta
+		if _cough_t <= 0.0:
+			_cough_t = randf_range(0.9, 1.6)
+			Audio.sfx("cough", -9.0, randf_range(0.9, 1.25))
 	if puff_t > 0.0:
 		puff_t -= delta
 		if puff_t <= 0.0:
@@ -275,6 +368,11 @@ func _tick_spawn(delta: float) -> void:
 
 func _tick_normal(delta: float) -> void:
 	var on_floor := is_on_floor()
+	if def.stubborn:
+		if on_floor and absf(inp.move.x) < 0.2 and absf(velocity.x) < 10.0:
+			_still_t += delta
+		else:
+			_still_t = 0.0
 	_update_wall(on_floor)
 	_horizontal(delta, 1.0, true)
 	_gravity(delta, 1.0)
@@ -313,6 +411,8 @@ func _horizontal(delta: float, control: float, can_turn: bool) -> void:
 		speed *= 1.25 if def.swimmer else 0.65
 		accel *= 0.7
 	speed *= speed_bonus
+	if stinky_t > 0.0:
+		speed *= 0.7
 	if held_fighter != null:
 		speed *= 0.85
 	if mx != 0.0:
@@ -355,6 +455,9 @@ func _gravity(delta: float, g_scale: float) -> void:
 		max_fall = 55.0
 		if inp.held[InputFrame.JUMP]:
 			velocity.y = move_toward(velocity.y, -95.0, 500.0 * delta)
+	if float_t > 0.0 and st == St.NORMAL:
+		velocity.y -= g * 0.86 * delta
+		max_fall = 36.0
 	velocity.y = minf(velocity.y, max_fall)
 
 
@@ -468,6 +571,9 @@ func _try_grab() -> bool:
 				return true
 	for f in arena.fighters:
 		if f != self and f.st == St.DIZZY and reach.intersects(f.hurt_rect()):
+			if f.def.spiky:
+				_pricked_by(f)
+				return true
 			_grab_fighter(f)
 			return true
 	var best: Prop = null
@@ -501,6 +607,9 @@ func _grab_fighter(f: Fighter) -> void:
 	f.velocity = Vector2.ZERO
 	f.dizzy_t = 0.0
 	f.dizzy_pending = false
+	if f.asleep:
+		f.asleep = false
+		f.sleep_immune = 3.0
 	Audio.sfx("grab")
 	Juice.shake(0.12)
 	Events.fighter_grabbed.emit(slot, f.slot)
@@ -544,7 +653,7 @@ func aim_dir() -> Vector2:
 
 func _throw(charge: float) -> void:
 	var dir := aim_dir()
-	var spd := lerpf(THROW_MIN, THROW_MAX, clampf(charge, 0.0, 1.0))
+	var spd := lerpf(THROW_MIN, THROW_MAX, clampf(charge, 0.0, 1.0)) * def.throw_mult
 	grab_charging = false
 	grab_charge = 0.0
 	if held_prop != null:
@@ -575,7 +684,7 @@ func can_catch() -> bool:
 		return false
 	if st != St.NORMAL and st != St.ATTACK:
 		return false
-	return arena.time - grab_press_time < CATCH_WINDOW
+	return arena.time - grab_press_time < def.catch_window
 
 
 func catch_prop(p: Prop) -> void:
@@ -679,9 +788,46 @@ func _tick_dizzy(delta: float) -> void:
 		dizzy_t -= 0.075
 	velocity.x = move_toward(velocity.x, 0.0, def.ground_friction * delta)
 	_gravity(delta, 1.0)
+	if asleep:
+		_snore_t -= delta
+		if _snore_t <= 0.0:
+			_snore_t = 1.5
+			Audio.sfx("snore", -10.0, randf_range(0.9, 1.15))
 	if dizzy_t <= 0.0:
 		st = St.NORMAL
-		rattle = 0.0
+		if asleep:
+			_wake(false)
+		else:
+			rattle = 0.0
+
+
+## Put to sleep by a lullaby. Sleeping animals are grabbable like dizzy ones.
+func fall_asleep(dur: float, by_slot: int) -> bool:
+	if st == St.KO or st == St.HELD or st == St.SPAWN or st == St.THROWN or invuln > 0.0 or burrowed or playing_dead or sleep_immune > 0.0:
+		return false
+	_cancel_all()
+	st = St.DIZZY
+	asleep = true
+	dizzy_t = dur
+	dizzy_pending = false
+	_snore_t = 0.5
+	velocity.x *= 0.3
+	if by_slot >= 0 and by_slot != slot:
+		last_attacker = by_slot
+		last_attacker_time = arena.time
+	arena.fx.text_pop(center() + Vector2(0, -16), "ZZZ...", Color("b8c8ff"))
+	Events.fighter_slept.emit(by_slot, slot)
+	return true
+
+
+func _wake(rude: bool) -> void:
+	asleep = false
+	sleep_immune = 3.0
+	Audio.sfx("wake_up", -4.0 if rude else -8.0)
+	if rude:
+		arena.fx.text_pop(center() + Vector2(0, -22), "RUDE AWAKENING!", Color("ff8ab0"), true)
+	else:
+		arena.fx.text_pop(center() + Vector2(0, -16), "HUH?!", Const.CREAM)
 
 
 func _become_dizzy() -> void:
@@ -703,7 +849,9 @@ func _start_attack(heavy: bool) -> void:
 	if not def.moves.has(key):
 		return
 	var m: Dictionary = def.moves[key]
-	if m["special"] == "air_dash" and air_special_used:
+	if (m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet") and air_special_used:
+		return
+	if m["special"] in ["lullaby", "stink_bomb", "play_dead", "dig", "stubborn"] and ability_cool > 0.0:
 		return
 	if m["special"] == "egg_bomb" and is_instance_valid(egg_out):
 		key = "light_air"
@@ -730,7 +878,7 @@ func _start_attack(heavy: bool) -> void:
 		Audio.loop_start("charge%d" % slot, "charge", -8.0)
 	else:
 		phase = Ph.STARTUP
-	if m["special"] == "air_dash":
+	if m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet":
 		air_special_used = true
 	if m["special"] == "ground_pound" or m["special"] == "dive":
 		velocity = Vector2(velocity.x * 0.4, minf(velocity.y, 0.0) * 0.3)
@@ -743,7 +891,7 @@ func _tick_attack(delta: float) -> void:
 	var owns_vertical := false
 	if m["air"]:
 		_horizontal(delta, 0.75, false)
-	elif phase != Ph.ACTIVE or not (special in ["ram_charge", "zoomies", "burrow"]):
+	elif phase != Ph.ACTIVE or not (special in ["ram_charge", "zoomies", "burrow", "spin_ball"]):
 		velocity.x = move_toward(velocity.x, 0.0, def.ground_friction * 0.8 * delta)
 	match phase:
 		Ph.CHARGE:
@@ -797,7 +945,7 @@ func _tick_attack(delta: float) -> void:
 		elif inp.pressed[InputFrame.HEAVY]:
 			attack_buf = ATTACK_BUFFER
 			attack_buf_heavy = true
-	if m["air"] and on_floor and phase != Ph.LANDING and not (special in ["dive", "ground_pound", "egg_bomb", "goose_dive", "bunny_stomp", "pounce", "tongue"]):
+	if m["air"] and on_floor and phase != Ph.LANDING and not (special in ["dive", "ground_pound", "egg_bomb", "goose_dive", "bunny_stomp", "pounce", "tongue", "dead_drop", "fetch_dive", "spike_bomb"]):
 		phase = Ph.LANDING
 		move_t = 0.0
 		landing_len = float(m["landing_lag"])
@@ -812,12 +960,16 @@ func _begin_active() -> void:
 	Audio.sfx(str(m["sfx"]), -3.0 if m["heavy"] else -6.0)
 	if m["heavy"] and def.voice_attack != "" and randf() < 0.55:
 		Audio.sfx_variant(def.voice_attack, def.voice_attack_count, -5.0, 0.08, "Voice")
-		if def.heavy_word != "" and special != "honk" and special != "puff":
+		if def.heavy_word != "" and not (special in ["honk", "puff", "lullaby", "stink_bomb", "play_dead", "dig", "stubborn"]):
 			arena.fx.text_pop(center() + Vector2(facing * 10.0, -20.0), def.heavy_word, Color.WHITE)
 	var lunge: Vector2 = m["lunge"]
 	if lunge != Vector2.ZERO:
 		velocity.x = facing * lunge.x * (1.0 + 0.3 * charge_pct)
 	armor = bool(m["armor"])
+	if special != "" and Game.autotest.has("autotest"):
+		var sl: Dictionary = arena.special_log.get(slot, {})
+		sl[special] = int(sl.get(special, 0)) + 1
+		arena.special_log[slot] = sl
 	match special:
 		"stomp":
 			var life := 0.2 + 0.28 * charge_pct
@@ -886,6 +1038,48 @@ func _begin_active() -> void:
 			velocity.x = facing * 360.0
 		"pounce":
 			velocity = Vector2(facing * 300.0, 200.0)
+		"lullaby":
+			_lullaby()
+		"wool_cloud":
+			float_t = 1.6
+			velocity.y = minf(velocity.y, -60.0)
+			arena.fx.poof(center())
+		"stink_bomb":
+			arena.spawn_stink(self, global_position + Vector2(facing * 20.0, -10.0), 30.0 + 16.0 * charge_pct, 4.0 + 1.5 * charge_pct)
+			ability_cool = 3.0
+			arena.fx.text_pop(center() + Vector2(facing * 16.0, -20.0), "PEE-YEW!", Color("b8f07a"), true)
+		"fart_jet":
+			velocity = Vector2(facing * 150.0, -400.0)
+			arena.spawn_stink(self, global_position + Vector2(-facing * 4.0, 2.0), 18.0, 1.6)
+			arena.fx.text_pop(center() + Vector2(0, 12), "PFFT!", Color("b8f07a"))
+		"play_dead":
+			playing_dead = true
+			_sniff_t = 0.0
+			active_len = 99.0
+			velocity.x *= 0.3
+			arena.fx.text_pop(center() + Vector2(0, -16), "X_X", Const.CREAM)
+		"dead_drop":
+			velocity = Vector2(velocity.x * 0.3, 480.0)
+		"dig":
+			active_len = 0.4 + 0.3 * charge_pct
+			_dig_charge = charge_pct
+		"fetch_dive":
+			velocity = Vector2(facing * 260.0, 240.0)
+		"stubborn":
+			planted = true
+			armor = true
+			_absorbed = 0
+			active_len = 99.0
+			velocity.x = 0.0
+			arena.fx.text_pop(center() + Vector2(0, -18), "NOPE.", Const.CREAM, true)
+		"spin_ball":
+			balled = true
+			active_len = 1.6
+			_roll_speed = 340.0
+			velocity.x = facing * _roll_speed
+		"spike_bomb":
+			balled = true
+			velocity = Vector2(velocity.x * 0.4, 420.0)
 
 
 func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
@@ -972,7 +1166,194 @@ func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
 			if int(move_t * 14.0) != int((move_t - _delta) * 14.0):
 				arena.fx.dust(global_position, 1)
 			return false
+		"play_dead":
+			velocity.x = move_toward(velocity.x, 0.0, def.ground_friction * _delta)
+			rattle = maxf(0.0, rattle - 1.2 * _delta)
+			var near: Fighter = null
+			var r := hurt_rect().grow(5.0)
+			for o in arena.fighters:
+				if o != self and o.hittable_by(slot) and r.intersects(o.hurt_rect()):
+					near = o
+			if near != null:
+				_sniff_t += _delta
+				if _sniff_t > 0.45:
+					_surprise(near)
+					return false
+			else:
+				_sniff_t = 0.0
+			if (move_t > 0.4 and not inp.held[InputFrame.HEAVY]) or move_t > 2.2:
+				_get_up()
+			return false
+		"dead_drop":
+			velocity.y = 480.0
+			if on_floor and move_t > 0.02:
+				_land_quick(float(move["landing_lag"]))
+				arena.fx.text_pop(center() + Vector2(0, -14), "BONK!", Const.CREAM)
+			return true
+		"dig":
+			if int(move_t * 20.0) != int((move_t - _delta) * 20.0):
+				arena.fx.dirt(global_position + Vector2(-facing * 6.0, -2.0), -facing)
+			return false
+		"fetch_dive":
+			velocity = Vector2(facing * 260.0, 240.0)
+			if held_prop == null:
+				var reach := hurt_rect().grow(6.0)
+				for p in arena.props:
+					if is_instance_valid(p) and (p.can_pickup() or p.pst == Prop.PSt.THROWN) and reach.intersects(p.rect()):
+						p.pick_up(self)
+						held_prop = p
+						Audio.sfx("catch")
+						arena.fx.text_pop(center() + Vector2(0, -16), "FETCH!", Const.GOLD, true)
+						phase = Ph.RECOVERY
+						move_t = 0.0
+						velocity = Vector2(facing * 80.0, -160.0)
+						return true
+			if on_floor and move_t > 0.02:
+				_land_quick(float(move["landing_lag"]))
+			return true
+		"stubborn":
+			velocity.x = 0.0
+			if (move_t > 0.3 and not inp.held[InputFrame.HEAVY]) or move_t > 1.3:
+				_buck()
+			return false
+		"spin_ball":
+			# rolls while HEAVY is held (at least 0.25 s); let go to uncurl
+			if move_t > 0.25 and not inp.held[InputFrame.HEAVY]:
+				_end_active()
+				return false
+			velocity.x = facing * _roll_speed
+			if move_t > 0.03 and is_on_wall():
+				facing = -facing
+				velocity.x = facing * _roll_speed
+				hit_groups.clear()
+				Audio.sfx("bounce", -4.0)
+				arena.fx.dust(global_position + Vector2(-facing * 6.0, -4.0), 4)
+				Juice.shake(0.12)
+			if on_floor and inp.pressed[InputFrame.JUMP] and _hop_cool <= 0.0:
+				velocity.y = -250.0
+				_hop_cool = 0.25
+				Audio.sfx("jump", -6.0)
+			if on_floor and int(move_t * 14.0) != int((move_t - _delta) * 14.0):
+				arena.fx.dust(global_position, 1)
+			return false
+		"spike_bomb":
+			velocity.y = 420.0
+			if on_floor and move_t > 0.02:
+				_land_quick(float(move["landing_lag"]))
+				velocity.y = -230.0
+				Audio.sfx("spike_poke", -6.0)
+			return true
 	return false
+
+
+func _lullaby() -> void:
+	var rad := 64.0 + 26.0 * charge_pct
+	var dur := 1.5 + 0.9 * charge_pct
+	arena.fx.sleep_wave(center(), rad)
+	ability_cool = 3.5
+	for o in arena.fighters:
+		if o == self or not o.hittable_by(slot):
+			continue
+		if o.center().distance_to(center()) <= rad + o.body_w() * 0.5:
+			o.fall_asleep(dur, slot)
+
+
+func _surprise(atk: Fighter) -> void:
+	playing_dead = false
+	ability_cool = 2.5
+	surprise_t = 0.45
+	var dirx := signf(atk.center().x - center().x)
+	if dirx == 0.0:
+		dirx = float(facing)
+	facing = int(dirx)
+	if st == St.ATTACK:
+		_end_attack()
+	velocity = Vector2(dirx * 60.0, -180.0)
+	invuln = maxf(invuln, 0.3)
+	Audio.sfx("surprise", -2.0)
+	arena.fx.text_pop(center() + Vector2(0, -24), "SURPRISE!", Const.GOLD, true)
+	Juice.shake(0.35)
+	visual.squash(Vector2(0.75, 1.35), 0.03, 0.16)
+	atk.receive_hit(slot, 460.0, Vector2(dirx, -0.9).normalized(), 2, true, atk.center(), "hit_heavy", 0.1)
+	Events.possum_surprise.emit(slot, atk.slot)
+
+
+func _get_up() -> void:
+	playing_dead = false
+	ability_cool = 1.5
+	_end_active()
+	arena.fx.text_pop(center() + Vector2(0, -16), "I'M OKAY!", Const.CREAM)
+
+
+func _dig_up() -> void:
+	if arena.mode != null and not arena.mode.allow_props():
+		arena.fx.text_pop(center() + Vector2(0, -16), "NOTHING!", Const.CREAM)
+		return
+	dug = dug.filter(func(p: Variant) -> bool: return is_instance_valid(p))
+	ability_cool = 1.2
+	if dug.size() >= 2:
+		arena.fx.text_pop(center() + Vector2(0, -16), "...A ROCK.", Const.CREAM)
+		return
+	var table: Dictionary = DIG_RARE if _dig_charge >= 0.6 else DIG_COMMON
+	var total := 0
+	for k: StringName in table:
+		total += int(table[k])
+	var roll := arena.rng.randi() % total
+	var kind: StringName = &"egg"
+	for k: StringName in table:
+		roll -= int(table[k])
+		if roll < 0:
+			kind = k
+			break
+	var p := arena.spawn_prop(kind, global_position + Vector2(facing * 10.0, -10.0))
+	dug.append(p)
+	if held_prop == null and held_fighter == null:
+		# fetch! it comes up in the dog's mouth, ready to throw
+		p.pick_up(self)
+		held_prop = p
+	else:
+		p.linear_velocity = Vector2(facing * 50.0, -280.0)
+	Audio.sfx("item_pop", -2.0)
+	arena.fx.dust(global_position + Vector2(facing * 8.0, 0.0), 6)
+	arena.fx.text_pop(center() + Vector2(0, -22), "WHAT'S THIS?!", Const.GOLD, true)
+	Events.dug_up.emit(slot, kind)
+
+
+func _buck() -> void:
+	planted = false
+	armor = false
+	var kb := 400.0 + 55.0 * float(mini(_absorbed, 4))
+	var landed := 0
+	for side: float in [float(facing), -float(facing)]:
+		var r := Rect2(global_position + Vector2(side * 18.0 - 13.0, -19.0), Vector2(26.0, 18.0))
+		var dir := Vector2(side * 0.77, -0.64)
+		for o in arena.fighters:
+			if o == self or not o.hittable_by(slot) or not r.intersects(o.hurt_rect()):
+				continue
+			if o.receive_hit(slot, kb, dir, 2, true, (r.get_center() + o.center()) * 0.5, "buck_kick"):
+				landed += 1
+		for p in arena.props:
+			if is_instance_valid(p) and p.can_be_batted() and r.intersects(p.rect()):
+				p.batted(self, dir, kb)
+	Audio.sfx("buck_kick", -2.0)
+	Juice.shake(0.3 + 0.08 * _absorbed)
+	arena.fx.dust(global_position, 8)
+	var word := "BUCK!" if _absorbed == 0 else "BUCK x%d!" % (_absorbed + 1)
+	arena.fx.text_pop(center() + Vector2(0, -22), word, Const.GOLD, true)
+	if landed > 0:
+		Events.donkey_buck.emit(slot, _absorbed)
+	ability_cool = 0.8
+	# a possum's SURPRISE can knock the donkey out of its own buck
+	if st == St.ATTACK and not move.is_empty():
+		_end_active()
+
+
+func _pricked_by(f: Fighter) -> void:
+	var dir := Vector2(-signf(f.global_position.x - global_position.x), -0.8).normalized()
+	if dir.x == 0.0:
+		dir = Vector2(-facing, -0.8).normalized()
+	if receive_hit(f.slot, 230.0, dir, 1, false, (center() + f.center()) * 0.5, "spike_poke", 0.04):
+		arena.fx.text_pop(center() + Vector2(0, -18), "OUCH! SPIKY!", Color("ff8ab0"))
 
 
 func _land_quick(lag: float) -> void:
@@ -1049,10 +1430,16 @@ func _end_active() -> void:
 	move_t = 0.0
 	armor = false
 	var special: String = move["special"]
-	if special == "air_dash" or special == "ram_charge" or special == "zoomies":
+	if special == "air_dash" or special == "ram_charge" or special == "zoomies" or special == "spin_ball":
 		velocity.x *= 0.45
 	if special == "burrow":
 		burrowed = false
+	if special == "dig":
+		_dig_up()
+	if special == "spin_ball" or special == "spike_bomb":
+		balled = false
+	planted = false
+	playing_dead = false
 	if special == "flip":
 		visual.set_spin(0.0)
 	if special == "dive" or special == "ground_pound":
@@ -1061,6 +1448,9 @@ func _end_active() -> void:
 
 func _end_attack() -> void:
 	burrowed = false
+	balled = false
+	planted = false
+	playing_dead = false
 	st = St.NORMAL
 	move = {}
 	move_name = ""
@@ -1125,7 +1515,13 @@ func _on_hit_landed(_target: Fighter) -> void:
 		move_t = 0.0
 		arena.fx.text_pop(center() + Vector2(0, -14), "BOING!", Const.CREAM)
 		return
-	if move["special"] == "goose_dive" or move["special"] == "pounce":
+	if move["special"] == "spike_bomb":
+		velocity.y = -330.0
+		phase = Ph.RECOVERY
+		move_t = 0.0
+		balled = false
+		return
+	if move["special"] == "goose_dive" or move["special"] == "pounce" or move["special"] == "dead_drop" or move["special"] == "fetch_dive":
 		phase = Ph.RECOVERY
 		move_t = 0.0
 		velocity = Vector2(-facing * 80.0, -150.0)
@@ -1144,6 +1540,16 @@ func _on_hit_landed(_target: Fighter) -> void:
 func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, heavy: bool, point: Vector2, hit_sfx: String = "hit_light", hitstop_override: float = 0.0, kind: StringName = &"attack") -> bool:
 	if not hittable_by(attacker_slot):
 		return false
+	if playing_dead and kind != &"hazard":
+		if kind == &"attack" and attacker_slot >= 0 and attacker_slot != slot:
+			var atk := arena.fighter_for_slot(attacker_slot)
+			if atk != null and atk.center().distance_to(center()) < 64.0:
+				_surprise(atk)
+				return true
+		visual.flash(0.08)
+		Audio.sfx("hit_light", -8.0)
+		arena.fx.text_pop(center() + Vector2(0, -12), "...", Const.CREAM)
+		return true
 	var t: float = arena.time
 	var mult: float = (1.05 + RATTLE_KB * rattle) * arena.kb_mult
 	var partner := -1
@@ -1175,8 +1581,21 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		Juice.shake(0.12)
 		Audio.sfx("hit_light", -4.0)
 		arena.fx.hit_spark(point, false, Color.WHITE)
-		arena.fx.text_pop(center() + Vector2(0, -14), "ARMOR", Color("c8d0ff"))
+		if planted:
+			_absorbed += 1
+			arena.fx.text_pop(center() + Vector2(0, -14), "NOPE!", Const.CREAM)
+		else:
+			arena.fx.text_pop(center() + Vector2(0, -14), "ARMOR", Color("c8d0ff"))
 		return true
+	if kind == &"prop":
+		mult *= def.prop_kb_mult
+	if def.stubborn and _still_t > 0.4 and st == St.NORMAL:
+		mult *= 0.88
+	if crowned:
+		mult *= 0.85
+	var rude := asleep
+	if rude:
+		mult *= 1.3
 	var speed := kb * mult / pow(weight(), 0.65)
 	velocity = dir * speed
 	if is_on_floor() and velocity.y > -90.0 and dir.y > -0.35:
@@ -1184,6 +1603,9 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 	var was_dizzy := st == St.DIZZY
 	_cancel_all()
 	st = St.HITSTUN
+	if rude:
+		_wake(true)
+		Events.rude_awakening.emit(attacker_slot, slot)
 	hitstun = clampf(0.08 + speed * 0.00055, 0.12, 0.5)
 	launched = speed > 330.0
 	if was_dizzy:
@@ -1235,6 +1657,9 @@ func _cancel_all() -> void:
 	if st == St.ATTACK:
 		_end_attack()
 	burrowed = false
+	balled = false
+	planted = false
+	playing_dead = false
 	if is_instance_valid(tongue):
 		tongue.queue_free()
 	tongue = null
@@ -1255,6 +1680,13 @@ func ko() -> void:
 	launched = false
 	slimed_t = 0.0
 	confused_t = 0.0
+	stinky_t = 0.0
+	float_t = 0.0
+	bagged = false
+	event_lock = false
+	asleep = false
+	sleep_immune = 0.0
+	surprise_t = 0.0
 	if puff_t > 0.0:
 		puff_t = 0.0
 		set_size_mult(base_size)
@@ -1315,6 +1747,7 @@ func _post_move(_delta: float) -> void:
 	if on_floor:
 		surface = arena.stage.surface_at(global_position)
 		_air_time = 0.0
+		float_t = 0.0
 		var bounce: float = arena.stage.bounce_at(global_position)
 		if bounce > 0.0 and not burrowed:
 			velocity.y = -bounce

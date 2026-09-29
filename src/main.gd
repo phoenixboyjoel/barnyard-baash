@@ -57,8 +57,8 @@ func _setup_autotest() -> void:
 	if at.has("human"):
 		Game.players[0]["cpu"] = false
 		Game.players[0]["device"] = Controls.KB1
-	Game.rules["rounds_to_win"] = int(at.get("rounds", "3"))
-	Game.rules["stocks"] = int(at.get("stocks", "2"))
+	Game.rules["rounds_to_win"] = int(at.get("rounds", str(Game.DEFAULT_RULES["rounds_to_win"])))
+	Game.rules["stocks"] = int(at.get("stocks", str(Game.DEFAULT_RULES["stocks"])))
 	Game.rules["mode"] = str(at.get("mode", "ffa"))
 	Game.rules["cpu_level"] = int(at.get("level", "1"))
 	Game.rules["time_limit"] = int(at.get("time_limit", "60"))
@@ -164,6 +164,8 @@ func _process(delta: float) -> void:
 	if mode != "screen":
 		return
 	_run_t += delta
+	if Game.autotest.has("keys"):
+		_run_key_script(_run_t)
 	if Game.autotest.has("shots"):
 		_shot_t += delta
 		if _shot_t >= float(Game.autotest.get("shot_every", "1.0")):

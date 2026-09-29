@@ -289,5 +289,129 @@
 	"mode_hot_potato": [
 		"Hot potato! Don't be holding it!",
 		"Somebody's getting an egg. It's gonna blow!"
+	],
+	"pick_sheep": [
+		"WOOLBERT! Soft as a cloud, mean as a storm!",
+		"The sheep! Counting sheep? Count your teeth!",
+		"Baa-baa, bad sheep! Nap time is FIGHT time!"
+	],
+	"pick_skunk": [
+		"STANLEY! Hold your noses, folks!",
+		"The skunk! Smells like victory! Mostly just smells!",
+		"Stanley's here. Somebody open a window!"
+	],
+	"pick_possum": [
+		"OPAL! Is she dead? She is NOT dead!",
+		"The possum! Don't you poke that possum!",
+		"Opal plays dead better than you play alive!"
+	],
+	"pick_dog": [
+		"BISCUIT! Who's a good boy? THIS boy!",
+		"The dog! He digs, he fetches, he BITES!",
+		"Biscuit! Best boy on the farm, no contest!"
+	],
+	"pick_donkey": [
+		"DOUG! He will not move and you can't make him!",
+		"The donkey! Stubborn as a... well, as him!",
+		"Doug said NOPE and meant it!"
+	],
+	"pick_hedgehog": [
+		"PRICKLES! Small, round and extremely pointy!",
+		"The hedgehog! Do NOT pick that up!",
+		"Prickles! A bowling ball with opinions!"
+	],
+	"slept": [
+		"{victim} is taking a NAP! In a FIGHT!",
+		"Lullaby! Night night, {victim}!",
+		"{victim} is out cold! Sweet dreams, sucker!"
+	],
+	"rude": [
+		"RUDE AWAKENING! {victim} is up! Kinda!",
+		"Wakey wakey, {victim}! With a hoof!",
+		"{killer} said GOOD MORNING the hard way!"
+	],
+	"stinky": [
+		"Whew! {victim} stinks now!",
+		"{victim} walked right into the stink!",
+		"Smell ya later, {victim}! Literally!"
+	],
+	"surprise": [
+		"SURPRISE! She was NEVER dead!",
+		"{killer} was faking! {victim} fell for it!",
+		"Don't poke the possum! DON'T POKE THE POSSUM!"
+	],
+	"dug": [
+		"{killer} dug something up! Good boy!",
+		"What's in the hole?! JUNK! Beautiful junk!",
+		"Dig dig dig! {killer} found treasure!"
+	],
+	"buck": [
+		"DOUBLE BUCK! {killer} kicks both ways!",
+		"{killer} took the hits and gave 'em BACK!",
+		"You don't push a donkey! You just don't!"
+	],
+	"mode_party": [
+		"PARTY MIX! New game every round, y'all!",
+		"Party mix! I don't even know what's next!"
+	],
+	"final_ko": [
+		"THAT'S THE GAAAAME!",
+		"GAME! GAME! GAME!",
+		"AND THAT'S ALL SHE WROTE!"
+	],
+	"ev_farmer": [
+		"Uh oh. FARMER'S COMING!",
+		"Farmer's coming! Look natural!",
+		"Here comes the farmer! Act like animals!"
+	],
+	"ev_freeze": [
+		"FREEZE! Nobody move a hoof!",
+		"FREEZE! Statues, everybody!",
+		"Don't. You. MOVE."
+	],
+	"ev_caught": [
+		"{victim} MOVED! Into the sack!",
+		"Farmer got {victim}! Bye bye!",
+		"{victim} couldn't hold still! Bagged!"
+	],
+	"ev_all_clear": [
+		"All clear! Party's back on!",
+		"He's gone! GO GO GO!"
+	],
+	"ev_shuffle": [
+		"BARN SHUFFLE! Where am I?!",
+		"Shuffle! Everybody switch!"
+	],
+	"ev_dinner_bell": [
+		"DINNER TIME! Trough party!",
+		"Dinner bell! Everybody pile in!"
+	],
+	"ev_hay_king": [
+		"KING OF THE HAY! Grab that golden hay!",
+		"Golden hay! Stand on it, rule the farm!"
+	],
+	"ev_crowned": [
+		"{winner} is KING OF THE HAY!",
+		"All hail {winner}! Crown of straw!"
+	],
+	"ev_chicken_curse": [
+		"CHICKEN CURSE! Everybody's a chicken!",
+		"Bawk! We're all chickens now!"
+	],
+	"ev_lights_out": [
+		"LIGHTS OUT! Who's who?!",
+		"Somebody pay the power bill!"
+	],
+	"ev_cow_rain": [
+		"IT'S RAINING COWS! Hallelujah!",
+		"Cows from the sky! Watch the shadows!"
+	],
+	"ev_flood": [
+		"FLOOD! Everybody swim!",
+		"Water's rising! Doggy paddle!"
+	],
+	"ev_stampede": [
+		"CHICKEN STAMPEDE! JUMP!",
+		"Here come the chickens! Get up high!"
 	]
 }

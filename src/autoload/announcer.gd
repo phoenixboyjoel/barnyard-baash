@@ -59,6 +59,14 @@ func _ready() -> void:
 	Events.fighter_slimed.connect(func(_a: int, b: int) -> void: _say_cat("slimed", 2, {"victim": _name(b)}, 6.0))
 	Events.fighter_confused.connect(func(_a: int, b: int) -> void: _say_cat("confused", 2, {"victim": _name(b)}, 6.0))
 	Events.mode_event.connect(_on_mode_event)
+	Events.fighter_slept.connect(func(a: int, b: int) -> void: _say_cat("slept", 3, {"victim": _name(b), "killer": _name(a)}, 6.0))
+	Events.rude_awakening.connect(func(a: int, b: int) -> void: _say_cat("rude", 3, {"victim": _name(b), "killer": _name(a)}, 6.0))
+	Events.fighter_stinky.connect(func(_a: int, b: int) -> void: _say_cat("stinky", 2, {"victim": _name(b)}, 8.0))
+	Events.possum_surprise.connect(func(a: int, b: int) -> void: _say_cat("surprise", 4, {"killer": _name(a), "victim": _name(b)}, 4.0))
+	Events.dug_up.connect(func(a: int, _k: StringName) -> void: _say_cat("dug", 2, {"killer": _name(a)}, 10.0))
+	Events.donkey_buck.connect(func(a: int, n: int) -> void: _say_cat("buck", 3 if n >= 2 else 2, {"killer": _name(a)}, 6.0))
+	Events.final_ko.connect(func(_s: int) -> void: _say_cat("final_ko", 6, {}, 0.0))
+	Events.happening.connect(_on_happening)
 
 
 func set_match(m: Node) -> void:
@@ -223,6 +231,22 @@ func _on_mode_event(ev: StringName, data: Dictionary) -> void:
 			_say_cat("hot_boom", 5, {"victim": _name(int(data.get("slot", -1)))}, 0.0)
 
 
+func _on_happening(ev: StringName, ph: StringName, data: Dictionary) -> void:
+	match ph:
+		&"warn":
+			_say_cat("ev_" + str(ev), 5, {}, 0.0)
+		&"start":
+			if ev == &"farmer":
+				_say_cat("ev_freeze", 6, {}, 0.0)
+		&"caught":
+			_say_cat("ev_caught", 5, {"victim": _name(int(data.get("slot", -1)))}, 1.5)
+		&"crowned":
+			_say_cat("ev_crowned", 5, {"winner": _name(int(data.get("slot", -1)))}, 0.0)
+		&"end":
+			if ev == &"farmer":
+				_say_cat("ev_all_clear", 3, {}, 0.0)
+
+
 func _on_round_started(n: int) -> void:
 	if _match == null:
 		return
@@ -231,7 +255,9 @@ func _on_round_started(n: int) -> void:
 	var mode_id := str(_match.mode.id) if _match.mode != null else "brawl"
 	if not mod.is_empty():
 		_say_cat("modifier", 4, {"mod": mod["name"]}, 0.0)
-	elif n == 1 and lines.has("mode_" + mode_id):
+	elif str(Game.rules.get("mode", "")) == "party" and n == 1:
+		_say_cat("mode_party", 4, {}, 0.0)
+	elif (n == 1 or str(Game.rules.get("mode", "")) == "party") and lines.has("mode_" + mode_id):
 		_say_cat("mode_" + mode_id, 4, {}, 0.0)
 	elif n == 1:
 		_say_cat("match_start", 4, {}, 0.0)

@@ -1,6 +1,6 @@
 class_name Animals
 extends RefCounted
-## The six animals. Every number that decides how an animal feels lives here.
+## All eighteen animals. Every number that decides how an animal feels lives here.
 ## Hitbox pos is relative to the feet, x mirrored by facing. angle is degrees
 ## above horizontal in the facing direction (negative spikes downward).
 ## Hitbox t0/t1 are seconds into the active phase. Hits in the same group
@@ -26,6 +26,12 @@ static func get_def(id: StringName) -> AnimalDef:
 		&"frog": d = _frog()
 		&"turkey": d = _turkey()
 		&"cat": d = _cat()
+		&"sheep": d = _sheep()
+		&"skunk": d = _skunk()
+		&"possum": d = _possum()
+		&"dog": d = _dog()
+		&"donkey": d = _donkey()
+		&"hedgehog": d = _hedgehog()
 		_: d = _cow()
 	_cache[id] = d
 	return d
@@ -458,5 +464,207 @@ static func _cat() -> AnimalDef:
 			{"charge": true, "special": "zoomies", "sfx": "zoomies", "heavy": true, "hit_sfx": "hit_heavy"}),
 		"heavy_air": mv("heavy_air", 0.08, 0.6, 0.2, [hb(0.0, 0.6, Vector2(8, -4), Vector2(16, 12), 420.0, 40.0, 2)],
 			{"special": "pounce", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _sheep() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "BAA!"
+	d.id = &"sheep"
+	d.display_name = "WOOLBERT"
+	d.tagline = "THE SHEEP"
+	d.blurb = "Soft, round and sleepy. Sings you a lullaby, then throws you off a cliff."
+	d.body_size = Vector2(20, 17)
+	d.weight = 1.18
+	d.run_speed = 104.0
+	d.jump_v = -296.0
+	d.air_jump_v = -262.0
+	d.air_jumps = 1
+	d.gravity = 780.0
+	d.fall_speed = 300.0
+	d.prop_kb_mult = 0.75
+	d.hold_height = 22.0
+	d.mouth = Vector2(16, -11)
+	d.voice_attack = "sheep_baa"
+	d.voice_attack_count = 2
+	d.voice_ko = "sheep_baa_3"
+	d.voice_select = "sheep_baa"
+	d.particle_color = Color("f3ecdc")
+	d.rating = {"power": 2, "speed": 2, "weight": 3, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.06, 0.08, 0.14, [hb(0.0, 0.08, Vector2(13, -10), Vector2(14, 12), 205.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.14, 0.13, [hb(0.0, 0.14, Vector2(0, -9), Vector2(28, 22), 170.0, 55.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.3, 0.12, 0.36, [], {"charge": true, "special": "lullaby", "sfx": "lullaby", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.12, 0.1, 0.12, [hb(0.0, 0.1, Vector2(0, -8), Vector2(28, 22), 220.0, 60.0, 1)],
+			{"special": "wool_cloud", "sfx": "wool_poof", "heavy": true, "air": true, "lock_x": false}),
+	}
+	return d
+
+
+static func _skunk() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "PFFT!"
+	d.id = &"skunk"
+	d.display_name = "STANLEY"
+	d.tagline = "THE SKUNK"
+	d.blurb = "Polite. Well-groomed. Absolutely lethal to stand near."
+	d.body_size = Vector2(19, 13)
+	d.weight = 0.95
+	d.run_speed = 116.0
+	d.jump_v = -300.0
+	d.air_jump_v = -266.0
+	d.air_jumps = 1
+	d.stink_immune = true
+	d.hold_height = 16.0
+	d.mouth = Vector2(15, -8)
+	d.voice_attack = "skunk_chitter"
+	d.voice_attack_count = 1
+	d.voice_ko = "skunk_squeal"
+	d.voice_select = "skunk_chitter_2"
+	d.particle_color = Color("f4f1ea")
+	d.rating = {"power": 3, "speed": 4, "weight": 2, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(12, -9), Vector2(15, 12), 180.0, 35.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -8), Vector2(26, 18), 165.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.24, 0.12, 0.3, [hb(0.0, 0.12, Vector2(18, -8), Vector2(24, 18), 170.0, 35.0, 1)],
+			{"charge": true, "special": "stink_bomb", "sfx": "stink_spray", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.06, 0.22, 0.22, [hb(0.0, 0.22, Vector2(0, 6), Vector2(18, 12), 280.0, -70.0, 2)],
+			{"special": "fart_jet", "sfx": "fart", "heavy": true, "air": true, "lock_x": false, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _possum() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "X_X"
+	d.id = &"possum"
+	d.display_name = "OPAL"
+	d.tagline = "THE POSSUM"
+	d.blurb = "Plays dead. Is not dead. Do NOT poke her."
+	d.body_size = Vector2(21, 14)
+	d.weight = 0.9
+	d.run_speed = 114.0
+	d.jump_v = -300.0
+	d.air_jump_v = -264.0
+	d.air_jumps = 1
+	d.throw_mult = 1.2
+	d.hold_height = 16.0
+	d.mouth = Vector2(16, -8)
+	d.voice_attack = "possum_hiss"
+	d.voice_attack_count = 2
+	d.voice_ko = "possum_screech"
+	d.voice_select = "possum_hiss"
+	d.particle_color = Color("c9c3cf")
+	d.rating = {"power": 3, "speed": 3, "weight": 2, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -7), Vector2(14, 10), 185.0, 28.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -6), Vector2(26, 16), 165.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.1, 99.0, 0.25, [], {"special": "play_dead", "sfx": "play_dead", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.1, 0.8, 0.2, [hb(0.0, 0.8, Vector2(0, -2), Vector2(22, 10), 380.0, -60.0, 2)],
+			{"special": "dead_drop", "sfx": "play_dead", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.2, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _dog() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "WOOF!"
+	d.id = &"dog"
+	d.display_name = "BISCUIT"
+	d.tagline = "THE DOG"
+	d.blurb = "Good boy. Best boy. Digs up things that should stay buried."
+	d.body_size = Vector2(18, 15)
+	d.weight = 1.08
+	d.run_speed = 126.0
+	d.ground_accel = 1050.0
+	d.jump_v = -306.0
+	d.air_jump_v = -270.0
+	d.air_jumps = 1
+	d.catch_window = 0.4
+	d.hold_height = 18.0
+	d.mouth = Vector2(16, -16)
+	d.voice_attack = "dog_bark"
+	d.voice_attack_count = 2
+	d.voice_ko = "dog_howl"
+	d.voice_select = "dog_bark_2"
+	d.particle_color = Color("d9a55a")
+	d.rating = {"power": 3, "speed": 4, "weight": 3, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -8), Vector2(15, 10), 210.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -7), Vector2(26, 18), 170.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.12, 0.6, 0.36, [hb(0.0, 0.6, Vector2(-15, -5), Vector2(16, 12), 150.0, 35.0, 1, {"back": true})],
+			{"charge": true, "special": "dig", "sfx": "dig_dirt", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.08, 0.7, 0.2, [hb(0.0, 0.7, Vector2(10, -4), Vector2(18, 12), 410.0, -35.0, 2)],
+			{"special": "fetch_dive", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _donkey() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "HEE-HAW!"
+	d.id = &"donkey"
+	d.display_name = "DOUG"
+	d.tagline = "THE DONKEY"
+	d.blurb = "Will not move. Cannot be moved. Will kick."
+	d.body_size = Vector2(21, 19)
+	d.weight = 1.2
+	d.run_speed = 104.0
+	d.jump_v = -300.0
+	d.air_jump_v = -262.0
+	d.air_jumps = 1
+	d.stubborn = true
+	d.hold_height = 22.0
+	d.mouth = Vector2(18, -16)
+	d.voice_attack = "donkey_heehaw"
+	d.voice_attack_count = 2
+	d.voice_ko = "donkey_heehaw_3"
+	d.voice_select = "donkey_heehaw"
+	d.particle_color = Color("9a8f86")
+	d.rating = {"power": 4, "speed": 2, "weight": 4, "air": 2}
+	d.moves = {
+		"light": mv("light", 0.06, 0.08, 0.14, [hb(0.0, 0.08, Vector2(14, -10), Vector2(15, 12), 200.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.06, 0.12, 0.13, [hb(0.0, 0.12, Vector2(4, -10), Vector2(26, 18), 180.0, 45.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.1, 99.0, 0.34, [], {"special": "stubborn", "sfx": "hoof_plant", "heavy": true, "hit_sfx": "hit_heavy"}),
+		"heavy_air": mv("heavy_air", 0.08, 0.14, 0.22, [
+			hb(0.0, 0.14, Vector2(14, -4), Vector2(16, 14), 420.0, 35.0, 2),
+			hb(0.0, 0.14, Vector2(-14, -4), Vector2(16, 14), 420.0, 35.0, 2, {"back": true}),
+		], {"sfx": "buck_kick", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.16, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _hedgehog() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "SPIKY!"
+	d.id = &"hedgehog"
+	d.display_name = "PRICKLES"
+	d.tagline = "THE HEDGEHOG"
+	d.blurb = "Small, round, pointy. Rolls around like a bowling ball of regret."
+	d.body_size = Vector2(14, 11)
+	d.weight = 0.74
+	d.run_speed = 120.0
+	d.ground_accel = 1100.0
+	d.jump_v = -318.0
+	d.air_jump_v = -276.0
+	d.air_jumps = 1
+	d.gravity = 820.0
+	d.spiky = true
+	d.hold_height = 14.0
+	d.mouth = Vector2(9, -4)
+	d.voice_attack = "hedgehog_squeak"
+	d.voice_attack_count = 1
+	d.voice_ko = "hedgehog_squeal"
+	d.voice_select = "hedgehog_huff"
+	d.particle_color = Color("8a5a36")
+	d.rating = {"power": 3, "speed": 4, "weight": 1, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(11, -6), Vector2(13, 10), 175.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.11, [hb(0.0, 0.12, Vector2(0, -6), Vector2(22, 16), 160.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.16, 1.6, 0.28, [hb(0.0, 3.0, Vector2(0, -6), Vector2(18, 14), 400.0, 35.0, 2)],
+			{"special": "spin_ball", "sfx": "spin_roll", "heavy": true, "hit_sfx": "spike_poke"}),
+		"heavy_air": mv("heavy_air", 0.08, 0.8, 0.18, [hb(0.0, 0.8, Vector2(0, -4), Vector2(16, 14), 380.0, -55.0, 2)],
+			{"special": "spike_bomb", "sfx": "spin_roll", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.12, "hit_sfx": "spike_poke"}),
 	}
 	return d

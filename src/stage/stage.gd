@@ -256,6 +256,8 @@ func _hazard_tick(_delta: float) -> void:
 
 func _draw_background() -> void:
 	if bg_tex != null:
+		# a stretched copy behind fills the margin that screen shake and the final zoom can reveal
+		_bg.draw_texture_rect_region(bg_tex, Rect2(-14, -14, 508, 298), Rect2(0, 0, 480, 270))
 		_bg.draw_texture(bg_tex, Vector2.ZERO)
 		_draw_bg_extra(_bg)
 		return

@@ -49,6 +49,7 @@ var stage: Stage
 var fighters: Array[Fighter] = []
 var props: Array[Prop] = []
 var hittables: Array = []
+var clouds: Array = []
 var fx: FxLayer
 var hud: MatchHud
 var camera: Camera2D
@@ -64,6 +65,7 @@ var round_time := 0.0
 var sudden := false
 var modifier: Dictionary = {}
 var mode: ModeRules
+var happenings: Happenings
 var _time_up_done := false
 var round_winner := -1
 var round_winner_team := -1
@@ -83,6 +85,12 @@ var _sim_report_t := 0.0
 var _shot_t := 0.0
 var _shot_n := 0
 var _round_log: Array[String] = []
+var _last_ko_pos := Vector2(-1, -1)
+var _last_ko_time := -100.0
+var _cam_tw: Tween
+## Autotest only: signature moves used per slot, and Barnyard Happenings seen.
+var special_log: Dictionary = {}
+var event_log: Array[String] = []
 
 
 func _ready() -> void:
@@ -106,6 +114,7 @@ func _ready() -> void:
 	add_child(pm)
 	pm.setup(self)
 	Game.new_match_stats()
+	Game.round_mode = ""
 	mode = ModeRules.create(str(Game.rules.get("mode", "ffa")))
 	mode.setup(self)
 	Announcer.set_match(self)
@@ -126,12 +135,23 @@ func start_round() -> void:
 	Game.round_number += 1
 	if mode != null and Game.round_number > 1:
 		mode.cleanup()
+	if str(Game.rules.get("mode", "ffa")) == "party":
+		var pool: Array = Game.PARTY_MODES.filter(func(x: String) -> bool: return x != Game.round_mode)
+		Game.round_mode = str(pool[rng.randi() % pool.size()])
+		mode = ModeRules.create(Game.round_mode)
+		mode.setup(self)
+	if _cam_tw != null and _cam_tw.is_valid():
+		_cam_tw.kill()
+	camera.zoom = Vector2.ONE
+	camera.position = Const.VIEW * 0.5
 	_time_up_done = false
 	for c in world.get_children():
 		c.queue_free()
 	fighters.clear()
 	props.clear()
 	hittables.clear()
+	clouds.clear()
+	Audio.loop_stop("stink")
 	fx.clear_all()
 	_respawns.clear()
 	ko_order.clear()
@@ -165,6 +185,9 @@ func start_round() -> void:
 	prop_max = int(modifier.get("prop_max", PROP_MAXES[clampi(pi, 0, 3)]))
 	if not mode.allow_props():
 		prop_max = 0
+	happenings = Happenings.new()
+	world.add_child(happenings)
+	happenings.setup(self)
 	_prop_t = 2.5 if prop_max > 0 else INF
 	for i in 2 if prop_max > 0 else 0:
 		spawn_prop(stage.pick_prop_kind(rng), Vector2(stage.random_drop_x(rng), 150.0))
@@ -272,6 +295,10 @@ func _physics_process(delta: float) -> void:
 			if _phase_t > 3.6 or (_phase_t > 1.2 and Controls.menu_any(Controls.M.CONFIRM)):
 				start_round()
 	_autotest_tick(delta)
+
+
+func _process(_delta: float) -> void:
+	camera.offset = Juice.shake_offset.round() / camera.zoom.x
 
 
 func _tick_intro() -> void:
@@ -397,6 +424,8 @@ func _ko(f: Fighter) -> void:
 	else:
 		Game.stat_add(f.slot, "self_kos")
 	var hazard := killer < 0 and time - f.last_hazard_time < KO_CREDIT
+	_last_ko_pos = edge
+	_last_ko_time = time
 	var info := {"self": killer < 0, "hazard": hazard, "star": star, "position": edge, "stocks_left": f.stocks, "first_blood": not first_blood}
 	first_blood = true
 	var out := mode.on_ko(f, killer)
@@ -453,9 +482,17 @@ func force_round_end(res: Dictionary) -> void:
 	_phase_t = 0.0
 	var wa := "draw"
 	if not is_draw:
-		wa = str(fighter_for_slot(round_winner).def.id)
+		# the player's own animal: a Chicken Curse must not credit wins to the chicken
+		wa = str(Game.players[round_winner]["animal"])
 	_round_log.append("ROUND %d stage=%s t=%.1f winner=%s mod=%s" % [Game.round_number, stage.id, round_time, wa, str(modifier.get("id", "none"))])
 	Juice.slowmo(0.3, 0.9)
+	var need := int(Game.rules.get("rounds_to_win", 3))
+	var deciding := false
+	if not is_draw:
+		if Game.is_teams() and round_winner_team >= 0:
+			deciding = Game.team_wins[round_winner_team] + 1 >= need
+		elif round_winner >= 0:
+			deciding = Game.round_wins[round_winner] + 1 >= need
 	if not is_draw:
 		if Game.is_teams() and round_winner_team >= 0:
 			Game.team_wins[round_winner_team] += 1
@@ -473,6 +510,36 @@ func force_round_end(res: Dictionary) -> void:
 	Events.round_ended.emit(round_winner_team if Game.is_teams() else round_winner, Game.is_teams())
 	for f in alive:
 		fx.confetti(f.center(), 30)
+	if deciding:
+		# frame the knockout and the winner together; zoom out a little when they are far apart
+		var wf := fighter_for_slot(round_winner)
+		var win_pos := wf.center() if wf != null and wf.visible else Const.VIEW * 0.5
+		var focus := win_pos
+		var z := 2.0
+		if time - _last_ko_time <= 0.6 and _last_ko_pos.x >= 0.0:
+			focus = (_last_ko_pos + win_pos) * 0.5
+			if _last_ko_pos.distance_to(win_pos) > 180.0:
+				z = 1.5
+		_final_cam(focus, z)
+
+
+## The match-winning moment: slow motion and a hard zoom on the knockout.
+func _final_cam(focus: Vector2, z: float = 2.0) -> void:
+	var half := Const.VIEW * 0.5 / z
+	var c := Vector2(clampf(focus.x, half.x, Const.VIEW.x - half.x), clampf(focus.y, half.y, Const.VIEW.y - half.y))
+	if _cam_tw != null and _cam_tw.is_valid():
+		_cam_tw.kill()
+	_cam_tw = create_tween()
+	_cam_tw.set_ignore_time_scale(true)
+	_cam_tw.tween_property(camera, "zoom", Vector2(z, z), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_cam_tw.parallel().tween_property(camera, "position", c, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_cam_tw.tween_interval(1.3)
+	_cam_tw.tween_property(camera, "zoom", Vector2.ONE, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_cam_tw.parallel().tween_property(camera, "position", Const.VIEW * 0.5, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	Juice.slowmo(0.2, 1.45)
+	Juice.shake(0.6)
+	Audio.sfx("final_ko", 0.0)
+	Events.final_ko.emit(round_winner)
 
 
 func match_winner() -> int:
@@ -552,6 +619,27 @@ func spawn_tongue(owner_f: Fighter, dir: Vector2) -> Node:
 	return tg
 
 
+## Extra push on a fighter from the current Barnyard Happening (the dinner bell).
+func event_force(f: Fighter) -> Vector2:
+	if happenings == null or not is_instance_valid(happenings):
+		return Vector2.ZERO
+	return happenings.force_on(f)
+
+
+func spawn_stink(owner_f: Fighter, pos: Vector2, radius: float, life: float) -> void:
+	var mine := clouds.filter(func(c: Variant) -> bool: return is_instance_valid(c) and (c as StinkCloud).owner_slot == owner_f.slot)
+	if mine.size() >= 3:
+		(mine[0] as StinkCloud).queue_free()
+	var c := StinkCloud.new()
+	c.setup(owner_f, self, radius, life)
+	c.position = pos
+	world.add_child(c)
+	if clouds.is_empty():
+		Audio.loop_start("stink", "stink_loop", -16.0)
+	clouds.append(c)
+	fx.poof(pos)
+
+
 func spawn_bees(pos: Vector2, owner_slot: int) -> void:
 	var b := BeeSwarm.new()
 	world.add_child(b)
@@ -610,5 +698,8 @@ func _autotest_report() -> void:
 			s, p["animal"], Game.round_wins[s], int(st["kos"]), int(st["falls"]), int(st["self_kos"]), int(st["hits"]), int(st["heavy_hits"]),
 			int(st["throws"]), int(st["grabs"]), int(st["catches"]), int(st["dizzied"]), int(st["team_slaps"]), int(st["prop_hits"]), float(st["biggest_hit"])])
 	lines.append_array(_round_log)
+	for s: int in special_log:
+		lines.append("  specials slot%d %s" % [s, str(special_log[s])])
+	lines.append_array(event_log)
 	for l in lines:
 		print(l)
