@@ -480,7 +480,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 - **Store assets.** A trailer, capsule art and a Steam page. Two clips are a start:
   - `Q:\PFS-Media\captures\barnyard-baash\2026-09-28-gameplay\` (v0.5, Barnyard);
   - `2026-09-29-gameplay\clip_fair.mp4` (v0.9, County Fair, the new animals in hats, 43 s);
-  - `2026-09-29-happenings\` (v0.10, the farmer's FREEZE and more; see the vault log).
+  - `2026-09-29-happenings\clip_freeze.mp4` (v0.10, 17 s: lullaby, buck, FREEZE, a catch, the final zoom) and `clip_happenings.mp4` (58 s, Tornado Alley with events on Lots).
 - **More Happenings.** Candidates: a hailstorm, a haunted scarecrow, a mole whack-a-mole floor, the farmer's dog chasing whoever leads.
 - **Input.** Controller glyphs for PlayStation and Switch pads (the prompts show Xbox letters), and remappable keys.
 - **Out of scope:** online play, unlocks and replays.
