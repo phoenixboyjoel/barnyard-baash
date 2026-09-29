@@ -1,0 +1,553 @@
+class_name Match
+extends Node2D
+## One match: a series of short rounds on rotating stages. Each round is
+## last-animal-standing with a few stocks. First to N round wins takes it.
+
+enum Phase { INTRO, FIGHT, ROUND_OVER, SCOREBOARD, DONE }
+
+const STAGES := {
+	&"barnyard": preload("res://src/stage/stage_barnyard.gd"),
+	&"hayloft": preload("res://src/stage/stage_hayloft.gd"),
+	&"pigpen": preload("res://src/stage/stage_pigpen.gd"),
+	&"windmill": preload("res://src/stage/stage_windmill.gd"),
+}
+const STAGE_ORDER: Array[StringName] = [&"barnyard", &"hayloft", &"pigpen", &"windmill"]
+const RESPAWN_DELAY := 1.3
+const KO_CREDIT := 5.0
+const INTRO_LEN := 3.4
+const PROP_INTERVALS := [0.0, 8.5, 5.0, 2.4]
+const PROP_MAXES := [0, 5, 7, 10]
+
+const MODIFIERS: Array[Dictionary] = [
+	{"id": &"low_grav", "name": "MOON PASTURE", "desc": "Low gravity. Big air. Bigger falls.", "gravity": 0.55},
+	{"id": &"butter", "name": "BUTTER FLOORS", "desc": "Every floor is slippery.", "slip": true},
+	{"id": &"heavy_hitters", "name": "HEAVY HITTERS", "desc": "Knockback is way up.", "kb": 1.4},
+	{"id": &"egg_rain", "name": "EGG RAIN", "desc": "The sky is falling. It is eggs.", "egg_rain": true},
+	{"id": &"tiny", "name": "TINY TUSSLE", "desc": "Everyone is small and light.", "size": 0.72, "weight": 0.8},
+	{"id": &"big", "name": "BIG BOYS", "desc": "Everyone is huge and hard to move.", "size": 1.3, "weight": 1.2},
+	{"id": &"prop_storm", "name": "PROP STORM", "desc": "Farm junk everywhere.", "prop_interval": 1.4, "prop_max": 11},
+	{"id": &"stampede", "name": "STAMPEDE", "desc": "The farm fights back twice as hard.", "hazard_rate": 2.2},
+	{"id": &"mirror", "name": "MIRROR MATCH", "desc": "Everyone is the same animal.", "mirror": true},
+	{"id": &"dizzy_days", "name": "DIZZY DAYS", "desc": "Rattle builds twice as fast.", "rattle": 2.0},
+	{"id": &"hyper", "name": "HYPER HOOVES", "desc": "Everything moves faster.", "time_scale": 1.25},
+]
+
+var time := 0.0
+var fighting := false
+var phase: int = Phase.INTRO
+var rng := RandomNumberGenerator.new()
+var stage: Stage
+var fighters: Array[Fighter] = []
+var props: Array[Prop] = []
+var hittables: Array = []
+var fx: FxLayer
+var hud: MatchHud
+var camera: Camera2D
+var world: Node2D
+var kb_mult := 1.0
+var gravity_mult := 1.0
+var speed_mult := 1.0
+var rattle_mult := 1.0
+var weight_mult := 1.0
+var prop_interval := 8.5
+var prop_max := 5
+var round_time := 0.0
+var sudden := false
+var modifier: Dictionary = {}
+var round_winner := -1
+var round_winner_team := -1
+var is_draw := false
+var first_blood := false
+var ko_order: Array[int] = []
+
+var _prop_t := 3.0
+var _egg_t := 0.0
+var _stage_history: Array[StringName] = []
+var _last_modifier: StringName = &""
+var _respawns: Array[Dictionary] = []
+var _phase_t := 0.0
+var _countdown_step := -1
+var _pending_end := false
+var _sim_report_t := 0.0
+var _shot_t := 0.0
+var _shot_n := 0
+var _round_log: Array[String] = []
+
+
+func _ready() -> void:
+	if Game.autotest.has("seed"):
+		rng.seed = int(Game.autotest["seed"])
+	else:
+		rng.randomize()
+	world = Node2D.new()
+	add_child(world)
+	fx = FxLayer.new()
+	add_child(fx)
+	camera = Camera2D.new()
+	camera.position = Const.VIEW * 0.5
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
+	add_child(camera)
+	camera.make_current()
+	hud = MatchHud.new()
+	add_child(hud)
+	hud.setup(self)
+	var pm := PauseMenu.new()
+	add_child(pm)
+	pm.setup(self)
+	Game.new_match_stats()
+	Announcer.set_match(self)
+	start_round()
+
+
+func _exit_tree() -> void:
+	Announcer.set_match(null)
+	Audio.stop_all_loops()
+	Juice.reset()
+
+
+# ================================================================== rounds
+
+func start_round() -> void:
+	Game.round_number += 1
+	for c in world.get_children():
+		c.queue_free()
+	fighters.clear()
+	props.clear()
+	hittables.clear()
+	fx.clear_all()
+	_respawns.clear()
+	ko_order.clear()
+	round_winner = -1
+	round_winner_team = -1
+	is_draw = false
+	sudden = false
+	round_time = 0.0
+	first_blood = false
+	_pending_end = false
+	Juice.reset()
+	_apply_modifier(_pick_modifier())
+	var sid := _pick_stage()
+	stage = (STAGES[sid] as GDScript).new() as Stage
+	stage.hazards_on = bool(Game.rules.get("hazards", true))
+	world.add_child(stage)
+	stage.build(self)
+	if modifier.get("hazard_rate", 0.0) > 0.0:
+		stage.hazard_rate = float(modifier["hazard_rate"])
+	if modifier.get("slip", false):
+		for b in stage.blocks:
+			var r: Rect2 = b["rect"]
+			stage.add_zone(Rect2(r.position.x, r.position.y - 3.0, r.size.x, 4.0), &"slip", Color("fff2a8"))
+	_spawn_fighters()
+	var pi := int(Game.rules.get("props", 1))
+	prop_interval = float(modifier.get("prop_interval", PROP_INTERVALS[clampi(pi, 0, 3)]))
+	prop_max = int(modifier.get("prop_max", PROP_MAXES[clampi(pi, 0, 3)]))
+	_prop_t = 2.5 if prop_max > 0 else INF
+	for i in 2 if prop_max > 0 else 0:
+		spawn_prop(stage.pick_prop_kind(rng), Vector2(stage.random_drop_x(rng), 150.0))
+	phase = Phase.INTRO
+	_phase_t = 0.0
+	_countdown_step = -1
+	fighting = false
+	Audio.music(stage.music)
+	hud.on_round_start()
+	Events.round_started.emit(Game.round_number)
+
+
+func _pick_stage() -> StringName:
+	var choice := str(Game.rules.get("stage", "random"))
+	if choice != "random" and STAGES.has(StringName(choice)):
+		return StringName(choice)
+	if Game.autotest.has("stage"):
+		return StringName(Game.autotest["stage"])
+	var pool: Array[StringName] = []
+	for s in STAGE_ORDER:
+		if not s in _stage_history:
+			pool.append(s)
+	if pool.is_empty():
+		_stage_history.clear()
+		pool = STAGE_ORDER.duplicate()
+		if not _stage_history.is_empty():
+			pool.erase(_stage_history.back())
+	var pick := pool[rng.randi() % pool.size()]
+	_stage_history.append(pick)
+	return pick
+
+
+func _pick_modifier() -> Dictionary:
+	if not Game.is_chaos():
+		return {}
+	var pool: Array[Dictionary] = []
+	for m in MODIFIERS:
+		if m["id"] != _last_modifier:
+			pool.append(m)
+	var pick: Dictionary = pool[rng.randi() % pool.size()]
+	if Game.autotest.has("modifier"):
+		for m in MODIFIERS:
+			if str(m["id"]) == str(Game.autotest["modifier"]):
+				pick = m
+	_last_modifier = pick["id"]
+	return pick
+
+
+func _apply_modifier(m: Dictionary) -> void:
+	modifier = m
+	kb_mult = float(m.get("kb", 1.0))
+	gravity_mult = float(m.get("gravity", 1.0))
+	rattle_mult = float(m.get("rattle", 1.0))
+	weight_mult = float(m.get("weight", 1.0))
+	speed_mult = 1.0
+	Juice.base_time_scale = float(m.get("time_scale", 1.0))
+
+
+func _spawn_fighters() -> void:
+	var slots := Game.active_slots()
+	var mirror_animal: StringName = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
+	var level := int(Game.rules.get("cpu_level", 1))
+	for i in slots.size():
+		var s := slots[i]
+		var p: Dictionary = Game.players[s]
+		var animal: StringName = p["animal"]
+		if modifier.get("mirror", false):
+			animal = mirror_animal
+		var f := Fighter.new()
+		f.name = "Fighter%d" % s
+		world.add_child(f)
+		f.setup(s, Animals.get_def(animal), int(p["skin"]), str(p["device"]), int(p["team"]), self)
+		if p["cpu"]:
+			f.brain = AiBrain.new(level, rng.randi())
+		if modifier.has("size"):
+			f.set_size_mult(float(modifier["size"]))
+		f.stocks = int(Game.rules.get("stocks", 2))
+		var sp: Vector2 = stage.spawns[i % stage.spawns.size()]
+		f.global_position = sp
+		f.facing = 1 if sp.x < Const.VIEW.x * 0.5 else -1
+		fighters.append(f)
+
+
+# ================================================================== tick
+
+func _physics_process(delta: float) -> void:
+	time += delta
+	_phase_t += delta
+	match phase:
+		Phase.INTRO:
+			_tick_intro()
+		Phase.FIGHT:
+			_tick_fight(delta)
+		Phase.ROUND_OVER:
+			if _phase_t > 2.6:
+				_after_round()
+		Phase.SCOREBOARD:
+			if _phase_t > 3.6 or (_phase_t > 1.2 and Controls.menu_any(Controls.M.CONFIRM)):
+				start_round()
+	_autotest_tick(delta)
+
+
+func _tick_intro() -> void:
+	var steps := [1.3, 1.9, 2.5, 3.1]
+	var step := -1
+	for i in steps.size():
+		if _phase_t >= steps[i]:
+			step = i
+	if step != _countdown_step:
+		_countdown_step = step
+		if step >= 0 and step < 3:
+			hud.countdown(3 - step)
+			Audio.sfx("countdown_beep")
+		elif step == 3:
+			hud.countdown(0)
+			Audio.sfx("countdown_go")
+			phase = Phase.FIGHT
+			_phase_t = 0.0
+			fighting = true
+
+
+func _tick_fight(delta: float) -> void:
+	round_time += delta
+	for f in fighters:
+		if f.st == Fighter.St.KO or f.eliminated:
+			continue
+		if not f.global_position.is_finite() or not f.velocity.is_finite():
+			push_warning("fighter %d went non-finite; treating as a fall" % f.slot)
+			f.velocity = Vector2.ZERO
+			f.global_position = Vector2(240, 400)
+			_ko(f)
+		elif not stage.blast.has_point(f.global_position):
+			_ko(f)
+	var i := 0
+	while i < _respawns.size():
+		var r: Dictionary = _respawns[i]
+		r["t"] = float(r["t"]) - delta
+		if float(r["t"]) <= 0.0:
+			var f: Fighter = r["f"]
+			if is_instance_valid(f):
+				f.respawn(stage.respawn_point(rng))
+				fx.poof(f.global_position + Vector2(0, -8))
+				Audio.sfx("respawn", -4.0)
+				if f.stocks == 1:
+					Events.last_stock.emit(f.slot)
+			_respawns.remove_at(i)
+			continue
+		i += 1
+	_prop_t -= delta
+	if _prop_t <= 0.0:
+		_prop_t = prop_interval * rng.randf_range(0.8, 1.2)
+		var live := 0
+		for p in props:
+			if is_instance_valid(p):
+				live += 1
+		if live < prop_max:
+			spawn_prop(stage.pick_prop_kind(rng), Vector2(stage.random_drop_x(rng), -14.0))
+	if modifier.get("egg_rain", false):
+		_egg_t -= delta
+		if _egg_t <= 0.0:
+			_egg_t = rng.randf_range(0.5, 1.1)
+			var e := spawn_prop(&"egg", Vector2(rng.randf_range(60, 420), -10))
+			e.pst = Prop.PSt.THROWN
+			e.thrower_slot = -1
+			e.linear_velocity = Vector2(rng.randf_range(-30, 30), 120)
+	var limit := int(Game.rules.get("time_limit", 90))
+	if limit > 0 and not sudden and round_time >= limit:
+		_sudden_death()
+	if _pending_end:
+		_check_round_end()
+
+
+func _sudden_death() -> void:
+	sudden = true
+	kb_mult *= 1.5
+	prop_interval = 1.8
+	prop_max = maxi(prop_max, 8)
+	for f in fighters:
+		if f.is_alive():
+			f.rattle = Fighter.RATTLE_MAX * 0.5
+	hud.banner("SUDDEN DEATH!", "Everything hits harder.", Color("ff5a3a"))
+	Audio.sfx("sudden_death")
+	Audio.music("music_sudden_death")
+	Events.sudden_death.emit()
+
+
+# ================================================================== KO
+
+func _ko(f: Fighter) -> void:
+	var killer := -1
+	if f.last_attacker >= 0 and time - f.last_attacker_time < KO_CREDIT:
+		killer = f.last_attacker
+	var view := Rect2(Vector2.ZERO, Const.VIEW)
+	var p := f.global_position
+	var edge := Vector2(clampf(p.x, 4.0, Const.VIEW.x - 4.0), clampf(p.y, 4.0, Const.VIEW.y - 4.0))
+	var center := Const.VIEW * 0.5
+	var star := p.y < view.position.y - 20.0 and p.x > 20.0 and p.x < Const.VIEW.x - 20.0
+	if star:
+		fx.sparkle(edge, Const.GOLD)
+		fx.text_pop(edge + Vector2(0, 14), "TWINKLE!", Const.GOLD)
+		Audio.sfx("ko_star")
+		Juice.shake(0.3)
+	else:
+		fx.ko_blast(edge, (edge - center).normalized(), f.color)
+		Audio.sfx("ko_blast")
+		Juice.shake(0.75)
+		Juice.hitstop(0.09)
+	Audio.voice(f.def.voice_ko, -2.0)
+	if Game.autotest.has("trace"):
+		print("KOTRACE %s slot%d pos=(%d,%d) vel=(%d,%d) st=%d killer=%d air=%d since_hit=%.1f airtime=%.1f stage=%s" % [f.def.id, f.slot, int(p.x), int(p.y), int(f.velocity.x), int(f.velocity.y), f.st, killer, f.air_jumps_left, time - f.last_attacker_time, f._air_time, stage.id])
+	f.stocks -= 1
+	Game.stat_add(f.slot, "falls")
+	if killer >= 0:
+		Game.stat_add(killer, "kos")
+	else:
+		Game.stat_add(f.slot, "self_kos")
+	var hazard := killer < 0 and time - f.last_hazard_time < KO_CREDIT
+	var info := {"self": killer < 0, "hazard": hazard, "star": star, "position": edge, "stocks_left": f.stocks, "first_blood": not first_blood}
+	first_blood = true
+	f.ko()
+	Events.fighter_ko.emit(f.slot, killer, info)
+	if f.stocks > 0:
+		_respawns.append({"f": f, "t": RESPAWN_DELAY})
+	else:
+		f.eliminated = true
+		ko_order.append(f.slot)
+		hud.eliminated(f.slot)
+	_pending_end = true
+
+
+func _alive() -> Array[Fighter]:
+	var out: Array[Fighter] = []
+	for f in fighters:
+		if not f.eliminated:
+			out.append(f)
+	return out
+
+
+func _check_round_end() -> void:
+	_pending_end = false
+	if phase != Phase.FIGHT:
+		return
+	var alive := _alive()
+	var over := false
+	if Game.is_teams():
+		var teams := {}
+		for f in alive:
+			teams[f.team] = true
+		over = teams.size() <= 1
+		if over:
+			if alive.is_empty():
+				is_draw = true
+			else:
+				round_winner_team = alive[0].team
+				round_winner = alive[0].slot
+	else:
+		over = alive.size() <= 1
+		if over:
+			if alive.is_empty():
+				is_draw = true
+			else:
+				round_winner = alive[0].slot
+	if not over:
+		return
+	phase = Phase.ROUND_OVER
+	_phase_t = 0.0
+	var wa := "draw"
+	if not is_draw:
+		wa = str(fighter_for_slot(round_winner).def.id)
+	_round_log.append("ROUND %d stage=%s t=%.1f winner=%s mod=%s" % [Game.round_number, stage.id, round_time, wa, str(modifier.get("id", "none"))])
+	Juice.slowmo(0.3, 0.9)
+	if not is_draw:
+		if Game.is_teams():
+			Game.team_wins[round_winner_team] += 1
+			for f in fighters:
+				if f.team == round_winner_team:
+					Game.round_wins[f.slot] += 1
+					Game.stat_add(f.slot, "rounds")
+		else:
+			Game.round_wins[round_winner] += 1
+			Game.stat_add(round_winner, "rounds")
+	hud.round_over()
+	Audio.sfx("applause", -4.0)
+	Audio.sfx("jingle_round_win", -2.0)
+	Audio.music_duck(-12.0, 2.0)
+	Events.round_ended.emit(round_winner_team if Game.is_teams() else round_winner, Game.is_teams())
+	for f in alive:
+		fx.confetti(f.center(), 30)
+
+
+func match_winner() -> int:
+	var need := int(Game.rules.get("rounds_to_win", 3))
+	if Game.is_teams():
+		for t in 2:
+			if Game.team_wins[t] >= need:
+				return t
+		return -1
+	for s in Const.MAX_PLAYERS:
+		if Game.round_wins[s] >= need:
+			return s
+	return -1
+
+
+func _after_round() -> void:
+	var w := match_winner()
+	if w >= 0:
+		phase = Phase.DONE
+		fighting = false
+		Game.last_winner = w
+		Events.match_ended.emit(w, Game.is_teams())
+		if str(Game.autotest.get("autotest", "")) == "sim":
+			_autotest_report()
+			get_tree().quit()
+			return
+		Game.go(&"results")
+		return
+	phase = Phase.SCOREBOARD
+	_phase_t = 0.0
+	fighting = false
+	hud.scoreboard()
+
+
+# ================================================================== spawners
+
+func spawn_prop(kind: StringName, pos: Vector2) -> Prop:
+	var p := Prop.new()
+	p.setup(kind, self)
+	p.position = pos
+	world.add_child(p)
+	props.append(p)
+	p.tree_exiting.connect(func() -> void: props.erase(p))
+	return p
+
+
+func spawn_shockwaves(pos: Vector2, owner_f: Fighter, kb: float, angle: float, life: float, height: float) -> void:
+	for d in [-1, 1]:
+		var s := Shockwave.new()
+		world.add_child(s)
+		s.global_position = pos + Vector2(d * (owner_f.body_w() * 0.5 + 3.0), 0.0)
+		s.setup(owner_f, self, d, kb, angle, life, height)
+
+
+func spawn_egg_bomb(pos: Vector2, owner_f: Fighter) -> Node:
+	var e := EggBomb.new()
+	world.add_child(e)
+	e.global_position = pos
+	e.setup(owner_f, self)
+	return e
+
+
+func spawn_bees(pos: Vector2, owner_slot: int) -> void:
+	var b := BeeSwarm.new()
+	world.add_child(b)
+	b.global_position = pos
+	b.setup(self, owner_slot)
+
+
+func has_tractor() -> bool:
+	for c in stage.get_children():
+		if c is Tractor:
+			return true
+	return false
+
+
+func fighter_for_slot(s: int) -> Fighter:
+	for f in fighters:
+		if f.slot == s:
+			return f
+	return null
+
+
+# ================================================================== autotest
+
+func _autotest_tick(delta: float) -> void:
+	if Game.autotest.is_empty():
+		return
+	_sim_report_t += delta
+	if Game.autotest.has("trace") and _sim_report_t >= 3.0:
+		_sim_report_t = 0.0
+		var parts: Array[String] = []
+		for f in fighters:
+			parts.append("%s(%d,%d st%d r%.1f s%d)" % [f.def.id, int(f.global_position.x), int(f.global_position.y), f.st, f.rattle, f.stocks])
+		print("TRACE t=%.0f %s" % [time, " ".join(parts)])
+	if str(Game.autotest.get("autotest", "")) == "sim" and Game.autotest.has("seconds") and time > float(Game.autotest["seconds"]):
+		_autotest_report()
+		get_tree().quit()
+	if str(Game.autotest.get("autotest", "")) == "sim" and Game.autotest.has("shots"):
+		_shot_t += delta
+		var every := float(Game.autotest.get("shot_every", "2.0"))
+		if _shot_t >= every:
+			_shot_t = 0.0
+			_shot_n += 1
+			var img := get_viewport().get_texture().get_image()
+			var dir := str(Game.autotest["shots"])
+			DirAccess.make_dir_recursive_absolute(dir)
+			img.save_png("%s/shot_%03d.png" % [dir, _shot_n])
+
+
+func _autotest_report() -> void:
+	var lines: Array[String] = []
+	lines.append("AUTOTEST time=%.1f rounds_played=%d stage=%s" % [time, Game.round_number, stage.id])
+	for s in Game.active_slots():
+		var p: Dictionary = Game.players[s]
+		var st: Dictionary = Game.stats[s]
+		lines.append("  slot%d %s wins=%d kos=%d falls=%d self=%d hits=%d heavy=%d throws=%d grabs=%d catches=%d dizzied=%d slaps=%d prop_hits=%d big=%.0f" % [
+			s, p["animal"], Game.round_wins[s], int(st["kos"]), int(st["falls"]), int(st["self_kos"]), int(st["hits"]), int(st["heavy_hits"]),
+			int(st["throws"]), int(st["grabs"]), int(st["catches"]), int(st["dizzied"]), int(st["team_slaps"]), int(st["prop_hits"]), float(st["biggest_hit"])])
+	lines.append_array(_round_log)
+	for l in lines:
+		print(l)

@@ -1,0 +1,411 @@
+class_name AiBrain
+extends RefCounted
+## CPU player. Produces held-button input each physics tick. Heuristic, not
+## optimal: it recovers, chases, climbs, uses props, grabs dizzy animals and
+## dodges hazards, with reaction time and sloppiness set by level.
+
+const REACT := [0.34, 0.2, 0.09]
+const ATTACK_COOL := [0.55, 0.32, 0.18]
+const PROP_CHANCE := [0.25, 0.55, 0.8]
+const RECOVER_SKILL := [0.72, 0.93, 1.0]
+const MASH_RATE := [0.25, 0.5, 0.8]
+
+var level := 1
+var rng := RandomNumberGenerator.new()
+var out := InputFrame.new()
+var target: Fighter = null
+var _retarget := 0.0
+var _think := 0.0
+var _attack_cool := 0.0
+var _held_prev: Array[bool] = [false, false, false, false]
+var _want_tap: Array[bool] = [false, false, false, false]
+var _want_hold: Array[bool] = [false, false, false, false]
+var _move := Vector2.ZERO
+var _jump_hold := 0.0
+var _charge_hold := 0.0
+var _grab_hold := 0.0
+var _throw_wait := 0.0
+var _goal_prop: Prop = null
+var _wander := 0.0
+var _flubbed_recovery := false
+var _in_recovery := false
+var _stuck_t := 0.0
+var _last_x := 0.0
+
+
+func _init(p_level: int, seed_value: int) -> void:
+	level = clampi(p_level, 0, 2)
+	rng.seed = seed_value
+
+
+func think(f: Fighter, delta: float) -> InputFrame:
+	for i in 4:
+		_want_tap[i] = false
+		_want_hold[i] = false
+	_attack_cool = maxf(0.0, _attack_cool - delta)
+	_think -= delta
+	_retarget -= delta
+	match f.st:
+		Fighter.St.HELD, Fighter.St.DIZZY:
+			_mash(f)
+		Fighter.St.HITSTUN, Fighter.St.THROWN:
+			_move = Vector2.ZERO
+		Fighter.St.SPAWN:
+			_move = Vector2.ZERO
+			if f.spawn_t > 0.35 + rng.randf() * 0.4:
+				_move.x = 1.0 if f.global_position.x < 240.0 else -1.0
+		_:
+			_play(f, delta)
+	return _finalize()
+
+
+func _finalize() -> InputFrame:
+	out.move = _move
+	for i in 4:
+		var h := false
+		if _want_tap[i]:
+			h = not _held_prev[i]
+		elif _want_hold[i]:
+			h = true
+		out.held[i] = h
+		_held_prev[i] = h
+	return out
+
+
+func _tap(b: int) -> void:
+	_want_tap[b] = true
+
+
+func _hold(b: int) -> void:
+	_want_hold[b] = true
+
+
+func _mash(_f: Fighter) -> void:
+	_move = Vector2(rng.randf_range(-1, 1), 0)
+	if rng.randf() < MASH_RATE[level]:
+		_tap(rng.randi() % 4)
+
+
+# ------------------------------------------------------------------ nav
+
+func _rect_under(arena: Match, pos: Vector2, max_drop: float = 400.0) -> Dictionary:
+	var best: Dictionary = {}
+	var best_y := INF
+	for n in arena.stage.nav:
+		var r: Rect2 = n["rect"]
+		if pos.x >= r.position.x - 2.0 and pos.x <= r.end.x + 2.0 and r.position.y >= pos.y - 3.0 and r.position.y - pos.y < max_drop:
+			if r.position.y < best_y:
+				best_y = r.position.y
+				best = n
+	return best
+
+
+func _nearest_rect(arena: Match, pos: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d := INF
+	for n in arena.stage.nav:
+		var r: Rect2 = n["rect"]
+		var cx := clampf(pos.x, r.position.x + 6.0, r.end.x - 6.0)
+		var d := absf(cx - pos.x) + maxf(0.0, pos.y - r.position.y) * 0.6 + (0.0 if not n["one_way"] else 20.0)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+func _is_offstage(f: Fighter) -> bool:
+	var under := _rect_under(f.arena, f.global_position, 330.0)
+	return under.is_empty()
+
+
+# ------------------------------------------------------------------ play
+
+func _play(f: Fighter, delta: float) -> void:
+	var arena := f.arena
+	var pos := f.global_position
+	_move = Vector2.ZERO
+	if absf(pos.x - _last_x) < 0.2 and f.is_on_floor():
+		_stuck_t += delta
+	else:
+		_stuck_t = 0.0
+	_last_x = pos.x
+	if _is_offstage(f) or pos.y > 250.0:
+		_recover(f)
+		return
+	_in_recovery = false
+	if _retarget <= 0.0 or target == null or not is_instance_valid(target) or not target.is_alive():
+		_retarget = rng.randf_range(1.0, 2.2)
+		target = _pick_target(f)
+	var danger := _danger(f)
+	if danger != 0:
+		_move.x = danger
+		if f.is_on_floor():
+			_tap(InputFrame.JUMP)
+		_hold(InputFrame.JUMP)
+		return
+	if f.held_fighter != null:
+		_carry_fighter(f, delta)
+		return
+	if f.held_prop != null:
+		_carry_prop(f, delta)
+		return
+	if target == null:
+		_wander_about(f, delta)
+		return
+	if target.st == Fighter.St.DIZZY and f.hittable_by(-1):
+		if _go_grab(f, target):
+			return
+	if _goal_prop == null or not is_instance_valid(_goal_prop) or not _goal_prop.can_pickup():
+		_goal_prop = null
+		if _think <= 0.0:
+			_think = REACT[level] * 3.0
+			if rng.randf() < PROP_CHANCE[level] * 0.35:
+				_goal_prop = _near_prop(f, 110.0)
+	if _goal_prop != null:
+		_seek(f, _goal_prop.global_position, 6.0)
+		if f.global_position.distance_to(_goal_prop.global_position) < 18.0:
+			_tap(InputFrame.GRAB)
+			_goal_prop = null
+		return
+	_engage(f, delta)
+
+
+func _pick_target(f: Fighter) -> Fighter:
+	var best: Fighter = null
+	var best_score := -INF
+	for o in f.arena.fighters:
+		if o == f or not o.is_alive() or Game.same_team(f.slot, o.slot):
+			continue
+		var d := o.global_position.distance_to(f.global_position)
+		var score := -d
+		if o.st == Fighter.St.DIZZY:
+			score += 160.0
+		score += o.rattle * 12.0
+		if o.brain == null:
+			score += 30.0
+		score += rng.randf_range(-40.0, 40.0)
+		if score > best_score:
+			best_score = score
+			best = o
+	return best
+
+
+func _danger(f: Fighter) -> int:
+	var st: Node = f.arena.stage
+	if level == 0 and rng.randf() < 0.5:
+		return 0
+	if st is StageBarnyard:
+		var sb := st as StageBarnyard
+		if (sb._tractor_warn >= 0.0 or f.arena.has_tractor()) and f.global_position.y > 200.0 and f.is_on_floor():
+			var plat_x := 136.0 if f.global_position.x < 240.0 else 344.0
+			return 1 if plat_x > f.global_position.x else -1
+	if st is StagePigpen:
+		var sp := st as StagePigpen
+		if (sp._hose_warn >= 0.0 or sp._hose_on > 0.0) and f.global_position.y > 190.0:
+			return -sp._hose_dir
+	return 0
+
+
+func _near_prop(f: Fighter, radius: float) -> Prop:
+	var best: Prop = null
+	var best_d := radius
+	for p in f.arena.props:
+		if not is_instance_valid(p) or not p.can_pickup():
+			continue
+		var d := f.global_position.distance_to(p.global_position)
+		if d < best_d and absf(p.global_position.y - f.global_position.y) < 60.0:
+			best_d = d
+			best = p
+	return best
+
+
+func _seek(f: Fighter, goal: Vector2, tolerance: float) -> void:
+	var pos := f.global_position
+	var dx := goal.x - pos.x
+	if absf(dx) > tolerance:
+		_move.x = signf(dx)
+	var dy := goal.y - pos.y
+	if dy < -28.0 and f.is_on_floor():
+		var above := _rect_under(f.arena, Vector2(goal.x, goal.y - 2.0), 40.0)
+		if not above.is_empty():
+			var r: Rect2 = above["rect"]
+			if pos.x > r.position.x - 30.0 and pos.x < r.end.x + 30.0:
+				_tap(InputFrame.JUMP)
+				_jump_hold = 0.3
+		elif absf(dx) < 60.0:
+			_tap(InputFrame.JUMP)
+			_jump_hold = 0.3
+	if not f.is_on_floor():
+		if _jump_hold > 0.0:
+			_hold(InputFrame.JUMP)
+			_jump_hold -= 1.0 / 60.0
+		var safe_below := not _rect_under(f.arena, pos, 120.0).is_empty()
+		if dy < -30.0 and f.velocity.y > -20.0 and f.air_jumps_left > 0 and safe_below and rng.randf() < 0.2:
+			_tap(InputFrame.JUMP)
+			_jump_hold = 0.2
+	if dy > 30.0 and f.is_on_floor() and f.floor_is_platform:
+		_move.y = 1.0
+		_tap(InputFrame.JUMP)
+	if f.is_on_floor() and _move.x != 0.0 and not _ground_ahead(f, int(_move.x)):
+		var dirx := int(_move.x)
+		var drop_ok := not _rect_under(f.arena, pos + Vector2(dirx * (f.body_w() * 0.5 + 10.0), -2.0), 150.0).is_empty()
+		var below_goal := goal.y > pos.y + 10.0
+		if below_goal and drop_ok:
+			pass
+		elif not _rect_under(f.arena, pos + Vector2(dirx * 64.0, -40.0), 90.0).is_empty():
+			_tap(InputFrame.JUMP)
+			_jump_hold = 0.3
+		else:
+			_move.x = 0.0
+	if _stuck_t > 0.5 and f.is_on_floor():
+		_tap(InputFrame.JUMP)
+		_stuck_t = 0.0
+
+
+func _ground_ahead(f: Fighter, dir: int) -> bool:
+	var probe := f.global_position + Vector2(dir * (f.body_w() * 0.5 + 8.0), -2.0)
+	return not _rect_under(f.arena, probe, 60.0).is_empty()
+
+
+func _engage(f: Fighter, delta: float) -> void:
+	var pos := f.global_position
+	var tp := target.global_position
+	var dx := tp.x - pos.x
+	var dy := tp.y - pos.y
+	var dir := 1 if dx > 0.0 else -1
+	var lhb: Dictionary = (f.def.moves["light"]["hitboxes"] as Array)[0]
+	var front := (float((lhb["pos"] as Vector2).x) + float((lhb["size"] as Vector2).x) * 0.5) * f.size_mult
+	var reach := front + target.body_w() * 0.5 - 3.0
+	var aligned := absf(dy) < 18.0
+	if absf(dx) > reach or not aligned:
+		_seek(f, tp, reach * 0.6)
+		if not f.is_on_floor() and absf(dx) < 26.0 and dy > 20.0 and _attack_cool <= 0.0:
+			if f.def.id == &"cow" or f.def.id == &"pig" or f.def.id == &"chicken":
+				if not _is_offstage_point(f, pos + Vector2(0, 40)) and rng.randf() < 0.5:
+					_tap(InputFrame.HEAVY)
+					_attack_cool = ATTACK_COOL[level]
+		if not f.is_on_floor() and absf(dx) < reach + 6.0 and absf(dy) < 26.0 and _attack_cool <= 0.0 and rng.randf() < 0.4:
+			_move.x = dir
+			_tap(InputFrame.LIGHT)
+			_attack_cool = ATTACK_COOL[level]
+		if f.def.id == &"ram" and f.is_on_floor() and aligned and absf(dx) < 110.0 and absf(dx) > 30.0 and _attack_cool <= 0.0 and rng.randf() < 0.05 * (level + 1):
+			_move.x = dir
+			_tap(InputFrame.HEAVY)
+			_attack_cool = ATTACK_COOL[level] * 2.0
+		if _charge_hold > 0.0:
+			_charge_hold = 0.0
+		return
+	if _think > 0.0 and f.st != Fighter.St.ATTACK:
+		_move.x = dir * 0.3
+		return
+	_think = REACT[level]
+	if _attack_cool > 0.0:
+		if rng.randf() < 0.3:
+			_move.x = -dir
+		return
+	var heavy_bias := 0.25 if f.def.id == &"horse" else 0.0
+	var heavy := rng.randf() < (0.25 + heavy_bias + target.rattle * 0.08 + (0.2 if level == 2 else 0.0))
+	if f.def.id == &"horse" and heavy:
+		_move.x = -dir
+		_tap(InputFrame.HEAVY)
+	elif f.def.id == &"chicken" and rng.randf() < 0.35:
+		_move.x = dir
+		_tap(InputFrame.HEAVY)
+	else:
+		_move.x = dir
+		_tap(InputFrame.HEAVY if heavy else InputFrame.LIGHT)
+		if heavy and level >= 1 and rng.randf() < 0.3:
+			_charge_hold = rng.randf_range(0.15, 0.6)
+	_attack_cool = ATTACK_COOL[level] * (1.6 if heavy else 1.0) * rng.randf_range(0.8, 1.3)
+	if _charge_hold > 0.0:
+		_hold(InputFrame.HEAVY)
+		_charge_hold -= delta
+
+
+func _is_offstage_point(f: Fighter, p: Vector2) -> bool:
+	return _rect_under(f.arena, p, 330.0).is_empty()
+
+
+func _go_grab(f: Fighter, victim: Fighter) -> bool:
+	if level == 0 and rng.randf() < 0.6:
+		return false
+	var d := victim.global_position - f.global_position
+	if absf(d.x) > 140.0 or absf(d.y) > 50.0:
+		return false
+	_seek(f, victim.global_position, 4.0)
+	if absf(d.x) < f.body_w() * 0.5 + victim.body_w() * 0.5 + 8.0 and absf(d.y) < 20.0:
+		_move.x = signf(d.x)
+		_tap(InputFrame.GRAB)
+	return true
+
+
+func _carry_fighter(f: Fighter, delta: float) -> void:
+	var pos := f.global_position
+	var edge_dir := -1 if pos.x < 240.0 else 1
+	_move.x = edge_dir
+	_throw_wait += delta
+	if _throw_wait > 0.25 + rng.randf() * 0.4:
+		_throw_wait = 0.0
+		_move.x = edge_dir
+		_tap(InputFrame.LIGHT)
+
+
+func _carry_prop(f: Fighter, delta: float) -> void:
+	if target == null or not is_instance_valid(target) or not target.is_alive():
+		target = _pick_target(f)
+		if target == null:
+			_tap(InputFrame.LIGHT)
+			return
+	var d := target.center() - f.center()
+	var dir := 1 if d.x > 0.0 else -1
+	if _grab_hold > 0.0:
+		_grab_hold -= delta
+		_hold(InputFrame.GRAB)
+		_move.x = dir
+		if d.y < -45.0:
+			_move.y = -1.0
+		return
+	if absf(d.x) > 170.0:
+		_seek(f, target.global_position, 60.0)
+		return
+	if absf(d.y) < 34.0 or d.y < -45.0:
+		_move.x = dir
+		_hold(InputFrame.GRAB)
+		_grab_hold = rng.randf_range(0.08, 0.45) if level > 0 else 0.05
+		return
+	_seek(f, target.global_position, 40.0)
+
+
+func _wander_about(f: Fighter, delta: float) -> void:
+	_wander -= delta
+	if _wander <= 0.0:
+		_wander = rng.randf_range(0.6, 1.6)
+	_move.x = sin(f.arena.time * 1.3 + f.slot) * 0.8
+	if not _ground_ahead(f, int(signf(_move.x))):
+		_move.x = -_move.x
+
+
+func _recover(f: Fighter) -> void:
+	var pos := f.global_position
+	var n := _nearest_rect(f.arena, pos)
+	if n.is_empty():
+		return
+	var r: Rect2 = n["rect"]
+	var gx := clampf(pos.x, r.position.x + 10.0, r.end.x - 10.0)
+	_move.x = signf(gx - pos.x) if absf(gx - pos.x) > 2.0 else 0.0
+	if not _in_recovery:
+		_in_recovery = true
+		_flubbed_recovery = rng.randf() > RECOVER_SKILL[level]
+	if _flubbed_recovery and rng.randf() < 0.7:
+		_move.x = rng.randf_range(-1.0, 1.0)
+		return
+	var below_top := pos.y > r.position.y - 6.0
+	var far := absf(gx - pos.x) > 60.0
+	if f.def.id == &"ram" and not f.air_special_used and far and absf(pos.y - r.position.y) < 50.0 and f.st == Fighter.St.NORMAL:
+		_move.x = signf(gx - pos.x)
+		_tap(InputFrame.HEAVY)
+		return
+	if f.velocity.y > -30.0 and (below_top or far) and f.air_jumps_left > 0 and f.st == Fighter.St.NORMAL:
+		_tap(InputFrame.JUMP)
+	if f.def.glide or f.velocity.y < 0.0:
+		_hold(InputFrame.JUMP)

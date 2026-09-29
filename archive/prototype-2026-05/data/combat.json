@@ -1,0 +1,35 @@
+{
+  "_comment": "Press F9 in-game to hot-reload these values into GameConfig at runtime. (F8 is Godot's editor 'Stop debugging' shortcut, not usable.) Saves restart cycles during tuning. Only keys matching GameConfig var names get applied.",
+
+  "GRAVITY": 1800.0,
+  "RUN_SPEED": 360.0,
+  "GROUND_ACCEL": 2400.0,
+  "AIR_ACCEL_RATIO": 0.55,
+
+  "JUMP_IMPULSE": -720.0,
+  "AIR_JUMP_IMPULSE": -640.0,
+  "FAST_FALL_SPEED": 1400.0,
+  "FAST_FALL_THRESHOLD": 0.5,
+
+  "COYOTE_TIME": 0.10,
+  "JUMP_BUFFER": 0.12,
+  "APEX_HANG_SCALE": 0.45,
+  "APEX_HANG_THRESHOLD": 80.0,
+
+  "KB_LIGHT_DEFAULT": 200.0,
+  "KB_HEAVY_DEFAULT": 1100.0,
+  "KB_RINGOUT_THRESHOLD": 1500.0,
+
+  "HITSTUN_FRAMES_LIGHT": 6,
+  "HITSTUN_FRAMES_HEAVY": 8,
+  "HITSTUN_MAX_SECONDS": 0.12,
+  "HITSTOP_HEAVY_SECONDS": 0.067,
+
+  "STOCKS_DEFAULT": 2,
+  "ROUNDS_TO_WIN": 3,
+  "ROUND_SOFT_CAP_SECONDS": 60.0,
+
+  "PROP_CHARGE_TIME": 0.6,
+
+  "STICK_DEADZONE": 0.22
+}

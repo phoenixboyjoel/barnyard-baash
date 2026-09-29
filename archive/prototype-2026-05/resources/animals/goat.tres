@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AnimalDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AnimalDef.gd" id="1_animal"]
+
+[resource]
+script = ExtResource("1_animal")
+id = &"goat"
+display_name = "Goat"
+weight = 1.0
+run_speed = 360.0
+jump_impulse = -740.0
+air_jump_impulse = -660.0
+air_jumps = 1
+fast_fall_speed = 1500.0
+light_kb_weight = 210.0
+light_hitstun_frames = 6
+light_active_seconds = 0.09
+light_recovery_seconds = 0.10
+light_hitbox_size = Vector2(56, 48)
+light_hitbox_offset_x = 50.0
+heavy_kb_weight = 1250.0
+heavy_hitstun_frames = 8
+heavy_active_seconds = 0.14
+heavy_recovery_seconds = 0.28
+heavy_hitbox_size = Vector2(78, 60)
+heavy_hitbox_offset_x = 56.0
+theme_color = Color(0.92, 0.88, 0.80, 1)

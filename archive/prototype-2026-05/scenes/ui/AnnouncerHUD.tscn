@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/AnnouncerHUD.gd" id="1_announcer"]
+
+[node name="AnnouncerHUD" type="CanvasLayer"]
+layer = 99
+script = ExtResource("1_announcer")
+
+[node name="Container" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Container"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -260.0
+offset_right = -80.0
+offset_bottom = -100.0
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_contents = false
+theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.03, 0.05, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 56

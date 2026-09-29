@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AnimalDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AnimalDef.gd" id="1_animal"]
+
+[resource]
+script = ExtResource("1_animal")
+id = &"chicken"
+display_name = "Chicken"
+weight = 0.62
+run_speed = 400.0
+jump_impulse = -700.0
+air_jump_impulse = -640.0
+air_jumps = 3
+fast_fall_speed = 1300.0
+light_kb_weight = 160.0
+light_hitstun_frames = 4
+light_active_seconds = 0.07
+light_recovery_seconds = 0.07
+light_hitbox_size = Vector2(46, 38)
+light_hitbox_offset_x = 44.0
+heavy_kb_weight = 850.0
+heavy_hitstun_frames = 6
+heavy_active_seconds = 0.10
+heavy_recovery_seconds = 0.18
+heavy_hitbox_size = Vector2(60, 44)
+heavy_hitbox_offset_x = 50.0
+theme_color = Color(1.0, 0.95, 0.65, 1)

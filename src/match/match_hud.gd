@@ -1,0 +1,273 @@
+class_name MatchHud
+extends CanvasLayer
+## Player cards, countdown, banners, off-screen bubbles and the between-round
+## scoreboard, all drawn by hand so every pixel lines up.
+
+var m: Match
+var _c: Control
+var _banner := ""
+var _banner_sub := ""
+var _banner_col := Const.CREAM
+var _banner_t := -1.0
+var _banner_len := 1.6
+var _count := -1
+var _count_t := 0.0
+var _time := 0.0
+var _elim: Dictionary = {}
+var _board_t := -1.0
+var _icons: Dictionary = {}
+
+
+func setup(p_m: Match) -> void:
+	m = p_m
+	layer = 20
+	_c = Control.new()
+	_c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_c.draw.connect(_draw_hud)
+	add_child(_c)
+
+
+func on_round_start() -> void:
+	_elim.clear()
+	_board_t = -1.0
+	_count = -1
+	var sub := m.stage.subtitle
+	var title := "ROUND %d" % Game.round_number
+	if not m.modifier.is_empty():
+		banner(str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.25)
+		Events.modifier_announced.emit(m.modifier["id"])
+	else:
+		banner(title, m.stage.display_name + "  -  " + sub, Const.CREAM, 1.25)
+
+
+func banner(text: String, sub: String, col: Color, length: float = 1.8) -> void:
+	_banner = text
+	_banner_sub = sub
+	_banner_col = col
+	_banner_t = 0.0
+	_banner_len = length
+
+
+func countdown(n: int) -> void:
+	_count = n
+	_count_t = 0.0
+
+
+func eliminated(slot: int) -> void:
+	_elim[slot] = true
+
+
+func round_over() -> void:
+	if m.is_draw:
+		banner("DRAW!", "Nobody wins. Everybody loses.", Const.CREAM, 2.4)
+	elif Game.is_teams():
+		banner("%s WINS!" % Const.TEAM_NAMES[m.round_winner_team], "Round %d" % Game.round_number, Const.TEAM_COLORS[m.round_winner_team], 2.4)
+	else:
+		var f := m.fighter_for_slot(m.round_winner)
+		var who := Game.slot_name(m.round_winner)
+		banner("%s WINS!" % who, "%s takes the round" % (f.def.display_name if f else ""), Game.slot_color(m.round_winner), 2.4)
+
+
+func scoreboard() -> void:
+	_board_t = 0.0
+	_banner_t = -1.0
+
+
+func _icon(slot: int) -> Texture2D:
+	var p: Dictionary = Game.players[slot]
+	var key := "%s|%d|%d" % [p["animal"], int(p["skin"]), slot]
+	if not _icons.has(key):
+		_icons[key] = Art.animal_icon(p["animal"], int(p["skin"]), &"idle", Game.slot_color(slot))
+	return _icons[key]
+
+
+func _process(delta: float) -> void:
+	var real := delta if Engine.time_scale > 0.0 else 1.0 / 60.0
+	if Engine.time_scale > 0.0:
+		real = delta / Engine.time_scale
+	_time += real
+	if _banner_t >= 0.0:
+		_banner_t += real
+		if _banner_t > _banner_len:
+			_banner_t = -1.0
+	if _count >= 0 or _count == 0:
+		_count_t += real
+		if _count_t > 0.9:
+			_count = -1
+	if _board_t >= 0.0:
+		_board_t += real
+	_c.queue_redraw()
+
+
+func _draw_hud() -> void:
+	_draw_cards()
+	_draw_offscreen()
+	_draw_timer()
+	if _board_t >= 0.0:
+		_draw_board()
+	if _banner_t >= 0.0:
+		_draw_banner()
+	if _count >= 0:
+		_draw_count()
+
+
+func _draw_cards() -> void:
+	var slots := Game.active_slots()
+	var n := slots.size()
+	if n == 0:
+		return
+	var w := 92.0
+	var gap := 6.0
+	var total := n * w + (n - 1) * gap
+	var x0 := (Const.VIEW.x - total) * 0.5
+	var font := Art.font_small
+	for i in n:
+		var s := slots[i]
+		var f := m.fighter_for_slot(s)
+		var col := Game.slot_color(s)
+		var r := Rect2(x0 + i * (w + gap), Const.VIEW.y - 18.0, w, 16.0)
+		var dead: bool = _elim.has(s)
+		TextDraw.panel(_c, r, Color(Const.INK, 0.6) if not dead else Color(0.1, 0.08, 0.12, 0.4), Const.INK)
+		_c.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), col)
+		var ic := _icon(s)
+		if ic != null and f != null:
+			var src := Rect2(Vector2.ZERO, ic.get_size())
+			var cell := Art.sheet_cell(f.def.id)
+			var org := Art.sheet_origin(f.def.id)
+			var crop := Rect2(org.x - 14.0, org.y - 22.0, 28.0, 22.0).intersection(Rect2(Vector2.ZERO, cell))
+			src = crop
+			_c.draw_texture_rect_region(ic, Rect2(r.position + Vector2(4, -7), crop.size), src, Color(1, 1, 1, 0.35) if dead else Color.WHITE)
+		var name := Game.slot_name(s)
+		TextDraw.draw(_c, font, r.position + Vector2(33, 8), name, 8, col.lightened(0.2), Const.INK)
+		if f != null:
+			var sx := r.position.x + 33.0
+			for k in maxi(0, f.stocks):
+				_heart(Vector2(sx + k * 7.0, r.position.y + 10.0), col)
+			var wins := Game.round_wins[s]
+			for k in wins:
+				_star(Vector2(r.end.x - 6.0 - k * 6.0, r.position.y + 3.0), Const.GOLD)
+			if f.rattle > 0.0 and not dead:
+				var pct := f.rattle / Fighter.RATTLE_MAX
+				var bw := 26.0
+				var bx := r.end.x - bw - 4.0
+				var by := r.position.y + 12.0
+				_c.draw_rect(Rect2(bx - 1, by - 1, bw + 2, 4), Const.INK)
+				var rc := Color("9fe8ff") if f.st == Fighter.St.DIZZY else Color("ffcc33").lerp(Color("ff4d3a"), pct)
+				_c.draw_rect(Rect2(bx, by, bw * pct, 2), rc)
+		if dead:
+			TextDraw.draw(_c, font, r.position + Vector2(60, 15), "OUT", 8, Color("ff6a4d"), Const.INK)
+
+
+func _heart(p: Vector2, col: Color) -> void:
+	var pts := [Vector2(0, 0), Vector2(1, 0), Vector2(3, 0), Vector2(4, 0)]
+	_c.draw_rect(Rect2(p + Vector2(-1, -1), Vector2(7, 5)), Const.INK)
+	_c.draw_rect(Rect2(p, Vector2(2, 2)), col)
+	_c.draw_rect(Rect2(p + Vector2(3, 0), Vector2(2, 2)), col)
+	_c.draw_rect(Rect2(p + Vector2(0, 1), Vector2(5, 2)), col)
+	_c.draw_rect(Rect2(p + Vector2(1, 3), Vector2(3, 1)), col)
+	_c.draw_rect(Rect2(p + Vector2(1, 0), Vector2(1, 1)), Color(1, 1, 1, 0.6))
+	pts.clear()
+
+
+func _star(p: Vector2, col: Color) -> void:
+	_c.draw_rect(Rect2(p + Vector2(-1, -2), Vector2(3, 5)), Const.INK)
+	_c.draw_rect(Rect2(p + Vector2(-2, -1), Vector2(5, 3)), Const.INK)
+	_c.draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), col)
+	_c.draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), col)
+
+
+func _draw_offscreen() -> void:
+	for f in m.fighters:
+		if f.st == Fighter.St.KO or f.eliminated:
+			continue
+		var p := f.center()
+		var margin := 6.0
+		if p.x >= 0 and p.x <= Const.VIEW.x and p.y >= 0 and p.y <= Const.VIEW.y:
+			continue
+		var cp := Vector2(clampf(p.x, 10.0, Const.VIEW.x - 10.0), clampf(p.y, 10.0, Const.VIEW.y - 30.0))
+		var dist := (p - cp).length()
+		var rad := clampf(9.0 - dist * 0.02, 5.0, 9.0)
+		_c.draw_circle(cp, rad + 1.0, Const.INK)
+		_c.draw_circle(cp, rad, f.color)
+		var dir := (p - cp).normalized()
+		var tip := cp + dir * (rad + 4.0)
+		var perp := Vector2(-dir.y, dir.x)
+		_c.draw_colored_polygon(PackedVector2Array([tip, cp + dir * rad + perp * 3.0, cp + dir * rad - perp * 3.0]), f.color)
+		TextDraw.centered(_c, Art.font_small, cp.x, cp.y + 3.0, str(f.slot + 1), 8, Const.CREAM, Const.INK)
+		margin = 0.0
+
+
+func _draw_timer() -> void:
+	var limit := int(Game.rules.get("time_limit", 90))
+	if limit <= 0 or m.phase != Match.Phase.FIGHT:
+		return
+	if m.sudden:
+		if int(_time * 4.0) % 2 == 0:
+			TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, 12.0, "SUDDEN DEATH", 8, Color("ff5a3a"))
+		return
+	var left := maxf(0.0, limit - m.round_time)
+	var txt := "%d" % ceili(left)
+	var col := Const.CREAM if left > 10.0 else (Color("ff5a3a") if int(_time * 4.0) % 2 == 0 else Const.CREAM)
+	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, 12.0, txt, 8, col)
+
+
+func _draw_banner() -> void:
+	var t := _banner_t
+	var pop := clampf(t / 0.15, 0.0, 1.0)
+	var out := clampf((_banner_len - t) / 0.2, 0.0, 1.0)
+	var a := minf(pop, out)
+	var y := 108.0 + (1.0 - pop) * -10.0
+	var bw := Const.VIEW.x
+	_c.draw_rect(Rect2(0, y - 18.0, bw, 30.0 if _banner_sub != "" else 22.0), Color(Const.INK, 0.72 * a))
+	_c.draw_rect(Rect2(0, y - 18.0, bw, 1.0), Color(_banner_col, 0.9 * a))
+	_c.draw_rect(Rect2(0, y + (11.0 if _banner_sub != "" else 3.0), bw, 1.0), Color(_banner_col, 0.9 * a))
+	var size := 16
+	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, _banner, size, Color(_banner_col, a), Color(Const.INK, a), 1)
+	if _banner_sub != "":
+		TextDraw.centered(_c, Art.font_small, Const.VIEW.x * 0.5, y + 9.0, _banner_sub, 8, Color(Const.CREAM, a), Color(Const.INK, a))
+
+
+func _draw_count() -> void:
+	var t := _count_t
+	var s := 32 if _count > 0 else 24
+	var txt := str(_count) if _count > 0 else "BAASH!"
+	var col := Const.CREAM if _count > 0 else Const.GOLD
+	var a := clampf((0.9 - t) / 0.3, 0.0, 1.0)
+	var y := 150.0 - clampf(t / 0.1, 0.0, 1.0) * 8.0
+	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, txt, s, Color(col, a), Color(Const.INK, a), 2)
+
+
+func _draw_board() -> void:
+	var slots := Game.active_slots()
+	var need := int(Game.rules.get("rounds_to_win", 3))
+	var h := 26.0 + slots.size() * 22.0
+	var r := Rect2(120, 135 - h * 0.5, 240, h)
+	TextDraw.panel(_c, r, Color(Const.INK, 0.85), Const.CREAM)
+	TextDraw.centered(_c, Art.font_big, 240.0, r.position.y + 13.0, "FIRST TO %d" % need, 8, Const.GOLD)
+	for i in slots.size():
+		var s := slots[i]
+		var y := r.position.y + 22.0 + i * 22.0
+		var col := Game.slot_color(s)
+		var ic := _icon(s)
+		var p: Dictionary = Game.players[s]
+		if ic != null:
+			var org := Art.sheet_origin(p["animal"])
+			var crop := Rect2(org.x - 14.0, org.y - 20.0, 28.0, 20.0)
+			_c.draw_texture_rect_region(ic, Rect2(r.position.x + 6.0, y, 28.0, 20.0), crop)
+		TextDraw.draw(_c, Art.font_small, Vector2(r.position.x + 38.0, y + 13.0), Game.slot_name(s), 8, col.lightened(0.2))
+		var wins := Game.team_wins[int(p["team"])] if Game.is_teams() else Game.round_wins[s]
+		for k in need:
+			var sp := Vector2(r.position.x + 90.0 + k * 16.0, y + 9.0)
+			_c.draw_rect(Rect2(sp - Vector2(6, 6), Vector2(12, 12)), Const.INK)
+			_c.draw_rect(Rect2(sp - Vector2(5, 5), Vector2(10, 10)), Color(1, 1, 1, 0.08))
+			if k < wins:
+				var fresh: bool = (k == wins - 1) and s == m.round_winner or (Game.is_teams() and k == wins - 1 and int(p["team"]) == m.round_winner_team)
+				var sc := 1.0
+				if fresh:
+					sc = clampf(_board_t / 0.35, 0.0, 1.0)
+					sc = 1.0 + (1.0 - sc) * 1.5 if sc > 0.0 else 0.0
+				if sc > 0.0:
+					var sz := 8.0 * sc
+					_c.draw_rect(Rect2(sp - Vector2(sz, sz) * 0.5, Vector2(sz, sz)), Const.GOLD)
+					_c.draw_rect(Rect2(sp - Vector2(sz, sz) * 0.5, Vector2(sz, 1)), Color(1, 1, 1, 0.6))

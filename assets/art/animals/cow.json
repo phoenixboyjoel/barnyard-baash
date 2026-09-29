@@ -1,0 +1,284 @@
+{
+ "cell": [
+  48,
+  40
+ ],
+ "origin": [
+  24,
+  36
+ ],
+ "anims": {
+  "idle": {
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "fps": 5,
+   "loop": true
+  },
+  "run": {
+   "frames": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "fps": 12,
+   "loop": true
+  },
+  "jump": {
+   "frames": [
+    10,
+    11
+   ],
+   "fps": 8,
+   "loop": false
+  },
+  "fall": {
+   "frames": [
+    12,
+    13
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "hurt": {
+   "frames": [
+    14
+   ],
+   "fps": 1,
+   "loop": false
+  },
+  "tumble": {
+   "frames": [
+    15,
+    16
+   ],
+   "fps": 10,
+   "loop": true
+  },
+  "dizzy": {
+   "frames": [
+    17,
+    18
+   ],
+   "fps": 4,
+   "loop": true
+  },
+  "held": {
+   "frames": [
+    19,
+    20
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "throw": {
+   "frames": [
+    21,
+    22
+   ],
+   "fps": 10,
+   "loop": false
+  },
+  "light": {
+   "frames": [
+    23,
+    24,
+    25
+   ],
+   "fps": 12,
+   "loop": false,
+   "wind": 1,
+   "act": 1
+  },
+  "light_air": {
+   "frames": [
+    26,
+    27,
+    28
+   ],
+   "fps": 12,
+   "loop": false,
+   "wind": 1,
+   "act": 1
+  },
+  "heavy": {
+   "frames": [
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "fps": 10,
+   "loop": false,
+   "wind": 2,
+   "act": 2
+  },
+  "heavy_air": {
+   "frames": [
+    34,
+    35,
+    36,
+    37
+   ],
+   "fps": 10,
+   "loop": false,
+   "wind": 1,
+   "act": 2
+  },
+  "wall": {
+   "frames": [
+    38
+   ],
+   "fps": 1,
+   "loop": false
+  }
+ },
+ "skins": [
+  {
+   "name": "HOLSTEIN",
+   "from": [],
+   "to": []
+  },
+  {
+   "name": "JERSEY",
+   "from": [
+    "#f5f0e6",
+    "#f8f3e7",
+    "#c8c0c0",
+    "#d7cfc2",
+    "#e2dbcd",
+    "#b0a7a4",
+    "#2d2632",
+    "#686166",
+    "#2c2333",
+    "#f5f0e7",
+    "#f8f3e8"
+   ],
+   "to": [
+    "#e8c894",
+    "#eed6ac",
+    "#bea180",
+    "#c9a877",
+    "#d8bf97",
+    "#a68869",
+    "#8a5230",
+    "#ab8164",
+    "#744532",
+    "#e8c895",
+    "#eed6ad"
+   ]
+  },
+  {
+   "name": "HIGHLAND",
+   "from": [
+    "#f5f0e6",
+    "#f8f3e7",
+    "#c8c0c0",
+    "#d7cfc2",
+    "#e2dbcd",
+    "#b0a7a4",
+    "#2d2632",
+    "#686166",
+    "#2c2333",
+    "#efe2bc",
+    "#f3e9c9",
+    "#c3b69f",
+    "#f5f0e7",
+    "#f8f3e8"
+   ],
+   "to": [
+    "#d8743a",
+    "#e39a6c",
+    "#b1603a",
+    "#b45a28",
+    "#c9875f",
+    "#954b2c",
+    "#8e3f1a",
+    "#ae7355",
+    "#783621",
+    "#f5ecd6",
+    "#f8f0dc",
+    "#c8bdb3",
+    "#d8743b",
+    "#e39a6c"
+   ]
+  },
+  {
+   "name": "CHOCOLATE",
+   "from": [
+    "#f5f0e6",
+    "#f8f3e7",
+    "#c8c0c0",
+    "#d7cfc2",
+    "#e2dbcd",
+    "#b0a7a4",
+    "#2d2632",
+    "#686166",
+    "#2c2333",
+    "#f2a2b2",
+    "#f6bbc2",
+    "#c68497",
+    "#f5f0e7",
+    "#f8f3e8"
+   ],
+   "to": [
+    "#5a3a2c",
+    "#887061",
+    "#4f332f",
+    "#452a20",
+    "#796459",
+    "#3f2625",
+    "#f0e6d6",
+    "#f4ecdc",
+    "#c4b9b3",
+    "#e8909c",
+    "#eeaeb2",
+    "#be7686",
+    "#5a3a2d",
+    "#887062"
+   ]
+  },
+  {
+   "name": "BELTED",
+   "from": [
+    "#f5f0e6",
+    "#f8f3e7",
+    "#c8c0c0",
+    "#d7cfc2",
+    "#e2dbcd",
+    "#b0a7a4",
+    "#2d2632",
+    "#686166",
+    "#2c2333",
+    "#f5f0e7",
+    "#f8f3e8",
+    "#f2a2b2",
+    "#f6bbc2",
+    "#c68497"
+   ],
+   "to": [
+    "#2d2632",
+    "#686166",
+    "#2c2333",
+    "#221c26",
+    "#605a5d",
+    "#231b2a",
+    "#2d2633",
+    "#686167",
+    "#2c2334",
+    "#f5f0e6",
+    "#f8f3e7",
+    "#e89aa8",
+    "#eeb5bb",
+    "#be7d8f"
+   ]
+  }
+ ]
+}

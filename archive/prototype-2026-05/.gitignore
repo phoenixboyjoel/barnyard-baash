@@ -1,0 +1,32 @@
+# Godot 4 generated files
+.godot/
+*.translation
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono-specific ignores
+.mono/
+data_*/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor backup files
+*.tmp
+
+# Build outputs
+builds/
+exports/
+*.exe
+*.pck
+*.zip
+
+# Local user-specific
+override.cfg
+.vscode/
+.idea/
+
+# Crash logs
+user://crash.log

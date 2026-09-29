@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/DebugOverlay.gd" id="1_overlay"]
+
+[node name="DebugOverlay" type="CanvasLayer"]
+layer = 100
+visible = false
+script = ExtResource("1_overlay")
+
+[node name="Panel" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 230.0
+offset_right = 1300.0
+offset_bottom = 470.0
+
+[node name="Label" type="RichTextLabel" parent="Panel"]
+fit_content = true
+custom_minimum_size = Vector2(1280, 220)
+bbcode_enabled = false
+theme_override_colors/default_color = Color(1, 1, 0.55, 1)
+theme_override_font_sizes/normal_font_size = 16
+text = "[F1] DebugOverlay (no fighters yet)"

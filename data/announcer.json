@@ -1,0 +1,190 @@
+{
+	"title": [
+		"Welcome to Barnyard Baash! I'm MC Hayseed!",
+		"Grab a controller! Grab a friend! Grab a cow!",
+		"MC Hayseed, live from the hayloft!"
+	],
+	"match_start": [
+		"Welcome to the BAASH! Keep it stupid clean!",
+		"MC Hayseed in the house! Let's get rowdy!",
+		"Hooves up! It's time to BAASH!",
+		"Ladies, gentlemen, and livestock... BAASH!",
+		"Fresh hay, fresh beef. Let's GO!",
+		"This barn ain't big enough for all y'all!"
+	],
+	"round_start": [
+		"Round {round}! Somebody's going flying!",
+		"Round {round}. Same barn, new beef.",
+		"Stretch them hooves. Round {round}!",
+		"Round {round} at {stage}! Let's ride!",
+		"Round {round}! Keep it clean, keep it stupid!"
+	],
+	"modifier": [
+		"{mod}! Oh, this is gonna be ugly.",
+		"Special rule, y'all: {mod}!",
+		"The farmer says {mod}. Don't ask me why.",
+		"{mod}! I love this job."
+	],
+	"first_blood": [
+		"FIRST BLOOD! Well, first hay. {killer} strikes!",
+		"{killer} draws first! The barn is SHOOK!",
+		"And {victim} is the first one outta here!",
+		"First launch goes to {killer}! Stupid clean!"
+	],
+	"ko": [
+		"{killer} sends {victim} to the next county!",
+		"OH! {victim} just got BAASHED!",
+		"{victim} is gone! Somebody call the farmer!",
+		"BYE BYE, {victim}!",
+		"{killer} said NOT IN MY BARN!",
+		"That {victim_animal} had a family!",
+		"Hooves of FURY from {killer}!",
+		"{victim} is outta here like a sale on hay!",
+		"{killer}! That was STUPID CLEAN!",
+		"Launched! Absolutely LAUNCHED!",
+		"The {victim_animal} has left the building!",
+		"Somebody tell {victim}'s mama!"
+	],
+	"star_ko": [
+		"{victim} is a STAR now! Twinkle twinkle!",
+		"Straight to orbit! Say hi to the moon, {victim}!",
+		"{victim} went UP and did not come DOWN!"
+	],
+	"self_ko": [
+		"{victim} walked off! Nobody touched 'em!",
+		"Gravity: one. {victim}: zero.",
+		"{victim}, the edge was RIGHT THERE!",
+		"Self-eliminated! I'm crying, y'all!",
+		"The {victim_animal} forgot how floors work.",
+		"That was a free one, {victim}!"
+	],
+	"hazard_ko": [
+		"The FARM got {victim}! The farm is undefeated!",
+		"{victim} lost to the scenery!",
+		"The barn fights back! Sorry, {victim}!"
+	],
+	"double_ko": [
+		"DOUBLE KO! The barn is EMPTYING!",
+		"Two for one! Farmer's market special!",
+		"Double trouble! Double BAASH!"
+	],
+	"multi_ko": [
+		"{killer} is on a RAMPAGE!",
+		"{killer} can't be stopped! Somebody try!",
+		"Another one?! {killer} is COOKING!"
+	],
+	"last_stock": [
+		"{victim} is on their last hoof!",
+		"Last life for {victim}! Don't blow it!",
+		"{victim}, one more fall and it's over!"
+	],
+	"dizzy": [
+		"{victim} is seeing stars! Grab 'em!",
+		"Dizzy {victim_animal}! Pick 'em up!",
+		"{victim}'s brain went on vacation!",
+		"Oh, {victim} is WOOZY!"
+	],
+	"grab": [
+		"{killer} picked up {victim}! Oh no.",
+		"{killer} is carrying {victim} like groceries!",
+		"YEET that {victim_animal} outta here!"
+	],
+	"catch": [
+		"CAUGHT IT! {killer} got hands! Well, hooves!",
+		"What a catch by {killer}!",
+		"{killer} said return to sender!"
+	],
+	"team_slap": [
+		"TEAM SLAP! {killer} and {partner}!",
+		"Double slap on {victim}! That's friendship!",
+		"{killer} and {partner}! Barnyard besties!"
+	],
+	"tractor": [
+		"TRACTOR! Get off the ground!",
+		"Here comes the tractor! Move, move, MOVE!",
+		"Farmer's driving again. Lord help us."
+	],
+	"hose": [
+		"The hose! Hold onto something!",
+		"Farmer's watering the pigs. And YOU."
+	],
+	"lantern": [
+		"The lantern's comin' down!",
+		"Heads UP! Lantern incoming!"
+	],
+	"wind": [
+		"Big wind coming! Plant them hooves!",
+		"Hold onto your hats! And your legs!"
+	],
+	"silo": [
+		"The silo blew! Slippery grain, y'all!"
+	],
+	"sudden_death": [
+		"SUDDEN DEATH! Everything hits harder now!",
+		"Overtime in the barn! Somebody END this!",
+		"Sudden death! I can't watch! I'm watching!"
+	],
+	"round_win": [
+		"{winner} takes the round!",
+		"Round to {winner}! Stupid clean!",
+		"{winner} is the last one standing!",
+		"{winner} wins it! The barn goes WILD!",
+		"That's the round! {winner} with the W!"
+	],
+	"draw": [
+		"A DRAW! Nobody wins! Everybody go home!"
+	],
+	"match_win": [
+		"{winner} WINS THE WHOLE BAASH!",
+		"Champion of the barn: {winner}!",
+		"{winner} is the GREATEST OF ALL GOATS!",
+		"Crown 'em! {winner} runs this farm!"
+	],
+	"idle": [
+		"Somebody do somethin' stupid!",
+		"I paid good money for these seats!",
+		"The crowd is going... mild!",
+		"Throw somethin'! Anything!",
+		"Look at 'em go! LOOK at 'em!",
+		"I love this barn. I love all y'all."
+	],
+	"pick_cow": [
+		"BESSIE! Big body, bigger dreams!",
+		"The cow! Mooove over, everybody!",
+		"Bessie stomps first, thinks never!"
+	],
+	"pick_ram": [
+		"BARRY! Headfirst, every time!",
+		"The ram! Hard head, soft heart!",
+		"Barry doesn't brake. Ever."
+	],
+	"pick_horse": [
+		"SIR REGINALD! So fancy! So kicky!",
+		"The horse! Watch them back legs!",
+		"Reginald kicks backwards. It's a whole thing."
+	],
+	"pick_chicken": [
+		"NUGGET! Small bird, huge problem!",
+		"The chicken! Peck peck peck peck!",
+		"Nugget lays eggs on your HEAD!"
+	],
+	"pick_pig": [
+		"HAMLET! The heaviest hog alive!",
+		"The pig! Mud is his office!",
+		"Hamlet cannot be moved. Spiritually or physically."
+	],
+	"pick_goat": [
+		"GARY! Walks on walls! Screams at clouds!",
+		"The goat! Nobody knows what Gary knows.",
+		"Gary climbs. Gary screams. Gary wins?"
+	],
+	"join": [
+		"Player {n} in the barn!",
+		"Welcome in, player {n}!",
+		"Fresh meat! Player {n}!"
+	],
+	"cpu": [
+		"A CPU! Beep boop, moo moo.",
+		"Robot animal joined. Be afraid."
+	]
+}

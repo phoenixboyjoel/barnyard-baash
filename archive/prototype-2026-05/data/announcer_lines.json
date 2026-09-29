@@ -1,0 +1,46 @@
+{
+  "_comment": "MC Hayseed line pools. Wave 1 push 7: subtitles only (no audio yet). Wave 4 wires real VO via AudioManager.play_announcer(line_id). Voice/persona: late-40s rural hype-man, never punches down, catchphrase 'stupid clean.'",
+
+  "match_start": [
+    "WELCOME, hay-listeners, to TONIGHT'S BARNYARD BAASH!",
+    "Four animals enter, fewer animals continue to be standing!",
+    "OH BABY, IT'S BARN-O-CLOCK!",
+    "Strap in, y'all - we are COOKIN'."
+  ],
+
+  "first_blood": [
+    "OOOOH! That's a HIT! Somebody write that down!",
+    "First lick of the round and it was SEASONED!",
+    "OH he just ATE that, baby!"
+  ],
+
+  "ko": [
+    "He is OUT! He is GONE! He is a memory wrapped in a memory!",
+    "Just like Grandma's Thanksgiving turkey - DONE.",
+    "Y'all just witnessed a TACTICAL UN-ALIVING.",
+    "OFF THE EDGE - and into the HEREAFTER!",
+    "BYE-BYE, BIRDIE! And he wasn't even the chicken!"
+  ],
+
+  "self_ko": [
+    "OH BUDDY. Oh, BUDDY. You did that to yourself.",
+    "That was a UNILATERAL L.",
+    "And the call is coming from INSIDE the cow."
+  ],
+
+  "double_ko": [
+    "DOUBLE TROUBLE! TWICE THE BUBBLE!",
+    "Two went down, neither went down with DIGNITY!"
+  ],
+
+  "multi_ko": [
+    "TRIPLE! BAAAAASH! WRITE A SONG ABOUT IT!",
+    "FOUR-PIECE WITH A BISCUIT! HAYSEED COMBO MEAL!"
+  ],
+
+  "match_end": [
+    "WINNER! WINNER! HAY DINNER!",
+    "And THAT, friends, is what we call STUPID CLEAN.",
+    "I'm gonna be honest, I'm gonna need a MINUTE."
+  ]
+}

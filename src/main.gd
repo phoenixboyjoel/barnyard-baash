@@ -1,0 +1,179 @@
+extends Node
+## Root. Owns exactly one screen at a time and the barn-door transition.
+
+const SCREENS := {
+	&"title": preload("res://src/ui/title_screen.gd"),
+	&"lobby": preload("res://src/ui/lobby_screen.gd"),
+	&"rules": preload("res://src/ui/rules_screen.gd"),
+	&"match": preload("res://src/match/match.gd"),
+	&"results": preload("res://src/ui/results_screen.gd"),
+	&"settings": preload("res://src/ui/settings_screen.gd"),
+	&"howto": preload("res://src/ui/howto_screen.gd"),
+}
+
+var current: Node = null
+var current_name: StringName = &""
+var _door: DoorTransition
+var _busy := false
+
+
+func _ready() -> void:
+	Game.main = self
+	_door = DoorTransition.new()
+	add_child(_door)
+	if not Game.autotest.is_empty():
+		_setup_autotest()
+		return
+	show_screen(&"title", {}, true)
+
+
+func _setup_autotest() -> void:
+	var at := Game.autotest
+	var mode := str(at.get("autotest", "sim"))
+	if mode == "flow":
+		show_screen(&"title", {}, true)
+		return
+	var n := int(at.get("cpus", "4"))
+	var animals: Array = str(at.get("animals", "")).split(",", false)
+	Game.reset_players()
+	for i in n:
+		var p := Game.players[i]
+		p["joined"] = true
+		p["cpu"] = true
+		p["device"] = ""
+		if i < animals.size():
+			p["animal"] = StringName(animals[i])
+		else:
+			p["animal"] = Const.ANIMALS[Game.session_rng.randi() % Const.ANIMALS.size()]
+		p["skin"] = i % 3
+		p["team"] = 0 if i % 2 == 0 else 1
+	if at.has("human"):
+		Game.players[0]["cpu"] = false
+		Game.players[0]["device"] = Controls.KB1
+	Game.rules["rounds_to_win"] = int(at.get("rounds", "3"))
+	Game.rules["stocks"] = int(at.get("stocks", "2"))
+	Game.rules["mode"] = str(at.get("mode", "ffa"))
+	Game.rules["cpu_level"] = int(at.get("level", "1"))
+	Game.rules["time_limit"] = int(at.get("time_limit", "60"))
+	if at.has("stage"):
+		Game.rules["stage"] = str(at["stage"])
+	if mode == "screen":
+		Game.new_match_stats()
+		for i in n:
+			Game.round_wins[i] = [3, 1, 2, 0][i]
+			Game.stats[i]["kos"] = [5, 2, 3, 1][i]
+			Game.stats[i]["falls"] = [2, 6, 4, 5][i]
+			Game.stats[i]["self_kos"] = [0, 3, 1, 1][i]
+			Game.stats[i]["throws"] = [2, 4, 7, 1][i]
+			Game.stats[i]["dizzied"] = [1, 3, 0, 2][i]
+		Game.last_winner = 0
+		if at.has("human"):
+			Game.players[0]["ready"] = at.has("ready")
+		show_screen(StringName(str(at.get("screen", "title"))), {}, true)
+	else:
+		show_screen(&"match", {}, true)
+
+
+func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = false) -> void:
+	if _busy:
+		return
+	if instant or str(Game.autotest.get("autotest", "")) in ["sim", "screen"]:
+		_swap(screen, params)
+		return
+	_busy = true
+	await _door.close()
+	_swap(screen, params)
+	await _door.open()
+	_busy = false
+
+
+func _swap(screen: StringName, params: Dictionary) -> void:
+	get_tree().paused = false
+	Juice.reset()
+	Audio.stop_all_loops()
+	if current != null:
+		current.queue_free()
+		remove_child(current)
+	var script: GDScript = SCREENS.get(screen, SCREENS[&"title"])
+	current = script.new()
+	current_name = screen
+	if current.has_method("configure"):
+		current.configure(params)
+	add_child(current)
+	move_child(_door, -1)
+
+
+var _shot_t := 0.0
+var _shot_n := 0
+var _run_t := 0.0
+
+
+var _key_script: Array = []
+
+
+## --keys=0.8:space,1.2:enter,... presses (and 0.08 s later releases) physical keys.
+func _run_key_script(t: float) -> void:
+	if _key_script.is_empty() and Game.autotest.has("keys"):
+		for step in str(Game.autotest["keys"]).split(","):
+			var kv := step.split(":")
+			if kv.size() == 2:
+				_key_script.append({"t": float(kv[0]), "key": kv[1], "done": 0})
+	for s in _key_script:
+		if s["done"] == 0 and t >= float(s["t"]):
+			s["done"] = 1
+			_send_key(str(s["key"]), true)
+		elif s["done"] == 1 and t >= float(s["t"]) + 0.08:
+			s["done"] = 2
+			_send_key(str(s["key"]), false)
+
+
+func _send_key(key_name: String, pressed: bool) -> void:
+	var codes := {"space": KEY_SPACE, "enter": KEY_ENTER, "esc": KEY_ESCAPE, "up": KEY_UP, "down": KEY_DOWN,
+		"left": KEY_LEFT, "right": KEY_RIGHT, "f": KEY_F, "g": KEY_G, "h": KEY_H, "slash": KEY_SLASH, "a": KEY_A, "d": KEY_D, "s": KEY_S, "w": KEY_W}
+	var ev := InputEventKey.new()
+	ev.physical_keycode = codes.get(key_name, KEY_SPACE)
+	ev.keycode = ev.physical_keycode
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+
+
+func _process(delta: float) -> void:
+	var mode: String = Game.autotest.get("autotest", "")
+	if mode == "flow":
+		_run_t += delta
+		_run_key_script(_run_t)
+		if Game.autotest.has("shots"):
+			_shot_t += delta
+			if _shot_t >= float(Game.autotest.get("shot_every", "1.0")):
+				_shot_t = 0.0
+				_shot_n += 1
+				var d := str(Game.autotest["shots"])
+				DirAccess.make_dir_recursive_absolute(d)
+				get_viewport().get_texture().get_image().save_png("%s/flow_%03d_%s.png" % [d, _shot_n, current_name])
+		if _run_t > float(Game.autotest.get("seconds", "30")):
+			print("FLOW END screen=%s" % current_name)
+			get_tree().quit()
+		return
+	if mode != "screen":
+		return
+	_run_t += delta
+	if Game.autotest.has("shots"):
+		_shot_t += delta
+		if _shot_t >= float(Game.autotest.get("shot_every", "1.0")):
+			_shot_t = 0.0
+			_shot_n += 1
+			var dir := str(Game.autotest["shots"])
+			DirAccess.make_dir_recursive_absolute(dir)
+			get_viewport().get_texture().get_image().save_png("%s/%s_%02d.png" % [dir, current_name, _shot_n])
+	if Game.autotest.has("goto") and _run_t > float(Game.autotest.get("goto_at", "1.0")) and current_name != StringName(Game.autotest["goto"]):
+		_swap(StringName(Game.autotest["goto"]), {})
+	if _run_t > float(Game.autotest.get("seconds", "3")):
+		get_tree().quit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F11 or (event.physical_keycode == KEY_ENTER and event.alt_pressed):
+			Game.settings["fullscreen"] = not bool(Game.settings.get("fullscreen", false))
+			Game.apply_settings()
+			Game.save_all()

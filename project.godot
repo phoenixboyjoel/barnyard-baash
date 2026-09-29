@@ -1,0 +1,71 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Barnyard Baash"
+config/description="Local couch party brawler for 1-4 players plus CPUs. Barnyard animals knock each other off farm stages with four buttons."
+config/version="0.5.0"
+run/main_scene="res://src/main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0.109804, 0.0705882, 0.137255, 1)
+boot_splash/show_image=false
+config/icon="res://assets/art/ui/icon.png"
+
+[autoload]
+
+Events="*res://src/autoload/events.gd"
+Game="*res://src/autoload/game.gd"
+Controls="*res://src/autoload/controls.gd"
+Audio="*res://src/autoload/audio.gd"
+Juice="*res://src/autoload/juice.gd"
+Art="*res://src/autoload/art.gd"
+Announcer="*res://src/autoload/announcer.gd"
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=1440
+window/size/window_height_override=810
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
+
+[gui]
+
+common/drop_mouse_on_gui_input_disabled=true
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="Platform"
+2d_physics/layer_3="Fighter"
+2d_physics/layer_4="Prop"
+2d_physics/layer_5="Hazard"
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=4
+2d/default_gravity=720.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0.109804, 0.0705882, 0.137255, 1)

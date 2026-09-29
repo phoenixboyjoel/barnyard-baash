@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AnimalDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AnimalDef.gd" id="1_animal"]
+
+[resource]
+script = ExtResource("1_animal")
+id = &"ram"
+display_name = "Ram"
+weight = 1.1
+run_speed = 410.0
+jump_impulse = -720.0
+air_jump_impulse = -640.0
+air_jumps = 0
+fast_fall_speed = 1500.0
+light_kb_weight = 210.0
+light_hitstun_frames = 5
+light_active_seconds = 0.08
+light_recovery_seconds = 0.10
+light_hitbox_size = Vector2(56, 40)
+light_hitbox_offset_x = 50.0
+heavy_kb_weight = 1500.0
+heavy_hitstun_frames = 9
+heavy_active_seconds = 0.20
+heavy_recovery_seconds = 0.40
+heavy_hitbox_size = Vector2(96, 56)
+heavy_hitbox_offset_x = 70.0
+theme_color = Color(0.85, 0.78, 0.65, 1)

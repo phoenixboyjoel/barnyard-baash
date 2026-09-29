@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AnimalDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/AnimalDef.gd" id="1_animal"]
+
+[resource]
+script = ExtResource("1_animal")
+id = &"pig"
+display_name = "Pig"
+weight = 1.7
+run_speed = 280.0
+jump_impulse = -640.0
+air_jump_impulse = -560.0
+air_jumps = 0
+fast_fall_speed = 1700.0
+light_kb_weight = 240.0
+light_hitstun_frames = 7
+light_active_seconds = 0.11
+light_recovery_seconds = 0.12
+light_hitbox_size = Vector2(60, 50)
+light_hitbox_offset_x = 50.0
+heavy_kb_weight = 1500.0
+heavy_hitstun_frames = 9
+heavy_active_seconds = 0.18
+heavy_recovery_seconds = 0.42
+heavy_hitbox_size = Vector2(140, 60)
+heavy_hitbox_offset_x = 30.0
+theme_color = Color(1.0, 0.78, 0.78, 1)

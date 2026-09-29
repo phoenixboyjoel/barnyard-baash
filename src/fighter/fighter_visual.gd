@@ -1,0 +1,270 @@
+class_name FighterVisual
+extends Node2D
+## Draws a fighter: sprite sheet when one exists, a blocky placeholder when not.
+## Owns squash/stretch, spin, hit flash, charge shake, dizzy stars and the tag.
+
+var f: Fighter
+var body: Node2D
+var pivot: Node2D
+var sprite: AnimatedSprite2D
+var mat: ShaderMaterial
+var has_sheet := false
+var charge_shake := false
+var _flash_t := 0.0
+var _spin_speed := 0.0
+var _squash_tw: Tween
+var _anim := &""
+var _throw_t := 0.0
+var _wiggle_t := 0.0
+var _time := 0.0
+var _ghost_t := 0.0
+var _placeholder_color := Color.WHITE
+
+
+func setup(p_f: Fighter) -> void:
+	f = p_f
+	body = Node2D.new()
+	add_child(body)
+	pivot = Node2D.new()
+	pivot.position = Vector2(0.0, -f.def.body_size.y * 0.5)
+	body.add_child(pivot)
+	has_sheet = Art.has_sheet(f.def.id)
+	if has_sheet:
+		sprite = AnimatedSprite2D.new()
+		sprite.sprite_frames = Art.fighter_frames(f.def.id)
+		sprite.centered = false
+		sprite.offset = -Art.sheet_origin(f.def.id)
+		sprite.position = Vector2(0.0, f.def.body_size.y * 0.5)
+		mat = Art.make_fighter_material(f.def.id, f.skin, f.color, f.color.darkened(0.45))
+		sprite.material = mat
+		pivot.add_child(sprite)
+		_play(&"idle")
+	else:
+		_placeholder_color = f.def.particle_color
+	z_index = 10
+
+
+func flash(t: float) -> void:
+	_flash_t = maxf(_flash_t, t)
+
+
+func set_spin(speed: float) -> void:
+	_spin_speed = speed
+	if speed == 0.0:
+		pivot.rotation = 0.0
+
+
+func wiggle() -> void:
+	_wiggle_t = 0.12
+
+
+func throw_pose() -> void:
+	_throw_t = 0.18
+
+
+func squash(target: Vector2, t_in: float, t_out: float) -> void:
+	if _squash_tw != null and _squash_tw.is_valid():
+		_squash_tw.kill()
+	_squash_tw = create_tween()
+	_squash_tw.tween_property(body, "scale", target, t_in).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_squash_tw.tween_property(body, "scale", Vector2.ONE, t_out).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+
+func _play(anim: StringName, restart: bool = false) -> void:
+	if not has_sheet:
+		_anim = anim
+		return
+	var sf := sprite.sprite_frames
+	var a := anim
+	if not sf.has_animation(a):
+		a = &"idle"
+		if not sf.has_animation(a):
+			return
+	if _anim != a or restart:
+		_anim = a
+		sprite.play(a)
+
+
+func _set_frame(anim: StringName, idx: int) -> void:
+	if not has_sheet:
+		_anim = anim
+		return
+	var sf := sprite.sprite_frames
+	if not sf.has_animation(anim):
+		_play(&"idle")
+		return
+	if _anim != anim or sprite.is_playing():
+		_anim = anim
+		sprite.animation = anim
+		sprite.stop()
+	sprite.frame = clampi(idx, 0, sf.get_frame_count(anim) - 1)
+
+
+func _move_frame(anim: StringName) -> void:
+	var meta: Dictionary = {}
+	var anims: Dictionary = Art.sheet(f.def.id).get("anims", {})
+	meta = anims.get(str(anim), {})
+	var frames: Array = meta.get("frames", [0])
+	var n := frames.size()
+	var wind := int(meta.get("wind", 1))
+	var act := int(meta.get("act", maxi(1, n - wind - 1)))
+	var idx := 0
+	match f.phase:
+		Fighter.Ph.CHARGE:
+			idx = wind - 1 if wind > 0 else 0
+		Fighter.Ph.STARTUP:
+			var p := clampf(f.move_t / maxf(0.001, float(f.move["startup"])), 0.0, 0.999)
+			idx = int(p * wind)
+		Fighter.Ph.ACTIVE:
+			var p2 := clampf(f.move_t / maxf(0.001, f.active_len), 0.0, 0.999)
+			if f.move["special"] == "flurry" or f.move["special"] == "ram_charge":
+				p2 = fmod(f.move_t * 8.0, 1.0)
+			idx = wind + int(p2 * act)
+		_:
+			idx = mini(wind + act, n - 1)
+	_set_frame(anim, idx)
+
+
+func tick(delta: float) -> void:
+	_time += delta
+	_flash_t = maxf(0.0, _flash_t - delta)
+	_throw_t = maxf(0.0, _throw_t - delta)
+	_wiggle_t = maxf(0.0, _wiggle_t - delta)
+	scale.x = float(f.facing) * f.size_mult
+	scale.y = f.size_mult
+	visible = f.st != Fighter.St.KO
+	var st := f.st
+	match st:
+		Fighter.St.SPAWN:
+			_play(&"idle")
+		Fighter.St.NORMAL:
+			if f.wall_dir != 0:
+				_play(&"wall")
+			elif _throw_t > 0.0:
+				_play(&"throw")
+			elif f.is_on_floor():
+				if absf(f.velocity.x) > 12.0:
+					_play(&"run")
+					if has_sheet:
+						sprite.speed_scale = clampf(absf(f.velocity.x) / f.def.run_speed, 0.5, 1.4)
+				else:
+					_play(&"idle")
+					if has_sheet:
+						sprite.speed_scale = 1.0
+			else:
+				_play(&"jump" if f.velocity.y < 0.0 else &"fall")
+		Fighter.St.ATTACK:
+			if f.move.is_empty():
+				_play(&"idle")
+			else:
+				_move_frame(StringName(f.move["anim"]))
+		Fighter.St.HITSTUN:
+			_play(&"tumble" if f.launched else &"hurt")
+		Fighter.St.THROWN:
+			_play(&"tumble")
+		Fighter.St.DIZZY:
+			_play(&"dizzy")
+		Fighter.St.HELD:
+			_play(&"held")
+	if _spin_speed != 0.0:
+		pivot.rotation += _spin_speed * delta * signf(scale.x)
+	else:
+		pivot.rotation = 0.0
+	var jitter := Vector2.ZERO
+	if charge_shake:
+		jitter.x = 1.0 if int(_time * 30.0) % 2 == 0 else -1.0
+	if _wiggle_t > 0.0:
+		jitter.x += 1.0 if int(_time * 40.0) % 2 == 0 else -1.0
+	body.position = jitter
+	var fl := 0.0
+	if _flash_t > 0.0:
+		fl = 0.85
+	elif charge_shake:
+		fl = 0.35 * (0.5 + 0.5 * sin(_time * 30.0)) + (0.3 if f.charge_t >= float(f.move.get("charge_max", 99.0)) else 0.0)
+	if mat != null:
+		mat.set_shader_parameter("flash", fl)
+		mat.set_shader_parameter("flash_color", Color.WHITE if _flash_t > 0.0 else Const.GOLD)
+		mat.set_shader_parameter("outline_color", Color(f.color, 0.85) if Game.settings.get("outlines", true) else Color(0, 0, 0, 0))
+	if f.invuln > 0.0 and f.st != Fighter.St.SPAWN:
+		modulate.a = 0.45 if int(_time * 20.0) % 2 == 0 else 1.0
+	elif f.st == Fighter.St.SPAWN:
+		modulate.a = 0.6 if int(_time * 12.0) % 2 == 0 else 1.0
+	else:
+		modulate.a = 1.0
+	if f.launched and (f.st == Fighter.St.HITSTUN or f.st == Fighter.St.THROWN):
+		_ghost_t -= delta
+		if _ghost_t <= 0.0:
+			_ghost_t = 0.035
+			_spawn_ghost()
+	queue_redraw()
+
+
+func _spawn_ghost() -> void:
+	if not has_sheet or f.arena == null:
+		return
+	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex == null:
+		return
+	f.arena.fx.ghost(tex, sprite.global_position, sprite.offset, pivot.global_rotation, scale.x < 0.0, f.color)
+
+
+func _draw() -> void:
+	if not has_sheet:
+		_draw_placeholder()
+	_draw_overlays()
+
+
+func _draw_placeholder() -> void:
+	var s := f.def.body_size
+	var sq := body.scale
+	var off := body.position
+	var w := s.x * sq.x
+	var h := s.y * sq.y
+	var r := Rect2(off.x - w * 0.5, off.y - h, w, h)
+	var c := _placeholder_color
+	if _flash_t > 0.0:
+		c = Color.WHITE
+	draw_rect(r.grow(1.0), Const.INK)
+	draw_rect(r, c)
+	var head := Rect2(off.x + w * 0.25, off.y - h - 4.0, w * 0.4, h * 0.55)
+	draw_rect(head.grow(1.0), Const.INK)
+	draw_rect(head, c.darkened(0.08))
+	draw_rect(Rect2(head.position.x + head.size.x - 3.0, head.position.y + 2.0, 2.0, 2.0), Const.INK)
+	draw_rect(Rect2(off.x - w * 0.5, off.y - h * 0.55, w, 2.0), f.color)
+	var leg := 2.0 if int(_time * 10.0) % 2 == 0 or absf(f.velocity.x) < 10.0 else 1.0
+	draw_rect(Rect2(off.x - w * 0.4, off.y - leg, 3.0, leg), Const.INK)
+	draw_rect(Rect2(off.x + w * 0.2, off.y - leg, 3.0, leg), Const.INK)
+
+
+func _draw_overlays() -> void:
+	var h := f.def.body_size.y
+	var sx := signf(scale.x) if scale.x != 0.0 else 1.0
+	var top := -h - 6.0
+	if f.st == Fighter.St.DIZZY or (f.dizzy_pending and f.st != Fighter.St.KO):
+		for i in 3:
+			var a := _time * 6.0 + i * TAU / 3.0
+			var p := Vector2(cos(a) * 8.0, top + sin(a) * 2.5)
+			var col := Const.GOLD if i != 1 else Color("9fe8ff")
+			draw_rect(Rect2(p.x * sx - 1.0, p.y - 1.0, 3.0, 1.0), col)
+			draw_rect(Rect2(p.x * sx, p.y - 2.0, 1.0, 3.0), col)
+	elif f.rattle >= 3.5 and f.st != Fighter.St.KO:
+		var drop := fmod(_time * 1.6, 1.0)
+		var dp := Vector2(-6.0 * sx, top + 4.0 + drop * 6.0)
+		draw_rect(Rect2(dp.x, dp.y, 1.0, 2.0), Color("8fd7ff"))
+		if f.rattle >= 5.0:
+			var dp2 := Vector2(7.0 * sx, top + 2.0 + fmod(drop + 0.5, 1.0) * 6.0)
+			draw_rect(Rect2(dp2.x, dp2.y, 1.0, 2.0), Color("8fd7ff"))
+	if f.st != Fighter.St.KO and f.st != Fighter.St.HELD:
+		var tag_y := -h - 12.0 - f.def.hold_height * 0.0
+		if f.held_prop != null or f.held_fighter != null:
+			tag_y -= 14.0
+		var tri := PackedVector2Array([Vector2(-2.0, tag_y), Vector2(2.0, tag_y), Vector2(0.0, tag_y + 2.0)])
+		draw_colored_polygon(tri, f.color)
+	if f.grab_charging:
+		var pct := f.grab_charge / Fighter.GRAB_CHARGE_MAX
+		var bw := 14.0
+		var by := -h - 20.0
+		if f.held_prop != null or f.held_fighter != null:
+			by -= 12.0
+		draw_rect(Rect2(-bw * 0.5 - 1.0, by - 1.0, bw + 2.0, 4.0), Const.INK)
+		draw_rect(Rect2(-bw * 0.5, by, bw * pct, 2.0), Const.GOLD if pct >= 1.0 else f.color)

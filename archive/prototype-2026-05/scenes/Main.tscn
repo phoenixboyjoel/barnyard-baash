@@ -1,0 +1,14 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/Main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menus/TitleScreen.tscn" id="2_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menus/CharacterSelect.tscn" id="3_cs"]
+[ext_resource type="PackedScene" path="res://scenes/ui/menus/ResultScreen.tscn" id="4_result"]
+[ext_resource type="PackedScene" path="res://scenes/match/DebugMatch.tscn" id="5_match"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+title_screen = ExtResource("2_title")
+controller_select = ExtResource("3_cs")
+debug_match = ExtResource("5_match")
+result_screen = ExtResource("4_result")

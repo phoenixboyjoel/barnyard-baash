@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AnimalDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/AnimalDef.gd" id="1_animal"]
+[ext_resource type="SpriteFrames" path="res://resources/animals/cow_frames.tres" id="2_frames"]
+
+[resource]
+script = ExtResource("1_animal")
+id = &"cow"
+display_name = "Cow"
+weight = 1.4
+run_speed = 320.0
+jump_impulse = -680.0
+air_jump_impulse = -620.0
+air_jumps = 1
+fast_fall_speed = 1450.0
+light_kb_weight = 220.0
+light_hitstun_frames = 6
+light_active_seconds = 0.1
+light_recovery_seconds = 0.1
+light_hitbox_size = Vector2(54, 44)
+light_hitbox_offset_x = 48.0
+heavy_kb_weight = 1300.0
+heavy_hitstun_frames = 8
+heavy_active_seconds = 0.16
+heavy_recovery_seconds = 0.36
+heavy_hitbox_size = Vector2(120, 50)
+heavy_hitbox_offset_x = 40.0
+theme_color = Color(0.96, 0.96, 0.92, 1)
+sprite_frames = ExtResource("2_frames")
