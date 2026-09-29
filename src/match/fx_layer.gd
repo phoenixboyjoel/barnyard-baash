@@ -40,6 +40,15 @@ class Beam:
 	var life: float
 	var max_life: float
 
+class Flyer:
+	var tex: Texture2D
+	var pos: Vector2
+	var vel: Vector2
+	var rot: float
+	var spin: float
+	var life: float
+	var offset: Vector2
+
 class Ring:
 	var pos: Vector2
 	var radius: float
@@ -56,6 +65,7 @@ var _words: Array[Word] = []
 var _ghosts: Array[Ghost] = []
 var _beams: Array[Beam] = []
 var _rings: Array[Ring] = []
+var _flyers: Array[Flyer] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -232,7 +242,21 @@ func confetti(pos: Vector2, count: int) -> void:
 		_add(pos, _rv(60.0, 220.0, PI * 1.05, PI * 1.95), _rng.randf_range(1.2, 2.2), Vector2(2, 1), cols[i % cols.size()], 140.0, 1.4)
 
 
+## A texture tumbling through the air (a hat knocked off by a big hit).
+func flying_tex(tex: Texture2D, pos: Vector2, vel: Vector2, spin: float, offset: Vector2) -> void:
+	var fl := Flyer.new()
+	fl.tex = tex
+	fl.pos = pos
+	fl.vel = vel
+	fl.spin = spin
+	fl.rot = 0.0
+	fl.life = 2.5
+	fl.offset = offset
+	_flyers.append(fl)
+
+
 func clear_all() -> void:
+	_flyers.clear()
 	_ps.clear()
 	_words.clear()
 	_ghosts.clear()
@@ -267,6 +291,12 @@ func _process(delta: float) -> void:
 	for r in _rings:
 		r.life -= delta
 	_rings = _rings.filter(func(r: Ring) -> bool: return r.life > 0.0)
+	for fl in _flyers:
+		fl.life -= delta
+		fl.vel.y += 500.0 * delta
+		fl.pos += fl.vel * delta
+		fl.rot += fl.spin * delta
+	_flyers = _flyers.filter(func(fl: Flyer) -> bool: return fl.life > 0.0 and fl.pos.y < 400.0)
 	queue_redraw()
 
 
@@ -275,6 +305,9 @@ func _draw() -> void:
 		var a := g.life / 0.18 * 0.5
 		draw_set_transform(g.pos.round(), g.rot, Vector2(-1.0 if g.flip else 1.0, 1.0))
 		draw_texture(g.tex, g.offset, Color(g.color.r, g.color.g, g.color.b, a))
+	for fl in _flyers:
+		draw_set_transform(fl.pos.round(), fl.rot, Vector2.ONE)
+		draw_texture(fl.tex, fl.offset)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for b in _beams:
 		var t := b.life / b.max_life

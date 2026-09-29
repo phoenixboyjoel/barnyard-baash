@@ -6,7 +6,7 @@ extends Node
 const ANIMAL_DIR := "res://assets/art/animals/"
 const SCARF := Color8(255, 0, 255)
 const SCARF_DARK := Color8(170, 0, 170)
-const MAX_SWAPS := 16
+const MAX_SWAPS := 24
 
 var font_small: Font
 var font_big: Font

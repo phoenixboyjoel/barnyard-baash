@@ -103,6 +103,8 @@ func _process(delta: float) -> void:
 
 
 func _draw_hud() -> void:
+	if Game.demo and int(_time * 1.5) % 2 == 0:
+		TextDraw.centered(_c, Art.font_big, 240.0, 40.0, "DEMO - PRESS ANY BUTTON", 8, Const.GOLD)
 	if m.mode != null and m.phase == Match.Phase.FIGHT:
 		m.mode.draw_hud(_c)
 	_draw_cards()

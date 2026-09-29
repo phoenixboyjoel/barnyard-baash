@@ -22,6 +22,7 @@ var _placeholder_color := Color.WHITE
 var hat_sprite: Sprite2D
 var _hat_data: Array = []
 var _anim_meta: Dictionary = {}
+var hat_lost := false
 
 
 func setup(p_f: Fighter) -> void:
@@ -224,9 +225,24 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
+## Big hits knock the hat off; it tumbles away and comes back on respawn.
+func knock_hat(vel: Vector2) -> void:
+	if hat_sprite == null or hat_lost or not hat_sprite.visible:
+		return
+	hat_lost = true
+	hat_sprite.visible = false
+	f.arena.fx.flying_tex(hat_sprite.texture, hat_sprite.global_position, vel * 0.6 + Vector2(0, -160), randf_range(-14.0, 14.0), hat_sprite.offset)
+
+
 func _update_hat() -> void:
 	if hat_sprite == null:
 		return
+	if hat_lost:
+		if f.st == Fighter.St.SPAWN:
+			hat_lost = false
+		else:
+			hat_sprite.visible = false
+			return
 	var anim := str(sprite.animation)
 	var meta: Dictionary = _anim_meta.get(anim, {})
 	var frames: Array = meta.get("frames", [])

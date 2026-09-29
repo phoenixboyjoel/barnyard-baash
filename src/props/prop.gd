@@ -54,6 +54,8 @@ var _lit := false
 var _lit_t := 0.0
 var _strike_hits := 0
 var _kick_cool: Dictionary = {}
+## Set while a frog's tongue is reeling this prop in; the tongue positions it.
+var tongue_hold := false
 
 
 func setup(p_kind: StringName, p_arena: Match) -> void:
@@ -238,6 +240,8 @@ func _physics_process(delta: float) -> void:
 				return
 	match pst:
 		PSt.HELD:
+			if tongue_hold:
+				return
 			if holder == null or not is_instance_valid(holder) or holder.held_prop != self:
 				drop(null)
 				return

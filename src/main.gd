@@ -9,6 +9,7 @@ const SCREENS := {
 	&"results": preload("res://src/ui/results_screen.gd"),
 	&"settings": preload("res://src/ui/settings_screen.gd"),
 	&"howto": preload("res://src/ui/howto_screen.gd"),
+	&"records": preload("res://src/ui/records_screen.gd"),
 }
 
 var current: Node = null
@@ -46,7 +47,13 @@ func _setup_autotest() -> void:
 		else:
 			p["animal"] = Const.ANIMALS[Game.session_rng.randi() % Const.ANIMALS.size()]
 		p["skin"] = i % 3
+		var skins: Array = str(at.get("skins", "")).split(",", false)
+		if i < skins.size():
+			p["skin"] = int(skins[i])
 		p["team"] = 0 if i % 2 == 0 else 1
+		if at.has("hats"):
+			var ids := Art.hat_ids()
+			p["hat"] = ids[1 + (i * 5 + int(at.get("seed", "0"))) % (ids.size() - 1)] if ids.size() > 1 else ""
 	if at.has("human"):
 		Game.players[0]["cpu"] = false
 		Game.players[0]["device"] = Controls.KB1

@@ -169,7 +169,7 @@ func center() -> Vector2:
 func weight() -> float:
 	var w: float = def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult)
 	if puff_t > 0.0:
-		w *= 1.8
+		w *= 1.4
 	return w
 
 
@@ -485,6 +485,10 @@ func _try_grab() -> bool:
 		visual.squash(Vector2(1.1, 0.9), 0.04, 0.1)
 		return true
 	Audio.sfx("whiff", -10.0)
+	if randf() < 0.5 and def.voice_select != "":
+		Audio.voice(def.voice_select, -8.0, randf_range(1.0, 1.25))
+		var word := def.heavy_word.replace("!", "?") if def.heavy_word != "" else "?"
+		arena.fx.text_pop(center() + Vector2(facing * 8.0, -14.0), word, Color(Const.CREAM, 0.9))
 	return false
 
 
@@ -817,7 +821,7 @@ func _begin_active() -> void:
 	match special:
 		"stomp":
 			var life := 0.2 + 0.28 * charge_pct
-			var kb := 320.0 * (1.0 + CHARGE_KB * charge_pct)
+			var kb := 300.0 * (1.0 + CHARGE_KB * charge_pct)
 			arena.spawn_shockwaves(global_position, self, kb, 78.0, life, 1.0 + charge_pct * 0.5)
 			Juice.shake(0.3 + 0.2 * charge_pct)
 			Audio.sfx("stomp")
@@ -872,7 +876,7 @@ func _begin_active() -> void:
 			tongue = arena.spawn_tongue(self, dir.normalized())
 			active_len = 99.0
 		"puff":
-			puff_t = 3.0 + 2.0 * charge_pct
+			puff_t = 2.5 + 1.5 * charge_pct
 			_puff_bounced.clear()
 			set_size_mult(base_size * 1.7)
 			arena.fx.feathers(center(), 10)
@@ -957,7 +961,8 @@ func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
 			return false
 		"zoomies":
 			velocity.x = facing * 360.0
-			if move_t > 0.03 and is_on_wall():
+			var edge := on_floor and not arena.stage.has_ground(global_position + Vector2(facing * 9.0, 0.0))
+			if move_t > 0.03 and (is_on_wall() or edge):
 				facing = -facing
 				velocity.x = facing * 360.0
 				hit_groups.clear()
@@ -1008,7 +1013,7 @@ func _puff_contacts() -> void:
 
 func _end_puff() -> void:
 	puff_t = 0.0
-	puff_cool = 3.0
+	puff_cool = 4.0
 	set_size_mult(base_size)
 	if arena != null:
 		arena.fx.poof(center())
@@ -1172,7 +1177,7 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		arena.fx.hit_spark(point, false, Color.WHITE)
 		arena.fx.text_pop(center() + Vector2(0, -14), "ARMOR", Color("c8d0ff"))
 		return true
-	var speed := kb * mult / weight()
+	var speed := kb * mult / pow(weight(), 0.65)
 	velocity = dir * speed
 	if is_on_floor() and velocity.y > -90.0 and dir.y > -0.35:
 		velocity.y = minf(velocity.y, -110.0)
@@ -1202,6 +1207,8 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 	if launched:
 		Audio.sfx("launch", -7.0)
 		Game.stat_add(slot, "launched")
+		if speed > 520.0:
+			visual.knock_hat(velocity)
 	visual.squash(Vector2(1.3, 0.72), 0.04, 0.14)
 	visual.set_spin((16.0 if speed > 480.0 else 0.0) * signf(dir.x if dir.x != 0.0 else 1.0))
 	Events.fighter_hit.emit(self, attacker_slot, {"speed": speed, "heavy": heavy, "kind": kind, "partner": partner})

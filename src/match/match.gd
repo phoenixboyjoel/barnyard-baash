@@ -257,6 +257,9 @@ func _spawn_fighters() -> void:
 func _physics_process(delta: float) -> void:
 	time += delta
 	_phase_t += delta
+	if Game.demo and time > 0.5 and Controls.any_key_pressed():
+		Game.end_demo()
+		return
 	match phase:
 		Phase.INTRO:
 			_tick_intro()
@@ -492,9 +495,13 @@ func _after_round() -> void:
 		fighting = false
 		Game.last_winner = w
 		Events.match_ended.emit(w, Game.is_teams())
+		Game.record_match(w, Game.is_teams())
 		if str(Game.autotest.get("autotest", "")) == "sim":
 			_autotest_report()
 			get_tree().quit()
+			return
+		if Game.demo:
+			Game.end_demo()
 			return
 		Game.go(&"results")
 		return

@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(p) and (p.can_pickup() or p.pst == Prop.PSt.THROWN) and r.intersects(p.rect()):
 					_prop = p
 					p.pick_up(owner_f)
-					p.holder = null
+					p.tongue_hold = true
 					Audio.sfx("tongue_slurp", -3.0)
 					tst = TSt.BACK
 					return
@@ -82,11 +82,12 @@ func _physics_process(delta: float) -> void:
 				_prop.global_position = tip()
 			if length <= 2.0:
 				if _prop != null and is_instance_valid(_prop):
+					_prop.tongue_hold = false
 					if owner_f.held_prop == null:
-						_prop.pick_up(owner_f)
 						owner_f.held_prop = _prop
 					else:
 						_prop.drop(owner_f)
+				_prop = null
 				_release()
 		TSt.GRAPPLE:
 			_grapple_t += delta
@@ -103,8 +104,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _release() -> void:
-	if _prop != null and is_instance_valid(_prop) and _prop.pst == Prop.PSt.HELD and _prop.holder == null:
+	if _prop != null and is_instance_valid(_prop) and _prop.tongue_hold:
+		_prop.tongue_hold = false
 		_prop.drop(owner_f if is_instance_valid(owner_f) else null)
+	_prop = null
 	queue_free()
 
 

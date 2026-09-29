@@ -38,6 +38,9 @@ var last_winner: int = -1
 var main: Node = null
 var autotest: Dictionary = {}
 var session_rng := RandomNumberGenerator.new()
+var demo := false
+var records: Dictionary = {}
+var _demo_backup: Dictionary = {}
 
 
 func _ready() -> void:
@@ -57,6 +60,9 @@ func _ready() -> void:
 		for k in r:
 			if rules.has(k):
 				rules[k] = int(r[k]) if k in INT_RULES else r[k]
+		var rec: Variant = data.get("records", {})
+		if typeof(rec) == TYPE_DICTIONARY:
+			records = rec
 		var picks: Array = data.get("picks", [])
 		for i in mini(picks.size(), Const.MAX_PLAYERS):
 			var p: Dictionary = picks[i]
@@ -103,7 +109,7 @@ func save_all() -> void:
 	var picks: Array = []
 	for p in players:
 		picks.append({"animal": str(p["animal"]), "skin": int(p["skin"]), "hat": str(p.get("hat", ""))})
-	SaveGame.save(0, {"settings": settings, "rules": rules, "picks": picks})
+	SaveGame.save(0, {"settings": settings, "rules": rules, "picks": picks, "records": records})
 
 
 func active_slots() -> Array[int]:
@@ -163,6 +169,71 @@ func stat_add(slot: int, key: String, amount: float = 1.0) -> void:
 	if slot < 0 or slot >= stats.size():
 		return
 	stats[slot][key] = stats[slot].get(key, 0) + amount
+
+
+## Folds a finished match into the lifetime records. Humans only, never demos.
+func record_match(winner: int, is_team: bool) -> void:
+	if demo or not autotest.is_empty():
+		return
+	var humans := 0
+	for s in active_slots():
+		if not players[s]["cpu"]:
+			humans += 1
+	if humans == 0:
+		return
+	records["matches"] = int(records.get("matches", 0)) + 1
+	records["rounds"] = int(records.get("rounds", 0)) + round_number
+	var plays: Dictionary = records.get("animal_plays", {})
+	var wins: Dictionary = records.get("animal_wins", {})
+	for s in active_slots():
+		var p: Dictionary = players[s]
+		var st: Dictionary = stats[s]
+		records["falls"] = int(records.get("falls", 0)) + int(st.get("falls", 0))
+		records["self_kos"] = int(records.get("self_kos", 0)) + int(st.get("self_kos", 0))
+		records["goals"] = int(records.get("goals", 0)) + int(st.get("goals", 0))
+		records["biggest_hit"] = maxf(float(records.get("biggest_hit", 0.0)), float(st.get("biggest_hit", 0.0)))
+		if p["cpu"]:
+			continue
+		var id := str(p["animal"])
+		plays[id] = int(plays.get(id, 0)) + 1
+		var won := (is_team and int(p["team"]) == winner) or (not is_team and s == winner)
+		if won:
+			wins[id] = int(wins.get(id, 0)) + 1
+	records["animal_plays"] = plays
+	records["animal_wins"] = wins
+	save_all()
+
+
+## Attract mode: four CPUs play a short random match until someone presses a button.
+func start_demo() -> void:
+	_demo_backup = {"players": players.duplicate(true), "rules": rules.duplicate(true)}
+	demo = true
+	for i in Const.MAX_PLAYERS:
+		var p: Dictionary = players[i]
+		p["joined"] = true
+		p["cpu"] = true
+		p["device"] = ""
+		p["animal"] = Const.ANIMALS[session_rng.randi() % Const.ANIMALS.size()]
+		p["skin"] = session_rng.randi() % maxi(1, Art.skin_count(p["animal"]))
+		var ids := Art.hat_ids()
+		p["hat"] = ids[session_rng.randi() % ids.size()]
+		p["team"] = 0 if i < 2 else 1
+	var modes := ["ffa", "chaos", "golden_egg", "hot_potato", "barn_ball", "teams"]
+	rules["mode"] = modes[session_rng.randi() % modes.size()]
+	rules["rounds_to_win"] = 2
+	rules["stocks"] = 2
+	rules["stage"] = "random"
+	rules["cpu_level"] = 2
+	go(&"match")
+
+
+func end_demo() -> void:
+	if not demo:
+		return
+	demo = false
+	players = _demo_backup.get("players", players)
+	rules = _demo_backup.get("rules", rules)
+	go(&"title")
 
 
 func go(screen: StringName, params: Dictionary = {}) -> void:

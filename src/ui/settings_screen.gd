@@ -1,11 +1,11 @@
 extends Node2D
 ## Volume, display and comfort settings. Saved on exit.
 
-const ROWS := ["master", "music", "sfx", "voice", "fullscreen", "shake", "announcer_voice", "outlines", "back"]
+const ROWS := ["master", "music", "sfx", "voice", "fullscreen", "shake", "announcer_voice", "outlines", "rumble", "back"]
 const LABELS := {
 	"master": "MASTER VOLUME", "music": "MUSIC", "sfx": "SOUND EFFECTS", "voice": "VOICES",
 	"fullscreen": "FULLSCREEN", "shake": "SCREEN SHAKE", "announcer_voice": "MC HAYSEED BABBLE",
-	"outlines": "PLAYER OUTLINES", "back": "BACK",
+	"outlines": "PLAYER OUTLINES", "rumble": "CONTROLLER RUMBLE", "back": "BACK",
 }
 
 var _sel := 0
@@ -22,7 +22,7 @@ func _value(key: String) -> String:
 	match key:
 		"master", "music", "sfx", "voice":
 			return "%d%%" % int(round(float(s[key]) * 100.0))
-		"fullscreen", "announcer_voice", "outlines":
+		"fullscreen", "announcer_voice", "outlines", "rumble":
 			return "ON" if s.get(key, true) else "OFF"
 		"shake":
 			var v := float(s["shake"])
@@ -41,7 +41,7 @@ func _change(key: String, d: int) -> void:
 		"fullscreen":
 			s[key] = not bool(s[key])
 			Game.apply_settings()
-		"announcer_voice", "outlines":
+		"announcer_voice", "outlines", "rumble":
 			s[key] = not bool(s.get(key, true))
 		"shake":
 			var v := float(s["shake"])
@@ -89,7 +89,7 @@ func _leave() -> void:
 func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("1f2a3a"), Color("3a5a6a"))
 	TextDraw.centered(self, Art.font_big, 240.0, 30.0, "SETTINGS", 16, Const.GOLD)
-	var r := Rect2(96, 44, 288, 160)
+	var r := Rect2(96, 44, 288, 174)
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
@@ -103,7 +103,7 @@ func _draw() -> void:
 			var v := float(Game.settings[key])
 			draw_rect(Rect2(250, y - 5, 70, 3), Color(1, 1, 1, 0.15))
 			draw_rect(Rect2(250, y - 5, 70 * v, 3), Const.GOLD if i == _sel else Color(Const.CREAM, 0.6))
-	TextDraw.centered(self, Art.font_small, 240.0, 222.0, "F11 or ALT+ENTER toggles fullscreen anywhere.", 8, Color(Const.CREAM, 0.7))
+	TextDraw.centered(self, Art.font_small, 240.0, 234.0, "F11 or ALT+ENTER toggles fullscreen anywhere.", 8, Color(Const.CREAM, 0.7))
 	var x := 150.0
 	x += UiKit.generic_hint(self, Vector2(x, 252.0), "A", "ENTER", "CHANGE", Const.CREAM) + 16.0
 	UiKit.generic_hint(self, Vector2(x, 252.0), "B", "ESC", "BACK", Const.CREAM)

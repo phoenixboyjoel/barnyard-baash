@@ -135,11 +135,11 @@ func card_value(slot: int) -> String:
 	var f := m.fighter_for_slot(slot)
 	if f == null:
 		return ""
-	return "%d GOALS" % goals[f.team]
+	return Const.TEAM_NAMES[f.team].split(" ")[0]
 
 
 func draw_hud(c: Control) -> void:
-	var y := 24.0
+	var y := 38.0
 	var txt := "%d  -  %d" % [goals[0], goals[1]]
 	TextDraw.centered(c, Art.font_big, 240.0, y, txt, 16, Const.CREAM)
 	TextDraw.draw(c, Art.font_small, Vector2(186.0 - TextDraw.width(Art.font_small, "RED", 8), y - 4.0), "RED", 8, Const.TEAM_COLORS[0])

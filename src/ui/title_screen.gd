@@ -1,7 +1,7 @@
 extends Node2D
 ## Title: the barnyard, a parade of animals, the logo and the main menu.
 
-const ITEMS := ["PLAY", "HOW TO PLAY", "SETTINGS", "QUIT"]
+const ITEMS := ["PLAY", "HOW TO PLAY", "RECORDS", "SETTINGS", "QUIT"]
 
 var _bg: Texture2D
 var _logo: Texture2D
@@ -10,6 +10,7 @@ var _menu_open := false
 var _sel := 0
 var _parade: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
+var _idle := 0.0
 
 
 func _ready() -> void:
@@ -38,6 +39,13 @@ func _process(delta: float) -> void:
 			s.style(a, _rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[_rng.randi() % 4], _random_hat(), &"run")
 		var hop := absf(sin(_t * 6.0 + float(p["speed"]))) * 2.0
 		s.position = Vector2(float(p["x"]), 222.0 - hop)
+	_idle += delta
+	if Controls.any_key_pressed() or Controls.menu_any(Controls.M.UP) or Controls.menu_any(Controls.M.DOWN):
+		_idle = 0.0
+	if _idle > 28.0 and Game.autotest.is_empty():
+		_idle = 0.0
+		Game.start_demo()
+		return
 	if not _menu_open:
 		if Controls.any_key_pressed() and _t > 0.4:
 			_menu_open = true
@@ -60,8 +68,10 @@ func _process(delta: float) -> void:
 				1:
 					Game.go(&"howto")
 				2:
-					Game.go(&"settings")
+					Game.go(&"records")
 				3:
+					Game.go(&"settings")
+				4:
 					Game.save_all()
 					get_tree().quit()
 	queue_redraw()
@@ -91,7 +101,7 @@ func _draw() -> void:
 			var w := 150.0
 			UiKit.generic_hint(self, Vector2(240.0 - w * 0.5, 160.0), "A", "SPACE", "PRESS TO START", Const.CREAM)
 	else:
-		var r := Rect2(170, 134, 140, 74)
+		var r := Rect2(170, 130, 140, 88)
 		TextDraw.panel(self, r, Color(Const.INK, 0.8), Const.CREAM)
 		for i in ITEMS.size():
 			var y := r.position.y + 16.0 + i * 15.0

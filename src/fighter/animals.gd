@@ -122,7 +122,7 @@ static func _horse() -> AnimalDef:
 	d.tagline = "THE HORSE"
 	d.blurb = "Tortured aristocrat. Kicks behind himself because looking at you is beneath him."
 	d.body_size = Vector2(18, 19)
-	d.weight = 1.26
+	d.weight = 1.32
 	d.run_speed = 132.0
 	d.ground_accel = 820.0
 	d.jump_v = -318.0
@@ -136,12 +136,12 @@ static func _horse() -> AnimalDef:
 	d.particle_color = Color("b0703c")
 	d.rating = {"power": 4, "speed": 5, "weight": 3, "air": 4}
 	d.moves = {
-		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(15, -12), Vector2(16, 12), 205.0, 30.0, 1)]),
+		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(15, -12), Vector2(17, 13), 220.0, 30.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.16, 0.12, [
 			hb(0.0, 0.07, Vector2(12, -10), Vector2(16, 14), 80.0, 40.0, 1, {"group": 0}),
 			hb(0.08, 0.16, Vector2(12, -10), Vector2(16, 14), 215.0, 40.0, 1, {"group": 1}),
 		], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.15, 0.1, 0.28, [hb(0.0, 0.1, Vector2(-16, -8), Vector2(24, 14), 660.0, 32.0, 2, {"back": true})],
+		"heavy": mv("heavy", 0.12, 0.11, 0.26, [hb(0.0, 0.11, Vector2(-16, -8), Vector2(28, 16), 660.0, 32.0, 2, {"back": true})],
 			{"charge": true, "sfx": "kick", "heavy": true, "hit_sfx": "kick"}),
 		"heavy_air": mv("heavy_air", 0.1, 0.1, 0.22, [hb(0.0, 0.1, Vector2(-16, -9), Vector2(18, 14), 480.0, 36.0, 2, {"back": true})],
 			{"sfx": "kick", "heavy": true, "air": true, "lock_x": false, "hit_sfx": "kick"}),
@@ -157,7 +157,7 @@ static func _chicken() -> AnimalDef:
 	d.tagline = "THE CHICKEN"
 	d.blurb = "Twitchy goblin. Pecks you dizzy, then lays an egg on your head."
 	d.body_size = Vector2(11, 13)
-	d.weight = 0.66
+	d.weight = 0.6
 	d.run_speed = 122.0
 	d.ground_accel = 1100.0
 	d.jump_v = -282.0
@@ -196,7 +196,7 @@ static func _pig() -> AnimalDef:
 	d.tagline = "THE PIG"
 	d.blurb = "Gravity wizard. Loves mud, hates you, weighs more than your car."
 	d.body_size = Vector2(22, 14)
-	d.weight = 1.3
+	d.weight = 1.25
 	d.run_speed = 92.0
 	d.ground_accel = 700.0
 	d.air_accel = 500.0
@@ -217,7 +217,7 @@ static func _pig() -> AnimalDef:
 	d.moves = {
 		"light": mv("light", 0.06, 0.08, 0.16, [hb(0.0, 0.08, Vector2(15, -6), Vector2(13, 10), 190.0, 14.0, 1)]),
 		"light_air": mv("light_air", 0.06, 0.12, 0.14, [hb(0.0, 0.12, Vector2(2, -7), Vector2(28, 16), 195.0, 40.0, 1)], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.3, 0.12, 0.4, [hb(0.02, 0.12, Vector2(14, -3), Vector2(30, 12), 450.0, 70.0, 2)],
+		"heavy": mv("heavy", 0.3, 0.12, 0.4, [hb(0.02, 0.12, Vector2(14, -3), Vector2(30, 12), 430.0, 70.0, 2)],
 			{"charge": true, "special": "belly_flop", "sfx": "swing_heavy", "heavy": true, "hit_sfx": "bellyflop"}),
 		"heavy_air": mv("heavy_air", 0.2, 1.5, 0.26, [hb(0.0, 1.5, Vector2(0, 2), Vector2(24, 10), 340.0, -70.0, 2)],
 			{"special": "ground_pound", "sfx": "fastfall", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.26, "hit_sfx": "hit_heavy"}),
@@ -233,7 +233,7 @@ static func _goat() -> AnimalDef:
 	d.tagline = "THE GOAT"
 	d.blurb = "Climbing conspiracy theorist. Walks up walls. Screams at the sky."
 	d.body_size = Vector2(16, 16)
-	d.weight = 1.08
+	d.weight = 1.15
 	d.run_speed = 122.0
 	d.jump_v = -310.0
 	d.air_jump_v = -270.0
@@ -250,7 +250,7 @@ static func _goat() -> AnimalDef:
 	d.moves = {
 		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(13, -10), Vector2(14, 12), 222.0, 30.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.1, 0.12, [hb(0.0, 0.1, Vector2(9, -3), Vector2(16, 12), 185.0, 46.0, 1)], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.17, 0.12, 0.28, [hb(0.0, 0.12, Vector2(16, -9), Vector2(18, 14), 580.0, 36.0, 2)],
+		"heavy": mv("heavy", 0.17, 0.12, 0.28, [hb(0.0, 0.12, Vector2(16, -9), Vector2(18, 14), 610.0, 36.0, 2)],
 			{"charge": true, "lunge": Vector2(190, 0), "sfx": "swing_heavy", "heavy": true, "hit_sfx": "headbutt"}),
 		"heavy_air": mv("heavy_air", 0.08, 0.2, 0.2, [
 			hb(0.0, 0.07, Vector2(6, -18), Vector2(18, 12), 460.0, 60.0, 2),
@@ -269,7 +269,7 @@ static func _goose() -> AnimalDef:
 	d.tagline = "THE GOOSE"
 	d.blurb = "Agent of chaos. Steals your stuff and screams about it."
 	d.body_size = Vector2(14, 16)
-	d.weight = 0.86
+	d.weight = 0.88
 	d.run_speed = 118.0
 	d.ground_accel = 1000.0
 	d.jump_v = -292.0
@@ -280,7 +280,7 @@ static func _goose() -> AnimalDef:
 	d.hold_height = 18.0
 	d.thief = true
 	d.swimmer = true
-	d.mouth = Vector2(14, -16)
+	d.mouth = Vector2(16, -22)
 	d.voice_attack = "goose_honk"
 	d.voice_attack_count = 3
 	d.voice_ko = "goose_honk_3"
@@ -290,7 +290,7 @@ static func _goose() -> AnimalDef:
 	d.moves = {
 		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(12, -12), Vector2(13, 9), 175.0, 24.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -9), Vector2(26, 18), 160.0, 50.0, 1)], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.22, 0.16, 0.3, [hb(0.0, 0.16, Vector2(26, -10), Vector2(42, 28), 340.0, 14.0, 2, {"hitstop": 0.05})],
+		"heavy": mv("heavy", 0.22, 0.16, 0.3, [hb(0.0, 0.16, Vector2(26, -10), Vector2(42, 28), 360.0, 16.0, 2, {"hitstop": 0.05})],
 			{"charge": true, "special": "honk", "sfx": "goose_honk", "heavy": true, "hit_sfx": "hit_heavy"}),
 		"heavy_air": mv("heavy_air", 0.1, 0.6, 0.2, [hb(0.0, 0.6, Vector2(8, -4), Vector2(18, 12), 380.0, -30.0, 2)],
 			{"special": "goose_dive", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.18, "hit_sfx": "hit_heavy"}),
@@ -305,14 +305,14 @@ static func _llama() -> AnimalDef:
 	d.display_name = "DOLLY"
 	d.tagline = "THE LLAMA"
 	d.blurb = "Judgmental. Spits first, asks never. Slime makes you slide."
-	d.body_size = Vector2(16, 22)
-	d.weight = 1.15
-	d.run_speed = 110.0
+	d.body_size = Vector2(15, 20)
+	d.weight = 1.36
+	d.run_speed = 112.0
 	d.jump_v = -302.0
 	d.air_jump_v = -266.0
 	d.air_jumps = 1
 	d.hold_height = 26.0
-	d.mouth = Vector2(16, -24)
+	d.mouth = Vector2(15, -21)
 	d.voice_attack = "llama_hum"
 	d.voice_attack_count = 2
 	d.voice_ko = "llama_hum_2"
@@ -320,8 +320,8 @@ static func _llama() -> AnimalDef:
 	d.particle_color = Color("f3e8cf")
 	d.rating = {"power": 3, "speed": 3, "weight": 3, "air": 3}
 	d.moves = {
-		"light": mv("light", 0.06, 0.08, 0.13, [hb(0.0, 0.08, Vector2(13, -18), Vector2(14, 13), 195.0, 30.0, 1)]),
-		"light_air": mv("light_air", 0.06, 0.12, 0.13, [hb(0.0, 0.12, Vector2(0, -11), Vector2(28, 22), 170.0, 55.0, 1)], {"air": true, "lock_x": false}),
+		"light": mv("light", 0.06, 0.08, 0.13, [hb(0.0, 0.08, Vector2(13, -18), Vector2(16, 14), 210.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.06, 0.12, 0.13, [hb(0.0, 0.12, Vector2(0, -11), Vector2(28, 22), 190.0, 55.0, 1)], {"air": true, "lock_x": false}),
 		"heavy": mv("heavy", 0.2, 0.08, 0.28, [], {"charge": true, "special": "spit", "sfx": "llama_spit", "heavy": true}),
 		"heavy_air": mv("heavy_air", 0.12, 0.08, 0.2, [], {"special": "spit_down", "sfx": "llama_spit", "heavy": true, "air": true, "lock_x": false}),
 	}
@@ -336,12 +336,12 @@ static func _bunny() -> AnimalDef:
 	d.tagline = "THE BUNNY"
 	d.blurb = "Tiny, fluffy, and absolutely feral. Burrows under you. Pops up angry."
 	d.body_size = Vector2(11, 12)
-	d.weight = 0.64
+	d.weight = 0.78
 	d.run_speed = 128.0
 	d.ground_accel = 1200.0
 	d.jump_v = -345.0
 	d.air_jump_v = -280.0
-	d.air_jumps = 1
+	d.air_jumps = 2
 	d.gravity = 830.0
 	d.fall_speed = 320.0
 	d.hold_height = 16.0
@@ -352,14 +352,14 @@ static func _bunny() -> AnimalDef:
 	d.particle_color = Color("fbf7ef")
 	d.rating = {"power": 2, "speed": 5, "weight": 1, "air": 4}
 	d.moves = {
-		"light": mv("light", 0.04, 0.06, 0.1, [hb(0.0, 0.06, Vector2(10, -6), Vector2(12, 9), 145.0, 26.0, 1)]),
+		"light": mv("light", 0.04, 0.06, 0.1, [hb(0.0, 0.06, Vector2(10, -6), Vector2(13, 10), 170.0, 26.0, 1)]),
 		"light_air": mv("light_air", 0.04, 0.16, 0.1, [
 			hb(0.0, 0.07, Vector2(8, -5), Vector2(16, 12), 80.0, 30.0, 1, {"group": 0}),
 			hb(0.08, 0.16, Vector2(8, -5), Vector2(16, 12), 180.0, 40.0, 1, {"group": 1}),
 		], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.16, 1.4, 0.24, [hb(0.0, 0.14, Vector2(0, -9), Vector2(20, 22), 470.0, 82.0, 2)],
+		"heavy": mv("heavy", 0.16, 1.4, 0.24, [hb(0.0, 0.14, Vector2(0, -9), Vector2(22, 24), 540.0, 80.0, 2)],
 			{"special": "burrow", "sfx": "burrow_dig", "heavy": true, "hit_sfx": "hit_heavy"}),
-		"heavy_air": mv("heavy_air", 0.06, 0.6, 0.14, [hb(0.0, 0.6, Vector2(0, 2), Vector2(14, 8), 300.0, -65.0, 2)],
+		"heavy_air": mv("heavy_air", 0.06, 0.6, 0.14, [hb(0.0, 0.6, Vector2(0, 2), Vector2(16, 9), 350.0, -65.0, 2)],
 			{"special": "bunny_stomp", "sfx": "fastfall", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.12, "hit_sfx": "bunny_thump"}),
 	}
 	return d
@@ -381,7 +381,7 @@ static func _frog() -> AnimalDef:
 	d.gravity = 820.0
 	d.hold_height = 14.0
 	d.swimmer = true
-	d.mouth = Vector2(11, -6)
+	d.mouth = Vector2(12, -7)
 	d.voice_attack = "frog_ribbit"
 	d.voice_attack_count = 3
 	d.voice_ko = "frog_croak"
