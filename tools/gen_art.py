@@ -33,12 +33,15 @@ def build_animal(cls, preview: Path | None):
     anims = base.anims()
     frames: list[Image.Image] = []
     meta: dict = {}
+    hats: list = []
     for name, spec in anims.items():
         poses, fps, loop = spec[0], spec[1], spec[2]
         idxs = []
         for pose in poses:
             idxs.append(len(frames))
-            frames.append(base.render(pose))
+            img, hat = base.render_with_hat(pose)
+            frames.append(img)
+            hats.append(hat)
         entry = {"frames": idxs, "fps": fps, "loop": loop}
         if len(spec) > 3:
             entry["wind"] = spec[3]
@@ -64,7 +67,7 @@ def build_animal(cls, preview: Path | None):
     out_dir = OUT / "animals"
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet.save(out_dir / f"{cls.key}.png")
-    data = {"cell": [A.W, A.H], "origin": [24, 36], "anims": meta, "skins": skins}
+    data = {"cell": [A.W, A.H], "origin": [24, 36], "anims": meta, "skins": skins, "hat": hats}
     (out_dir / f"{cls.key}.json").write_text(json.dumps(data, indent=1))
     if preview:
         _preview_animal(cls, frames, meta, skins, sheet, preview)
@@ -108,6 +111,19 @@ def _preview_animal(cls, frames, meta, skins, sheet, preview: Path):
     img.save(preview / f"animal_{cls.key}.png")
 
 
+def all_animals() -> list:
+    """Base six plus any extra animal modules (animals_b.py, animals_c.py, ...)."""
+    import importlib
+    out = list(A.ALL)
+    for mod in ("animals_b", "animals_c", "animals_d"):
+        try:
+            m = importlib.import_module(f"art.{mod}")
+        except ImportError:
+            continue
+        out.extend(getattr(m, "ALL", []))
+    return out
+
+
 def main():
     args = sys.argv[1:]
     preview = None
@@ -115,11 +131,25 @@ def main():
         i = args.index("--preview")
         preview = Path(args[i + 1])
         del args[i:i + 2]
-    groups = args or ["animals", "props", "tiles", "stages", "ui"]
+    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats"]
+    only: set[str] = set()
+    for g_ in list(groups):
+        if g_.startswith("animals:"):
+            only = set(g_.split(":", 1)[1].split(","))
+            groups.append("animals")
     if "animals" in groups:
-        for cls in A.ALL:
+        for cls in all_animals():
+            if only and cls.key not in only:
+                continue
             n = build_animal(cls, preview)
             print(f"animal {cls.key}: {n} frames")
+    if "hats" in groups:
+        try:
+            from art import hats as HT
+        except ImportError:
+            HT = None
+        if HT is not None:
+            HT.build(OUT / "hats", preview)
     if "props" in groups:
         from art import props as P
         P.build(OUT / "props", preview)

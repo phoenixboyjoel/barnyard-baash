@@ -15,7 +15,7 @@ const AWARDS := [
 ]
 
 var _order: Array[int] = []
-var _sprites: Array[AnimatedSprite2D] = []
+var _sprites: Array[HattedSprite] = []
 var _awards: Array[Dictionary] = []
 var _t := 0.0
 var _sel := 0
@@ -44,7 +44,9 @@ func _ready() -> void:
 		var s := _order[i]
 		var p: Dictionary = Game.players[s]
 		var winner := _is_winner(s)
-		var spr := UiKit.make_animal_sprite(self, p["animal"], int(p["skin"]), Game.slot_color(s), &"run" if winner else &"idle")
+		var spr := HattedSprite.new()
+		add_child(spr)
+		spr.style(p["animal"], int(p["skin"]), Game.slot_color(s), str(p.get("hat", "")), &"dance" if winner else &"idle")
 		spr.scale = Vector2(2, 2) if i == 0 else Vector2.ONE
 		spr.position = podium[i]
 		spr.z_index = 5

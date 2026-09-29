@@ -97,6 +97,17 @@ var thrown_by := -1
 var thrown_t := 0.0
 var thrown_hits: Array = []
 var egg_out: Node = null
+var slimed_t := 0.0
+var confused_t := 0.0
+var puff_t := 0.0
+var puff_cool := 0.0
+var _puff_bounced: Dictionary = {}
+var burrowed := false
+var _burrow_t := 0.0
+var in_water := false
+var tongue: Node = null
+var base_size := 1.0
+var speed_bonus := 1.0
 
 var visual: FighterVisual
 var _shape: CollisionShape2D
@@ -156,7 +167,10 @@ func center() -> Vector2:
 
 
 func weight() -> float:
-	return def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult)
+	var w: float = def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult)
+	if puff_t > 0.0:
+		w *= 1.8
+	return w
 
 
 func is_alive() -> bool:
@@ -164,7 +178,7 @@ func is_alive() -> bool:
 
 
 func hittable_by(attacker_slot: int) -> bool:
-	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0:
+	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0 or burrowed:
 		return false
 	if attacker_slot >= 0 and attacker_slot != slot and Game.same_team(attacker_slot, slot):
 		return false
@@ -193,6 +207,8 @@ func _physics_process(delta: float) -> void:
 			_tick_held(delta)
 		St.THROWN:
 			_tick_thrown(delta)
+	if puff_t > 0.0 and (st == St.NORMAL or st == St.ATTACK):
+		_puff_contacts()
 	if st == St.HELD or st == St.SPAWN or st == St.KO:
 		visual.tick(delta)
 		return
@@ -218,6 +234,8 @@ func _read_input(delta: float) -> void:
 		inp.copy_from(Controls.frame(device))
 	else:
 		inp.clear()
+	if confused_t > 0.0:
+		inp.move.x = -inp.move.x
 
 
 func _timers(delta: float) -> void:
@@ -227,6 +245,13 @@ func _timers(delta: float) -> void:
 		drop_timer -= delta
 		if drop_timer <= 0.0:
 			set_collision_mask_value(2, true)
+	slimed_t = maxf(0.0, slimed_t - delta)
+	confused_t = maxf(0.0, confused_t - delta)
+	puff_cool = maxf(0.0, puff_cool - delta)
+	if puff_t > 0.0:
+		puff_t -= delta
+		if puff_t <= 0.0:
+			_end_puff()
 	rattle_idle += delta
 	if rattle_idle > RATTLE_DECAY_DELAY and rattle > 0.0 and st != St.DIZZY:
 		rattle = maxf(0.0, rattle - RATTLE_DECAY * delta)
@@ -279,11 +304,15 @@ func _horizontal(delta: float, control: float, can_turn: bool) -> void:
 	var accel := def.ground_accel if on_floor else def.air_accel
 	var fric := def.ground_friction if on_floor else def.air_friction
 	if on_floor:
-		if surface == &"slip" and not def.sure_footed:
+		if slimed_t > 0.0 or (surface == &"slip" and not def.sure_footed):
 			accel *= 0.2
 			fric *= 0.05
 		elif surface == &"mud":
 			speed *= 1.1 if def.mud_immune else 0.55
+	if in_water:
+		speed *= 1.25 if def.swimmer else 0.65
+		accel *= 0.7
+	speed *= speed_bonus
 	if held_fighter != null:
 		speed *= 0.85
 	if mx != 0.0:
@@ -299,6 +328,12 @@ func _horizontal(delta: float, control: float, can_turn: bool) -> void:
 
 
 func _gravity(delta: float, g_scale: float) -> void:
+	if in_water and st != St.THROWN:
+		velocity.y += def.gravity * 0.18 * delta
+		velocity.y = move_toward(velocity.y, clampf(velocity.y, -150.0, 55.0), 900.0 * delta)
+		if inp.held[InputFrame.JUMP] and (st == St.NORMAL or st == St.ATTACK):
+			velocity.y = move_toward(velocity.y, -110.0, 600.0 * delta)
+		return
 	var g: float = def.gravity * arena.gravity_mult * g_scale
 	if st == St.NORMAL:
 		if velocity.y < 0.0 and jump_cut_ok and not inp.held[InputFrame.JUMP]:
@@ -315,10 +350,23 @@ func _gravity(delta: float, g_scale: float) -> void:
 		max_fall = 40.0
 	if st == St.HITSTUN or st == St.THROWN:
 		max_fall = def.fast_fall_speed * 1.2
+	if held_prop != null and held_prop.kind == &"balloon" and st == St.NORMAL:
+		velocity.y -= g * 0.7 * delta
+		max_fall = 55.0
+		if inp.held[InputFrame.JUMP]:
+			velocity.y = move_toward(velocity.y, -95.0, 500.0 * delta)
 	velocity.y = minf(velocity.y, max_fall)
 
 
 func _jump_logic(delta: float, on_floor: bool) -> void:
+	if in_water:
+		air_jumps_left = def.air_jumps
+		if inp.pressed[InputFrame.JUMP]:
+			velocity.y = -250.0 if def.swimmer else -205.0
+			Audio.sfx("swim", -6.0)
+			arena.fx.splash(global_position, Color("9fd8ff"), 3)
+			jump_buf = 0.0
+		return
 	if on_floor:
 		coyote = COYOTE
 		air_jumps_left = def.air_jumps
@@ -406,6 +454,18 @@ func _grab_reach() -> Rect2:
 
 func _try_grab() -> bool:
 	var reach := _grab_reach()
+	if def.thief:
+		for f in arena.fighters:
+			if f != self and f.held_prop != null and f.hittable_by(slot) and reach.intersects(f.hurt_rect()):
+				var loot: Prop = f.held_prop
+				f.held_prop = null
+				f.grab_charging = false
+				loot.pick_up(self)
+				held_prop = loot
+				Audio.sfx("steal")
+				arena.fx.text_pop(center() + Vector2(0, -18), "YOINK!", Const.GOLD, true)
+				Events.prop_stolen.emit(slot, f.slot)
+				return true
 	for f in arena.fighters:
 		if f != self and f.st == St.DIZZY and reach.intersects(f.hurt_rect()):
 			_grab_fighter(f)
@@ -449,6 +509,9 @@ func _holding_input(delta: float) -> void:
 		if hold_t <= 0.0:
 			_throw(0.35)
 			return
+	if held_prop != null and inp.pressed[InputFrame.LIGHT] and held_prop.usable():
+		held_prop.use(self)
+		return
 	if inp.pressed[InputFrame.LIGHT] or inp.pressed[InputFrame.HEAVY]:
 		_throw(0.15)
 		return
@@ -641,6 +704,10 @@ func _start_attack(heavy: bool) -> void:
 	if m["special"] == "egg_bomb" and is_instance_valid(egg_out):
 		key = "light_air"
 		m = def.moves[key]
+	if m["special"] == "puff" and (puff_t > 0.0 or puff_cool > 0.0):
+		return
+	if (m["special"] == "tongue" or m["special"] == "tongue_flick") and is_instance_valid(tongue):
+		return
 	if not air and absf(inp.move.x) > 0.2:
 		facing = 1 if inp.move.x > 0.0 else -1
 	move = m
@@ -672,7 +739,7 @@ func _tick_attack(delta: float) -> void:
 	var owns_vertical := false
 	if m["air"]:
 		_horizontal(delta, 0.75, false)
-	elif phase != Ph.ACTIVE or special != "ram_charge":
+	elif phase != Ph.ACTIVE or not (special in ["ram_charge", "zoomies", "burrow"]):
 		velocity.x = move_toward(velocity.x, 0.0, def.ground_friction * 0.8 * delta)
 	match phase:
 		Ph.CHARGE:
@@ -700,7 +767,8 @@ func _tick_attack(delta: float) -> void:
 			owns_vertical = _special_active(delta, special, on_floor)
 			if st != St.ATTACK:
 				return
-			_check_hitboxes()
+			if not burrowed:
+				_check_hitboxes()
 			if st == St.ATTACK and phase == Ph.ACTIVE and move_t >= active_len:
 				_end_active()
 		Ph.RECOVERY:
@@ -725,7 +793,7 @@ func _tick_attack(delta: float) -> void:
 		elif inp.pressed[InputFrame.HEAVY]:
 			attack_buf = ATTACK_BUFFER
 			attack_buf_heavy = true
-	if m["air"] and on_floor and phase != Ph.LANDING and special != "dive" and special != "ground_pound" and special != "egg_bomb":
+	if m["air"] and on_floor and phase != Ph.LANDING and not (special in ["dive", "ground_pound", "egg_bomb", "goose_dive", "bunny_stomp", "pounce", "tongue"]):
 		phase = Ph.LANDING
 		move_t = 0.0
 		landing_len = float(m["landing_lag"])
@@ -740,6 +808,8 @@ func _begin_active() -> void:
 	Audio.sfx(str(m["sfx"]), -3.0 if m["heavy"] else -6.0)
 	if m["heavy"] and def.voice_attack != "" and randf() < 0.55:
 		Audio.sfx_variant(def.voice_attack, def.voice_attack_count, -5.0, 0.08, "Voice")
+		if def.heavy_word != "" and special != "honk" and special != "puff":
+			arena.fx.text_pop(center() + Vector2(facing * 10.0, -20.0), def.heavy_word, Color.WHITE)
 	var lunge: Vector2 = m["lunge"]
 	if lunge != Vector2.ZERO:
 		velocity.x = facing * lunge.x * (1.0 + 0.3 * charge_pct)
@@ -775,6 +845,43 @@ func _begin_active() -> void:
 		"flip":
 			velocity.y = minf(velocity.y, -110.0)
 			visual.set_spin(facing * 30.0)
+		"honk":
+			arena.fx.honk_waves(global_position + Vector2(facing * 16.0, -12.0), facing)
+			arena.fx.text_pop(center() + Vector2(facing * 20.0, -20.0), "HONK!", Color.WHITE, true)
+			Juice.shake(0.2 + 0.15 * charge_pct)
+		"goose_dive":
+			velocity = Vector2(facing * 250.0, 300.0)
+		"spit":
+			arena.spawn_spit(self, Vector2(facing * (290.0 + 150.0 * charge_pct), -40.0), 1.0 + charge_pct * 0.6)
+		"spit_down":
+			arena.spawn_spit(self, Vector2(facing * 70.0, 320.0), 1.0)
+			velocity.y = minf(velocity.y, -120.0)
+		"burrow":
+			burrowed = true
+			_burrow_t = 0.0
+			active_len = 99.0
+			arena.fx.dust(global_position, 6)
+		"bunny_stomp":
+			velocity = Vector2(velocity.x * 0.4, 380.0)
+		"tongue":
+			var dir := Vector2(facing, -0.18)
+			if inp.move.y < -0.5:
+				dir = Vector2(facing * 0.55, -1.0)
+			elif inp.move.y > 0.5 and not is_on_floor():
+				dir = Vector2(facing * 0.6, 1.0)
+			tongue = arena.spawn_tongue(self, dir.normalized())
+			active_len = 99.0
+		"puff":
+			puff_t = 3.0 + 2.0 * charge_pct
+			_puff_bounced.clear()
+			set_size_mult(base_size * 1.7)
+			arena.fx.feathers(center(), 10)
+			arena.fx.text_pop(center() + Vector2(0, -26), "GOBBLE!", Const.GOLD, true)
+		"zoomies":
+			active_len = 0.55 + 0.45 * charge_pct
+			velocity.x = facing * 360.0
+		"pounce":
+			velocity = Vector2(facing * 300.0, 200.0)
 
 
 func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
@@ -805,7 +912,108 @@ func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
 			if is_on_floor():
 				velocity.x = facing * 40.0
 			return false
+		"goose_dive":
+			velocity = Vector2(facing * 250.0, 300.0)
+			if on_floor and move_t > 0.02:
+				_land_quick(float(move["landing_lag"]))
+			return true
+		"pounce":
+			velocity.y = minf(velocity.y + 520.0 * _delta, 360.0)
+			if on_floor and move_t > 0.03:
+				_land_quick(float(move["landing_lag"]))
+			return true
+		"bunny_stomp":
+			velocity.y = 380.0
+			if on_floor and move_t > 0.02:
+				_land_quick(float(move["landing_lag"]))
+			return true
+		"burrow":
+			if not burrowed:
+				return false
+			_burrow_t += _delta
+			var mx := inp.move.x if absf(inp.move.x) > 0.2 else 0.0
+			if mx != 0.0:
+				facing = 1 if mx > 0.0 else -1
+			velocity.x = mx * 190.0
+			velocity.y = 60.0
+			if int(_burrow_t * 10.0) != int((_burrow_t - _delta) * 10.0):
+				arena.fx.dust(global_position, 1)
+			var ahead_ok := true
+			if mx != 0.0:
+				ahead_ok = arena.stage.has_ground(global_position + Vector2(signf(mx) * 8.0, 0.0))
+			if (_burrow_t > 0.15 and not inp.held[InputFrame.HEAVY]) or _burrow_t > 1.3 or not on_floor or not ahead_ok:
+				_burrow_pop()
+			return true
+		"tongue":
+			if not is_instance_valid(tongue):
+				tongue = null
+				_end_active()
+				return false
+			if (tongue as Tongue).grappling:
+				return true
+			if not on_floor:
+				velocity.y = minf(velocity.y + 260.0 * _delta, 110.0)
+				return true
+			return false
+		"zoomies":
+			velocity.x = facing * 360.0
+			if move_t > 0.03 and is_on_wall():
+				facing = -facing
+				velocity.x = facing * 360.0
+				hit_groups.clear()
+				Audio.sfx("bounce", -4.0)
+				arena.fx.dust(global_position + Vector2(-facing * 6.0, -4.0), 4)
+				Juice.shake(0.1)
+			if int(move_t * 14.0) != int((move_t - _delta) * 14.0):
+				arena.fx.dust(global_position, 1)
+			return false
 	return false
+
+
+func _land_quick(lag: float) -> void:
+	phase = Ph.LANDING
+	move_t = 0.0
+	landing_len = lag
+	velocity.x *= 0.3
+	arena.fx.dust(global_position, 5)
+	visual.squash(Vector2(1.25, 0.78), 0.03, 0.14)
+	Audio.sfx("land_heavy", -6.0)
+
+
+func _burrow_pop() -> void:
+	burrowed = false
+	move_t = 0.0
+	active_len = 0.14
+	velocity = Vector2(velocity.x * 0.3, -250.0)
+	Audio.sfx("pop_up")
+	arena.fx.dust(global_position, 8)
+	arena.fx.text_pop(center() + Vector2(0, -16), "POP!", Const.CREAM)
+	visual.squash(Vector2(0.75, 1.35), 0.03, 0.16)
+
+
+func _puff_contacts() -> void:
+	var r := hurt_rect().grow(2.0)
+	for f in arena.fighters:
+		if f == self or not f.hittable_by(slot):
+			continue
+		var last: float = _puff_bounced.get(f.slot, -10.0)
+		if arena.time - last < 0.5:
+			continue
+		if r.intersects(f.hurt_rect()):
+			_puff_bounced[f.slot] = arena.time
+			var d := (f.center() - center()).normalized()
+			d.y = minf(d.y, -0.4)
+			f.receive_hit(slot, 320.0, d.normalized(), 1, false, (f.center() + center()) * 0.5, "trampoline_boing", 0.03)
+
+
+func _end_puff() -> void:
+	puff_t = 0.0
+	puff_cool = 3.0
+	set_size_mult(base_size)
+	if arena != null:
+		arena.fx.poof(center())
+		arena.fx.feathers(center(), 6)
+	Audio.sfx("balloon_pop", -6.0, 0.7)
 
 
 func _land_slam(life: float, kb: float) -> void:
@@ -836,8 +1044,10 @@ func _end_active() -> void:
 	move_t = 0.0
 	armor = false
 	var special: String = move["special"]
-	if special == "air_dash" or special == "ram_charge":
+	if special == "air_dash" or special == "ram_charge" or special == "zoomies":
 		velocity.x *= 0.45
+	if special == "burrow":
+		burrowed = false
 	if special == "flip":
 		visual.set_spin(0.0)
 	if special == "dive" or special == "ground_pound":
@@ -845,6 +1055,7 @@ func _end_active() -> void:
 
 
 func _end_attack() -> void:
+	burrowed = false
 	st = St.NORMAL
 	move = {}
 	move_name = ""
@@ -891,7 +1102,7 @@ func _check_hitboxes() -> void:
 						return
 		for p in arena.props:
 			if is_instance_valid(p) and not p in done and p.can_be_batted() and r.intersects(p.rect()):
-				p.batted(self, dir, kb)
+				p.batted(self, dir, kb * def.prop_bat_mult)
 				done.append(p)
 		for hz in arena.hittables:
 			if is_instance_valid(hz) and not hz in done and r.intersects(hz.rect()):
@@ -902,6 +1113,17 @@ func _check_hitboxes() -> void:
 
 func _on_hit_landed(_target: Fighter) -> void:
 	if move.is_empty():
+		return
+	if move["special"] == "bunny_stomp":
+		velocity.y = -330.0
+		phase = Ph.RECOVERY
+		move_t = 0.0
+		arena.fx.text_pop(center() + Vector2(0, -14), "BOING!", Const.CREAM)
+		return
+	if move["special"] == "goose_dive" or move["special"] == "pounce":
+		phase = Ph.RECOVERY
+		move_t = 0.0
+		velocity = Vector2(-facing * 80.0, -150.0)
 		return
 	if move["special"] == "ram_charge" or move["special"] == "air_dash":
 		phase = Ph.RECOVERY
@@ -966,6 +1188,11 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		stop = clampf(0.045 + speed * 0.00009, 0.06, 0.13) if heavy else 0.035
 	Juice.hitstop(stop)
 	Juice.shake(clampf(speed / 950.0, 0.25, 0.65) if heavy else 0.12)
+	Controls.rumble(device, 0.35, clampf(speed / 800.0, 0.2, 1.0) if heavy else 0.0, 0.2 if heavy else 0.08)
+	if attacker_slot >= 0:
+		var atk := arena.fighter_for_slot(attacker_slot)
+		if atk != null:
+			Controls.rumble(atk.device, 0.25, 0.0, 0.06)
 	arena.fx.hit_spark(point, heavy, Game.slot_color(attacker_slot) if attacker_slot >= 0 else Color.WHITE)
 	Audio.sfx(hit_sfx, -2.0 if heavy else -4.0)
 	if heavy:
@@ -1000,6 +1227,10 @@ func _cancel_all() -> void:
 	grab_charge = 0.0
 	if st == St.ATTACK:
 		_end_attack()
+	burrowed = false
+	if is_instance_valid(tongue):
+		tongue.queue_free()
+	tongue = null
 	fast_falling = false
 	wall_dir = 0
 
@@ -1015,6 +1246,12 @@ func ko() -> void:
 	visible = false
 	velocity = Vector2.ZERO
 	launched = false
+	slimed_t = 0.0
+	confused_t = 0.0
+	if puff_t > 0.0:
+		puff_t = 0.0
+		set_size_mult(base_size)
+	in_water = false
 	rattle = 0.0
 	dizzy_pending = false
 	_shape.set_deferred("disabled", true)
@@ -1061,9 +1298,24 @@ func _post_move(_delta: float) -> void:
 				Audio.sfx("bounce", -4.0)
 				arena.fx.dust(global_position - n * 4.0, 4)
 				Juice.shake(0.15)
+	var was_water := in_water
+	in_water = arena.stage.in_water(center())
+	if in_water and not was_water:
+		Audio.sfx("splash", -3.0)
+		arena.fx.splash(Vector2(global_position.x, arena.stage.water_surface_y()), Color("9fd8ff"), 8)
+		velocity.y *= 0.3
+		fast_falling = false
 	if on_floor:
 		surface = arena.stage.surface_at(global_position)
 		_air_time = 0.0
+		var bounce: float = arena.stage.bounce_at(global_position)
+		if bounce > 0.0 and not burrowed:
+			velocity.y = -bounce
+			Audio.sfx("trampoline_boing", -3.0)
+			visual.squash(Vector2(1.3, 0.7), 0.03, 0.2)
+			arena.stage.on_bounced(global_position)
+			air_jumps_left = def.air_jumps
+			fast_falling = false
 	else:
 		_air_time += _delta
 	if on_floor and not was_on_floor:

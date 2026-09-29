@@ -37,6 +37,8 @@ func on_round_start() -> void:
 	if not m.modifier.is_empty():
 		banner(str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.25)
 		Events.modifier_announced.emit(m.modifier["id"])
+	elif m.mode.id != &"brawl" and Game.round_number == 1:
+		banner(m.mode.display_name, m.mode.description, Const.GOLD, 1.8)
 	else:
 		banner(title, m.stage.display_name + "  -  " + sub, Const.CREAM, 1.25)
 
@@ -101,6 +103,8 @@ func _process(delta: float) -> void:
 
 
 func _draw_hud() -> void:
+	if m.mode != null and m.phase == Match.Phase.FIGHT:
+		m.mode.draw_hud(_c)
 	_draw_cards()
 	_draw_offscreen()
 	_draw_timer()
@@ -142,8 +146,15 @@ func _draw_cards() -> void:
 		TextDraw.draw(_c, font, r.position + Vector2(33, 8), name, 8, col.lightened(0.2), Const.INK)
 		if f != null:
 			var sx := r.position.x + 33.0
-			for k in maxi(0, f.stocks):
-				_heart(Vector2(sx + k * 7.0, r.position.y + 10.0), col)
+			if m.mode.uses_stocks():
+				for k in mini(maxi(0, f.stocks), 8):
+					_heart(Vector2(sx + k * 7.0, r.position.y + 10.0), col)
+			else:
+				TextDraw.draw(_c, font, Vector2(sx, r.position.y + 16.0), m.mode.card_value(s), 8, Const.GOLD, Const.INK)
+				var prog := m.mode.card_progress(s)
+				if prog >= 0.0:
+					_c.draw_rect(Rect2(r.position.x + 4.0, r.end.y - 3.0, (r.size.x - 8.0), 2.0), Color(1, 1, 1, 0.12))
+					_c.draw_rect(Rect2(r.position.x + 4.0, r.end.y - 3.0, (r.size.x - 8.0) * prog, 2.0), Const.GOLD)
 			var wins := Game.round_wins[s]
 			for k in wins:
 				_star(Vector2(r.end.x - 6.0 - k * 6.0, r.position.y + 3.0), Const.GOLD)

@@ -55,6 +55,10 @@ func _ready() -> void:
 	Events.round_ended.connect(_on_round_ended)
 	Events.match_ended.connect(_on_match_ended)
 	Events.modifier_announced.connect(func(_id: StringName) -> void: pass)
+	Events.prop_stolen.connect(func(a: int, b: int) -> void: _say_cat("steal", 3, {"killer": _name(a), "victim": _name(b)}, 5.0))
+	Events.fighter_slimed.connect(func(_a: int, b: int) -> void: _say_cat("slimed", 2, {"victim": _name(b)}, 6.0))
+	Events.fighter_confused.connect(func(_a: int, b: int) -> void: _say_cat("confused", 2, {"victim": _name(b)}, 6.0))
+	Events.mode_event.connect(_on_mode_event)
 
 
 func set_match(m: Node) -> void:
@@ -192,6 +196,31 @@ func _on_stage_event(ev: StringName, _data: Dictionary) -> void:
 			_say_cat("wind", 2, {}, 10.0)
 		&"silo_burst":
 			_say_cat("silo", 1, {}, 20.0)
+		&"catfish_warning":
+			_say_cat("catfish", 2, {}, 10.0)
+		&"wheel_spin":
+			_say_cat("wheel_spin", 2, {}, 10.0)
+		&"wheel_result":
+			_say_cat("wheel_result", 3, {"mod": _data.get("name", "")}, 0.0)
+		&"tornado_warning":
+			_say_cat("tornado", 3, {}, 8.0)
+		&"ufo_warning":
+			_say_cat("ufo", 2, {}, 8.0)
+		&"abducted":
+			_say_cat("abducted", 4, {"victim": _name(int(_data.get("slot", -1)))}, 0.0)
+
+
+func _on_mode_event(ev: StringName, data: Dictionary) -> void:
+	match ev:
+		&"goal":
+			var team := int(data.get("team", 0))
+			_say_cat("goal", 5, {"team": Const.TEAM_NAMES[team]}, 0.0)
+		&"egg_close":
+			_say_cat("egg_close", 3, {"killer": _name(int(data.get("slot", -1)))}, 10.0)
+		&"hot_pass":
+			_say_cat("hot_pass", 2, {"killer": _name(int(data.get("slot", -1)))}, 4.0)
+		&"hot_boom":
+			_say_cat("hot_boom", 5, {"victim": _name(int(data.get("slot", -1)))}, 0.0)
 
 
 func _on_round_started(n: int) -> void:
@@ -199,8 +228,11 @@ func _on_round_started(n: int) -> void:
 		return
 	var st: Node = _match.stage
 	var mod: Dictionary = _match.modifier
+	var mode_id := str(_match.mode.id) if _match.mode != null else "brawl"
 	if not mod.is_empty():
 		_say_cat("modifier", 4, {"mod": mod["name"]}, 0.0)
+	elif n == 1 and lines.has("mode_" + mode_id):
+		_say_cat("mode_" + mode_id, 4, {}, 0.0)
 	elif n == 1:
 		_say_cat("match_start", 4, {}, 0.0)
 	else:

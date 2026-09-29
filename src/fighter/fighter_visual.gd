@@ -19,6 +19,9 @@ var _wiggle_t := 0.0
 var _time := 0.0
 var _ghost_t := 0.0
 var _placeholder_color := Color.WHITE
+var hat_sprite: Sprite2D
+var _hat_data: Array = []
+var _anim_meta: Dictionary = {}
 
 
 func setup(p_f: Fighter) -> void:
@@ -39,6 +42,16 @@ func setup(p_f: Fighter) -> void:
 		sprite.material = mat
 		pivot.add_child(sprite)
 		_play(&"idle")
+		_hat_data = Art.sheet(f.def.id).get("hat", [])
+		_anim_meta = Art.sheet(f.def.id).get("anims", {})
+		var hat_id: String = str(Game.players[f.slot].get("hat", "")) if f.slot >= 0 and f.slot < Game.players.size() else ""
+		var ht := Art.hat_tex(hat_id)
+		if ht != null and not _hat_data.is_empty():
+			hat_sprite = Sprite2D.new()
+			hat_sprite.texture = ht
+			hat_sprite.centered = false
+			hat_sprite.offset = -Art.hat_anchor(hat_id)
+			pivot.add_child(hat_sprite)
 	else:
 		_placeholder_color = f.def.particle_color
 	z_index = 10
@@ -138,7 +151,9 @@ func tick(delta: float) -> void:
 		Fighter.St.SPAWN:
 			_play(&"idle")
 		Fighter.St.NORMAL:
-			if f.wall_dir != 0:
+			if f.puff_t > 0.0 and has_sheet and sprite.sprite_frames.has_animation(&"puff"):
+				_play(&"puff")
+			elif f.wall_dir != 0:
 				_play(&"wall")
 			elif _throw_t > 0.0:
 				_play(&"throw")
@@ -156,6 +171,8 @@ func tick(delta: float) -> void:
 		Fighter.St.ATTACK:
 			if f.move.is_empty():
 				_play(&"idle")
+			elif f.burrowed and has_sheet and sprite.sprite_frames.has_animation(&"burrow"):
+				_play(&"burrow")
 			else:
 				_move_frame(StringName(f.move["anim"]))
 		Fighter.St.HITSTUN:
@@ -176,6 +193,14 @@ func tick(delta: float) -> void:
 	if _wiggle_t > 0.0:
 		jitter.x += 1.0 if int(_time * 40.0) % 2 == 0 else -1.0
 	body.position = jitter
+	_update_hat()
+	if has_sheet:
+		if f.slimed_t > 0.0:
+			sprite.modulate = Color(0.72, 1.15, 0.62)
+		elif f.confused_t > 0.0:
+			sprite.modulate = Color(1.05, 0.95, 1.2)
+		else:
+			sprite.modulate = Color.WHITE
 	var fl := 0.0
 	if _flash_t > 0.0:
 		fl = 0.85
@@ -197,6 +222,26 @@ func tick(delta: float) -> void:
 			_ghost_t = 0.035
 			_spawn_ghost()
 	queue_redraw()
+
+
+func _update_hat() -> void:
+	if hat_sprite == null:
+		return
+	var anim := str(sprite.animation)
+	var meta: Dictionary = _anim_meta.get(anim, {})
+	var frames: Array = meta.get("frames", [])
+	if frames.is_empty() or sprite.frame >= frames.size():
+		hat_sprite.visible = false
+		return
+	var gi := int(frames[sprite.frame])
+	if gi >= _hat_data.size() or (f.burrowed and anim == "burrow"):
+		hat_sprite.visible = false
+		return
+	var h: Array = _hat_data[gi]
+	hat_sprite.visible = true
+	hat_sprite.position = sprite.position + Vector2(float(h[0]), float(h[1])) - Art.sheet_origin(f.def.id)
+	hat_sprite.rotation = deg_to_rad(float(h[2]))
+	hat_sprite.flip_v = false
 
 
 func _spawn_ghost() -> void:
@@ -238,6 +283,28 @@ func _draw_placeholder() -> void:
 
 func _draw_overlays() -> void:
 	var h := f.def.body_size.y
+	if f.st == Fighter.St.ATTACK and not f.move.is_empty() and str(f.move["special"]) == "tongue_flick" and f.phase == Fighter.Ph.ACTIVE:
+		var boxes: Array = f.move["hitboxes"]
+		if not boxes.is_empty():
+			var hb: Dictionary = boxes[0]
+			var pos: Vector2 = hb["pos"]
+			var size: Vector2 = hb["size"]
+			var a := f.def.mouth
+			var b := Vector2(pos.x + size.x * 0.5, pos.y)
+			draw_line(a, b, Const.INK, 3.0)
+			draw_line(a, b, Color("ff7aa8"), 1.0)
+			draw_circle(b, 2.0, Color("ff9abf"))
+	if f.confused_t > 0.0 and f.st != Fighter.St.KO:
+		for i in 2:
+			var qa := _time * 4.0 + i * PI
+			var qp := Vector2(cos(qa) * 7.0, -h - 8.0 + sin(qa) * 2.0)
+			draw_string(Art.font_small, qp + Vector2(-2, 3), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd23a"))
+	if f.slimed_t > 0.0 and f.st != Fighter.St.KO:
+		var dy := fmod(_time * 20.0, 6.0)
+		draw_rect(Rect2(-3.0, -h * 0.4 + dy, 1.0, 2.0), Color("b8f07a"))
+		draw_rect(Rect2(4.0, -h * 0.6 + fmod(dy + 3.0, 6.0), 1.0, 2.0), Color("b8f07a"))
+	if f.burrowed:
+		return
 	var sx := signf(scale.x) if scale.x != 0.0 else 1.0
 	var top := -h - 6.0
 	if f.st == Fighter.St.DIZZY or (f.dizzy_pending and f.st != Fighter.St.KO):

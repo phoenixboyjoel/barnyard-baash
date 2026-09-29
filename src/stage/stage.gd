@@ -24,6 +24,8 @@ var hazards_on := true
 var hazard_rate := 1.0
 var sky: Array[Color] = [Color("7ec8f2"), Color("cdeefa")]
 var blocks: Array[Dictionary] = []
+var waters: Array[Rect2] = []
+var bounces: Array[Dictionary] = []
 var bg_tex: Texture2D
 var fg_tex: Texture2D
 var _space_rid: RID
@@ -172,6 +174,35 @@ func add_zone(r: Rect2, type: StringName, color: Color) -> void:
 
 func external_force(_f: Fighter) -> Vector2:
 	return Vector2.ZERO
+
+
+func in_water(pos: Vector2) -> bool:
+	for w in waters:
+		if w.has_point(pos):
+			return true
+	return false
+
+
+func water_surface_y() -> float:
+	return waters[0].position.y if not waters.is_empty() else 999.0
+
+
+## Upward launch speed for a fighter standing at pos, or 0.
+func bounce_at(pos: Vector2) -> float:
+	var p := pos + Vector2(0, 1)
+	for b in bounces:
+		var r: Rect2 = b["rect"]
+		if r.grow(1.0).has_point(p):
+			return float(b["power"])
+	return 0.0
+
+
+func on_bounced(_pos: Vector2) -> void:
+	pass
+
+
+func add_bounce(r: Rect2, power: float) -> void:
+	bounces.append({"rect": r, "power": power})
 
 
 func random_drop_x(rng: RandomNumberGenerator) -> float:

@@ -20,6 +20,12 @@ static func get_def(id: StringName) -> AnimalDef:
 		&"chicken": d = _chicken()
 		&"pig": d = _pig()
 		&"goat": d = _goat()
+		&"goose": d = _goose()
+		&"llama": d = _llama()
+		&"bunny": d = _bunny()
+		&"frog": d = _frog()
+		&"turkey": d = _turkey()
+		&"cat": d = _cat()
 		_: d = _cow()
 	_cache[id] = d
 	return d
@@ -44,6 +50,7 @@ static func mv(anim: String, startup: float, active: float, recovery: float, hit
 
 static func _cow() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "MOO!"
 	d.id = &"cow"
 	d.display_name = "BESSIE"
 	d.tagline = "THE COW"
@@ -78,6 +85,7 @@ static func _cow() -> AnimalDef:
 
 static func _ram() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "BAA!"
 	d.id = &"ram"
 	d.display_name = "BARRY"
 	d.tagline = "THE RAM"
@@ -108,6 +116,7 @@ static func _ram() -> AnimalDef:
 
 static func _horse() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "NEIGH!"
 	d.id = &"horse"
 	d.display_name = "SIR REGINALD"
 	d.tagline = "THE HORSE"
@@ -142,6 +151,7 @@ static func _horse() -> AnimalDef:
 
 static func _chicken() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "BAWK!"
 	d.id = &"chicken"
 	d.display_name = "NUGGET"
 	d.tagline = "THE CHICKEN"
@@ -180,6 +190,7 @@ static func _chicken() -> AnimalDef:
 
 static func _pig() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "OINK!"
 	d.id = &"pig"
 	d.display_name = "HAMLET"
 	d.tagline = "THE PIG"
@@ -216,6 +227,7 @@ static func _pig() -> AnimalDef:
 
 static func _goat() -> AnimalDef:
 	var d := AnimalDef.new()
+	d.heavy_word = "MEHHH!"
 	d.id = &"goat"
 	d.display_name = "GARY"
 	d.tagline = "THE GOAT"
@@ -245,5 +257,206 @@ static func _goat() -> AnimalDef:
 			hb(0.07, 0.14, Vector2(13, -8), Vector2(14, 14), 460.0, 45.0, 2),
 			hb(0.14, 0.2, Vector2(4, 2), Vector2(18, 10), 440.0, -30.0, 2),
 		], {"special": "flip", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "hit_sfx": "headbutt"}),
+	}
+	return d
+
+
+static func _goose() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "HONK!"
+	d.id = &"goose"
+	d.display_name = "HONKERS"
+	d.tagline = "THE GOOSE"
+	d.blurb = "Agent of chaos. Steals your stuff and screams about it."
+	d.body_size = Vector2(14, 16)
+	d.weight = 0.86
+	d.run_speed = 118.0
+	d.ground_accel = 1000.0
+	d.jump_v = -292.0
+	d.air_jump_v = -248.0
+	d.air_jumps = 2
+	d.gravity = 780.0
+	d.fall_speed = 310.0
+	d.hold_height = 18.0
+	d.thief = true
+	d.swimmer = true
+	d.mouth = Vector2(14, -16)
+	d.voice_attack = "goose_honk"
+	d.voice_attack_count = 3
+	d.voice_ko = "goose_honk_3"
+	d.voice_select = "goose_honk_2"
+	d.particle_color = Color("f6f3ec")
+	d.rating = {"power": 3, "speed": 4, "weight": 2, "air": 4}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(12, -12), Vector2(13, 9), 175.0, 24.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -9), Vector2(26, 18), 160.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.22, 0.16, 0.3, [hb(0.0, 0.16, Vector2(26, -10), Vector2(42, 28), 340.0, 14.0, 2, {"hitstop": 0.05})],
+			{"charge": true, "special": "honk", "sfx": "goose_honk", "heavy": true, "hit_sfx": "hit_heavy"}),
+		"heavy_air": mv("heavy_air", 0.1, 0.6, 0.2, [hb(0.0, 0.6, Vector2(8, -4), Vector2(18, 12), 380.0, -30.0, 2)],
+			{"special": "goose_dive", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.18, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _llama() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "PTOO!"
+	d.id = &"llama"
+	d.display_name = "DOLLY"
+	d.tagline = "THE LLAMA"
+	d.blurb = "Judgmental. Spits first, asks never. Slime makes you slide."
+	d.body_size = Vector2(16, 22)
+	d.weight = 1.15
+	d.run_speed = 110.0
+	d.jump_v = -302.0
+	d.air_jump_v = -266.0
+	d.air_jumps = 1
+	d.hold_height = 26.0
+	d.mouth = Vector2(16, -24)
+	d.voice_attack = "llama_hum"
+	d.voice_attack_count = 2
+	d.voice_ko = "llama_hum_2"
+	d.voice_select = "llama_hum"
+	d.particle_color = Color("f3e8cf")
+	d.rating = {"power": 3, "speed": 3, "weight": 3, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.06, 0.08, 0.13, [hb(0.0, 0.08, Vector2(13, -18), Vector2(14, 13), 195.0, 30.0, 1)]),
+		"light_air": mv("light_air", 0.06, 0.12, 0.13, [hb(0.0, 0.12, Vector2(0, -11), Vector2(28, 22), 170.0, 55.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.2, 0.08, 0.28, [], {"charge": true, "special": "spit", "sfx": "llama_spit", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.12, 0.08, 0.2, [], {"special": "spit_down", "sfx": "llama_spit", "heavy": true, "air": true, "lock_x": false}),
+	}
+	return d
+
+
+static func _bunny() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "THUMP!"
+	d.id = &"bunny"
+	d.display_name = "POM POM"
+	d.tagline = "THE BUNNY"
+	d.blurb = "Tiny, fluffy, and absolutely feral. Burrows under you. Pops up angry."
+	d.body_size = Vector2(11, 12)
+	d.weight = 0.64
+	d.run_speed = 128.0
+	d.ground_accel = 1200.0
+	d.jump_v = -345.0
+	d.air_jump_v = -280.0
+	d.air_jumps = 1
+	d.gravity = 830.0
+	d.fall_speed = 320.0
+	d.hold_height = 16.0
+	d.voice_attack = "bunny_squeak"
+	d.voice_attack_count = 2
+	d.voice_ko = "bunny_squeak_2"
+	d.voice_select = "bunny_thump"
+	d.particle_color = Color("fbf7ef")
+	d.rating = {"power": 2, "speed": 5, "weight": 1, "air": 4}
+	d.moves = {
+		"light": mv("light", 0.04, 0.06, 0.1, [hb(0.0, 0.06, Vector2(10, -6), Vector2(12, 9), 145.0, 26.0, 1)]),
+		"light_air": mv("light_air", 0.04, 0.16, 0.1, [
+			hb(0.0, 0.07, Vector2(8, -5), Vector2(16, 12), 80.0, 30.0, 1, {"group": 0}),
+			hb(0.08, 0.16, Vector2(8, -5), Vector2(16, 12), 180.0, 40.0, 1, {"group": 1}),
+		], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.16, 1.4, 0.24, [hb(0.0, 0.14, Vector2(0, -9), Vector2(20, 22), 470.0, 82.0, 2)],
+			{"special": "burrow", "sfx": "burrow_dig", "heavy": true, "hit_sfx": "hit_heavy"}),
+		"heavy_air": mv("heavy_air", 0.06, 0.6, 0.14, [hb(0.0, 0.6, Vector2(0, 2), Vector2(14, 8), 300.0, -65.0, 2)],
+			{"special": "bunny_stomp", "sfx": "fastfall", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.12, "hit_sfx": "bunny_thump"}),
+	}
+	return d
+
+
+static func _frog() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "RIBBIT!"
+	d.id = &"frog"
+	d.display_name = "RIBBERT"
+	d.tagline = "THE FROG"
+	d.blurb = "Sticky, slimy, and weirdly confident. The tongue grabs anything."
+	d.body_size = Vector2(14, 11)
+	d.weight = 0.92
+	d.run_speed = 106.0
+	d.jump_v = -328.0
+	d.air_jump_v = -276.0
+	d.air_jumps = 1
+	d.gravity = 820.0
+	d.hold_height = 14.0
+	d.swimmer = true
+	d.mouth = Vector2(11, -6)
+	d.voice_attack = "frog_ribbit"
+	d.voice_attack_count = 3
+	d.voice_ko = "frog_croak"
+	d.voice_select = "frog_ribbit_2"
+	d.particle_color = Color("7cc85a")
+	d.rating = {"power": 3, "speed": 3, "weight": 2, "air": 4}
+	d.moves = {
+		"light": mv("light", 0.05, 0.08, 0.13, [hb(0.0, 0.08, Vector2(22, -6), Vector2(26, 6), 150.0, 22.0, 1)], {"special": "tongue_flick", "sfx": "tongue_shoot"}),
+		"light_air": mv("light_air", 0.05, 0.1, 0.12, [hb(0.0, 0.1, Vector2(16, -2), Vector2(22, 8), 165.0, 34.0, 1)], {"special": "tongue_flick", "sfx": "tongue_shoot", "air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.12, 0.9, 0.2, [], {"special": "tongue", "sfx": "tongue_shoot", "heavy": true}),
+		"heavy_air": mv("heavy_air", 0.08, 0.9, 0.16, [], {"special": "tongue", "sfx": "tongue_shoot", "heavy": true, "air": true, "lock_x": false}),
+	}
+	return d
+
+
+static func _turkey() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "GOBBLE!"
+	d.id = &"turkey"
+	d.display_name = "GOBBLES"
+	d.tagline = "THE TURKEY"
+	d.blurb = "Puffs up. Panics. Mostly panics. Huge when puffed, and bouncy."
+	d.body_size = Vector2(16, 16)
+	d.weight = 1.05
+	d.run_speed = 112.0
+	d.jump_v = -292.0
+	d.air_jump_v = -256.0
+	d.air_jumps = 1
+	d.hold_height = 19.0
+	d.voice_attack = "turkey_gobble"
+	d.voice_attack_count = 3
+	d.voice_ko = "turkey_gobble_3"
+	d.voice_select = "turkey_gobble_2"
+	d.particle_color = Color("9a6a3e")
+	d.rating = {"power": 3, "speed": 3, "weight": 3, "air": 2}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.13, [hb(0.0, 0.07, Vector2(12, -10), Vector2(12, 10), 180.0, 28.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.13, [hb(0.0, 0.12, Vector2(0, -8), Vector2(26, 18), 165.0, 55.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.24, 0.1, 0.22, [hb(0.0, 0.1, Vector2(0, -14), Vector2(36, 30), 360.0, 45.0, 2)],
+			{"charge": true, "special": "puff", "sfx": "puff_up", "heavy": true, "hit_sfx": "trampoline_boing"}),
+		"heavy_air": mv("heavy_air", 0.15, 1.4, 0.22, [hb(0.0, 1.4, Vector2(0, 2), Vector2(20, 10), 320.0, -70.0, 2)],
+			{"special": "ground_pound", "sfx": "fastfall", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.22, "hit_sfx": "hit_heavy"}),
+	}
+	return d
+
+
+static func _cat() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "MROWW!"
+	d.id = &"cat"
+	d.display_name = "MR. WHISKERS"
+	d.tagline = "THE CAT"
+	d.blurb = "Knocks things off ledges. On purpose. Zoomies bounce off walls."
+	d.body_size = Vector2(14, 12)
+	d.weight = 0.9
+	d.run_speed = 132.0
+	d.ground_accel = 1100.0
+	d.jump_v = -306.0
+	d.air_jump_v = -270.0
+	d.air_jumps = 1
+	d.wall_cling = true
+	d.prop_bat_mult = 1.5
+	d.hold_height = 15.0
+	d.voice_attack = "cat_meow"
+	d.voice_attack_count = 2
+	d.voice_ko = "cat_yowl"
+	d.voice_select = "cat_meow"
+	d.particle_color = Color("f0a040")
+	d.rating = {"power": 3, "speed": 5, "weight": 2, "air": 4}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(12, -8), Vector2(13, 10), 175.0, 35.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.11, [hb(0.0, 0.12, Vector2(0, -7), Vector2(24, 16), 165.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.16, 0.55, 0.3, [hb(0.0, 2.0, Vector2(6, -6), Vector2(20, 12), 380.0, 35.0, 2)],
+			{"charge": true, "special": "zoomies", "sfx": "zoomies", "heavy": true, "hit_sfx": "hit_heavy"}),
+		"heavy_air": mv("heavy_air", 0.08, 0.6, 0.2, [hb(0.0, 0.6, Vector2(8, -4), Vector2(16, 12), 420.0, 40.0, 2)],
+			{"special": "pounce", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),
 	}
 	return d

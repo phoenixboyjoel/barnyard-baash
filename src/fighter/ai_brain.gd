@@ -143,6 +143,8 @@ func _play(f: Fighter, delta: float) -> void:
 			_tap(InputFrame.JUMP)
 		_hold(InputFrame.JUMP)
 		return
+	if _mode_play(f, delta):
+		return
 	if f.held_fighter != null:
 		_carry_fighter(f, delta)
 		return
@@ -168,6 +170,106 @@ func _play(f: Fighter, delta: float) -> void:
 			_goal_prop = null
 		return
 	_engage(f, delta)
+
+
+## Party-mode goals come before brawling. Returns true when it set the input.
+func _mode_play(f: Fighter, delta: float) -> bool:
+	var mode := f.arena.mode
+	if mode is ModeBarnBall:
+		return _play_ball(f, mode as ModeBarnBall)
+	if mode is ModeGoldenEgg:
+		return _play_egg(f, mode as ModeGoldenEgg, delta)
+	if mode is ModeHotPotato:
+		var hp := mode as ModeHotPotato
+		if hp.holder == f:
+			target = _nearest_enemy(f)
+			return false
+		if hp.holder != null and is_instance_valid(hp.holder) and hp.holder.center().distance_to(f.center()) < 70.0 and rng.randf() < 0.85:
+			var away := signf(f.global_position.x - hp.holder.global_position.x)
+			if away == 0.0:
+				away = 1.0
+			if not _ground_ahead(f, int(away)):
+				away = -away
+			_move.x = away
+			if f.is_on_floor() and rng.randf() < 0.05:
+				_tap(InputFrame.JUMP)
+			return true
+	return false
+
+
+func _nearest_enemy(f: Fighter) -> Fighter:
+	var best: Fighter = null
+	var best_d := INF
+	for o in f.arena.fighters:
+		if o == f or not o.is_alive() or Game.same_team(f.slot, o.slot):
+			continue
+		var d := o.global_position.distance_squared_to(f.global_position)
+		if d < best_d:
+			best_d = d
+			best = o
+	return best
+
+
+func _play_ball(f: Fighter, mode: ModeBarnBall) -> bool:
+	var ball := mode.ball
+	if ball == null or not is_instance_valid(ball):
+		return false
+	var attack_dir := 1.0 if f.team == 0 else -1.0
+	var bp := ball.global_position
+	var behind := Vector2(bp.x - attack_dir * 14.0, bp.y)
+	var dx := behind.x - f.global_position.x
+	var close := f.center().distance_to(bp) < 22.0
+	if close and signf(bp.x - f.global_position.x) == attack_dir and _attack_cool <= 0.0:
+		_move.x = attack_dir
+		_tap(InputFrame.HEAVY if rng.randf() < 0.35 else InputFrame.LIGHT)
+		_attack_cool = ATTACK_COOL[level]
+		return true
+	if absf(dx) > 4.0:
+		_move.x = signf(dx)
+	if bp.y < f.global_position.y - 26.0 and f.is_on_floor() and absf(bp.x - f.global_position.x) < 40.0:
+		_tap(InputFrame.JUMP)
+		_jump_hold = 0.25
+	if _jump_hold > 0.0 and not f.is_on_floor():
+		_hold(InputFrame.JUMP)
+		_jump_hold -= 1.0 / 60.0
+	if f.is_on_floor() and _move.x != 0.0 and not _ground_ahead(f, int(_move.x)) and bp.y >= f.global_position.y - 10.0:
+		_move.x = 0.0
+	return true
+
+
+func _play_egg(f: Fighter, mode: ModeGoldenEgg, _delta: float) -> bool:
+	var egg := mode.egg
+	if egg == null or not is_instance_valid(egg):
+		return false
+	var h := mode.holder()
+	if h == f:
+		var threat := _nearest_enemy(f)
+		if threat != null and threat.center().distance_to(f.center()) < 90.0:
+			var away := signf(f.global_position.x - threat.global_position.x)
+			if away == 0.0:
+				away = 1.0
+			if not _ground_ahead(f, int(away)):
+				away = -away
+				if f.is_on_floor():
+					_tap(InputFrame.JUMP)
+					_jump_hold = 0.3
+			_move.x = away
+			if _jump_hold > 0.0:
+				_hold(InputFrame.JUMP)
+				_jump_hold -= 1.0 / 60.0
+		else:
+			_move.x = signf(240.0 - f.global_position.x) * 0.4
+		return true
+	if h != null:
+		if not Game.same_team(f.slot, h.slot):
+			target = h
+		return false
+	if egg.can_pickup():
+		_seek(f, egg.global_position, 4.0)
+		if f.global_position.distance_to(egg.global_position) < 20.0:
+			_tap(InputFrame.GRAB)
+		return true
+	return false
 
 
 func _pick_target(f: Fighter) -> Fighter:
@@ -277,6 +379,8 @@ func _engage(f: Fighter, delta: float) -> void:
 	var front := (float((lhb["pos"] as Vector2).x) + float((lhb["size"] as Vector2).x) * 0.5) * f.size_mult
 	var reach := front + target.body_w() * 0.5 - 3.0
 	var aligned := absf(dy) < 18.0
+	if _special_play(f, dx, dy, dir, aligned, delta):
+		return
 	if absf(dx) > reach or not aligned:
 		_seek(f, tp, reach * 0.6)
 		if not f.is_on_floor() and absf(dx) < 26.0 and dy > 20.0 and _attack_cool <= 0.0:
@@ -320,6 +424,68 @@ func _engage(f: Fighter, delta: float) -> void:
 	if _charge_hold > 0.0:
 		_hold(InputFrame.HEAVY)
 		_charge_hold -= delta
+
+
+## Animal-specific tricks: ranged spit and tongue, burrow ambush, honk, puff, zoomies.
+func _special_play(f: Fighter, dx: float, dy: float, dir: int, aligned: bool, _delta: float) -> bool:
+	if f.burrowed:
+		_move.x = dir
+		if absf(dx) > 8.0:
+			_hold(InputFrame.HEAVY)
+		return true
+	if _attack_cool > 0.0 or not f.is_on_floor():
+		return false
+	var adx := absf(dx)
+	match f.def.id:
+		&"llama":
+			if aligned and adx > 36.0 and adx < 170.0 and rng.randf() < 0.06 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"frog":
+			if absf(dy) < 30.0 and adx > 30.0 and adx < 80.0 and rng.randf() < 0.05 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+		&"goose":
+			if aligned and adx < 44.0 and adx > 10.0 and rng.randf() < 0.08 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+			if target != null and target.held_prop != null and adx < 26.0 and absf(dy) < 20.0:
+				_move.x = dir
+				_tap(InputFrame.GRAB)
+				return true
+		&"turkey":
+			if adx < 34.0 and absf(dy) < 24.0 and f.puff_cool <= 0.0 and f.puff_t <= 0.0 and rng.randf() < 0.05 * (level + 1):
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.0
+				return true
+			if f.puff_t > 0.0:
+				_move.x = dir
+				return true
+		&"cat":
+			if aligned and adx > 24.0 and adx < 110.0 and rng.randf() < 0.04 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.5
+				return true
+		&"bunny":
+			if f.burrowed:
+				_move.x = dir
+				if adx < 8.0:
+					return true
+				_hold(InputFrame.HEAVY)
+				return true
+			if aligned and adx > 40.0 and adx < 130.0 and rng.randf() < 0.04 * (level + 1):
+				_move.x = dir
+				_hold(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 2.5
+				return true
+	return false
 
 
 func _is_offstage_point(f: Fighter, p: Vector2) -> bool:
@@ -401,6 +567,10 @@ func _recover(f: Fighter) -> void:
 		return
 	var below_top := pos.y > r.position.y - 6.0
 	var far := absf(gx - pos.x) > 60.0
+	if f.def.id == &"frog" and f.st == Fighter.St.NORMAL and f.air_jumps_left == 0 and not is_instance_valid(f.tongue):
+		_move = Vector2(signf(gx - pos.x), -1.0)
+		_tap(InputFrame.HEAVY)
+		return
 	if f.def.id == &"ram" and not f.air_special_used and far and absf(pos.y - r.position.y) < 50.0 and f.st == Fighter.St.NORMAL:
 		_move.x = signf(gx - pos.x)
 		_tap(InputFrame.HEAVY)

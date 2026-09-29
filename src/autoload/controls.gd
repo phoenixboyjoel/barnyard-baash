@@ -59,6 +59,12 @@ func device_label(device: String) -> String:
 	return "CPU"
 
 
+func rumble(device: String, weak: float, strong: float, seconds: float) -> void:
+	if not is_pad(device) or not bool(Game.settings.get("rumble", true)):
+		return
+	Input.start_joy_vibration(pad_id(device), clampf(weak, 0.0, 1.0), clampf(strong, 0.0, 1.0), seconds)
+
+
 func is_connected_device(device: String) -> bool:
 	if device == KB1 or device == KB2:
 		return true

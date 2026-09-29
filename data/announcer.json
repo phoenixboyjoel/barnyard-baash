@@ -186,5 +186,108 @@
 	"cpu": [
 		"A CPU! Beep boop, moo moo.",
 		"Robot animal joined. Be afraid."
+	],
+	"pick_goose": [
+		"HONKERS! Pure chaos with a beak!",
+		"The goose! Lock up your snacks!",
+		"Honkers steals things. Your things."
+	],
+	"pick_llama": [
+		"DOLLY! Spit happens!",
+		"The llama! Judging you. Silently. Then loudly.",
+		"Dolly does not like you. Dolly spits."
+	],
+	"pick_bunny": [
+		"POM POM! Small, fluffy, FERAL!",
+		"The bunny! She comes from UNDERGROUND!",
+		"Pom Pom will bite your ankles."
+	],
+	"pick_frog": [
+		"RIBBERT! Tongue out, brain off!",
+		"The frog! Sticky situation incoming!",
+		"Ribbert grabs stuff with his FACE."
+	],
+	"pick_turkey": [
+		"GOBBLES! Big bird, bigger panic!",
+		"The turkey! Puff puff PUFF!",
+		"Gobbles is scared. Gobbles is also huge."
+	],
+	"pick_cat": [
+		"MR. WHISKERS! Knocks stuff off ledges!",
+		"The cat! Zoomies in three, two...",
+		"Mr. Whiskers does what he wants."
+	],
+	"steal": [
+		"{killer} STOLE it! YOINK!",
+		"Snatched! {killer} is a menace!",
+		"{victim}, you just got robbed!"
+	],
+	"slimed": [
+		"{victim} got SLIMED! Gross! Great!",
+		"PTOO! {victim} is slippery now!",
+		"Llama spit! Right in the face!"
+	],
+	"confused": [
+		"{victim} is CONFUSED! Left is right!",
+		"Rubber chicken to the head! {victim} is lost!",
+		"{victim} doesn't know which way is up!"
+	],
+	"catfish": [
+		"Something's in the pond...",
+		"Bubbles! Get OUT of the water!",
+		"The catfish is HUNGRY!"
+	],
+	"wheel_spin": [
+		"Spin that wheel! Spin it!",
+		"Round and round she goes!"
+	],
+	"wheel_result": [
+		"{mod}! Oh no. Oh yes.",
+		"The wheel says {mod}! Deal with it!"
+	],
+	"tornado": [
+		"TORNADO! Everybody hold on to something!",
+		"Here comes the twister! Wheee!",
+		"Ain't no shelter in this barn!"
+	],
+	"ufo": [
+		"The UFO's picking somebody...",
+		"Aliens! Look busy!",
+		"Beam me up? Beam YOU up!"
+	],
+	"abducted": [
+		"{victim} got ABDUCTED! Say hi to the aliens!",
+		"They took {victim}! They took 'em!",
+		"{victim} is going to space camp!"
+	],
+	"goal": [
+		"GOOOOAL! {team} scores!",
+		"It's in the net! {team}!",
+		"What a kick! {team} on the board!"
+	],
+	"egg_close": [
+		"{killer} is almost there! Stop 'em!",
+		"{killer} has the egg and five to go!"
+	],
+	"hot_pass": [
+		"Hot potato! {killer} has it now!",
+		"Pass it! Pass it! {killer} holds the egg!"
+	],
+	"hot_boom": [
+		"KABOOM! {victim} is toast!",
+		"The egg blew! Bye bye {victim}!",
+		"{victim} held it too long!"
+	],
+	"mode_golden_egg": [
+		"Grab the golden egg! Hold it! Keep it!",
+		"Golden egg time! It's keep-away, y'all!"
+	],
+	"mode_barn_ball": [
+		"Barn Ball! Kick it in the goal!",
+		"It's game day! Red Barn versus Blue Barn!"
+	],
+	"mode_hot_potato": [
+		"Hot potato! Don't be holding it!",
+		"Somebody's getting an egg. It's gonna blow!"
 	]
 }

@@ -1,27 +1,31 @@
 extends Node2D
-## Four pages: controls, the rules of hitting, the six animals, props and farms.
+## How to play: controls, the rules of hitting, twelve animals, the party
+## modes, the junk and the farms.
 
-const PAGES := ["CONTROLS", "HOW TO WIN", "THE ANIMALS", "JUNK AND FARMS"]
+const PAGES := ["CONTROLS", "HOW TO WIN", "ANIMALS 1", "ANIMALS 2", "MODES", "JUNK", "FARMS"]
 
 var _page := 0
 var _t := 0.0
-var _sprites: Array[AnimatedSprite2D] = []
+var _sprites: Array[HattedSprite] = []
 
 
 func _ready() -> void:
 	Audio.music("music_lobby")
 	for i in Const.ANIMALS.size():
 		var a: StringName = Const.ANIMALS[i]
-		var s := UiKit.make_animal_sprite(self, a, 0, Const.PLAYER_COLORS[i % 4], &"idle")
-		s.position = Vector2(36 + (i % 2) * 224, 78 + int(i / 2) * 54)
+		var s := HattedSprite.new()
+		add_child(s)
+		s.style(a, 0, Const.PLAYER_COLORS[i % 4], "")
+		var k := i % 6
+		s.position = Vector2(36 + (k % 2) * 224, 86 + int(k / 2) * 54)
 		s.z_index = 5
 		_sprites.append(s)
 	_show_sprites()
 
 
 func _show_sprites() -> void:
-	for s in _sprites:
-		s.visible = _page == 2
+	for i in _sprites.size():
+		_sprites[i].visible = (_page == 2 and i < 6) or (_page == 3 and i >= 6)
 
 
 func _process(delta: float) -> void:
@@ -51,15 +55,16 @@ func _line(y: float, text: String, col: Color = Const.CREAM, x: float = 24.0) ->
 
 func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("2a3a2a"), Color("4a6a3a"))
-	TextDraw.centered(self, Art.font_big, 240.0, 22.0, "HOW TO BAASH", 16, Const.GOLD)
+	TextDraw.centered(self, Art.font_big, 240.0, 20.0, "HOW TO BAASH", 16, Const.GOLD)
+	var w := 62.0
+	var x0 := 240.0 - (PAGES.size() * (w + 3.0) - 3.0) * 0.5
 	for i in PAGES.size():
-		var w := 104.0
-		var r := Rect2(24 + i * (w + 4.0), 30, w, 12)
+		var r := Rect2(x0 + i * (w + 3.0), 28, w, 12)
 		var sel := i == _page
 		draw_rect(r.grow(1.0), Const.INK)
 		draw_rect(r, Color("c0392f") if sel else Color(Const.INK, 0.6))
 		TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 10.0, PAGES[i], 8, Color.WHITE if sel else Color(Const.CREAM, 0.6))
-	var body := Rect2(16, 48, 448, 190)
+	var body := Rect2(16, 46, 448, 194)
 	TextDraw.panel(self, body, Color(Const.INK, 0.72), Const.CREAM)
 	match _page:
 		0:
@@ -67,9 +72,15 @@ func _draw() -> void:
 		1:
 			_page_rules()
 		2:
-			_page_animals()
+			_page_animals(0)
 		3:
+			_page_animals(6)
+		4:
+			_page_modes()
+		5:
 			_page_junk()
+		6:
+			_page_farms()
 	TextDraw.centered(self, Art.font_small, 240.0, 256.0, "< > turn the page    B / ESC back", 8, Color(Const.CREAM, 0.8))
 
 
@@ -83,44 +94,45 @@ func _page_controls() -> void:
 		["HEAVY ATTACK", "Y", "H", "M"],
 		["PAUSE", "START", "ESC", "ESC"],
 	]
-	TextDraw.draw(self, font, Vector2(30, 64), "ACTION", 8, Const.GOLD)
-	TextDraw.draw(self, font, Vector2(130, 64), "GAMEPAD", 8, Const.GOLD)
-	TextDraw.draw(self, font, Vector2(250, 64), "KEYS 1", 8, Const.GOLD)
-	TextDraw.draw(self, font, Vector2(350, 64), "KEYS 2", 8, Const.GOLD)
+	TextDraw.draw(self, font, Vector2(30, 62), "ACTION", 8, Const.GOLD)
+	TextDraw.draw(self, font, Vector2(130, 62), "GAMEPAD", 8, Const.GOLD)
+	TextDraw.draw(self, font, Vector2(250, 62), "KEYS 1", 8, Const.GOLD)
+	TextDraw.draw(self, font, Vector2(350, 62), "KEYS 2", 8, Const.GOLD)
 	for i in rows.size():
-		var y := 80.0 + i * 13.0
+		var y := 76.0 + i * 12.0
 		var row: Array = rows[i]
 		TextDraw.draw(self, font, Vector2(30, y), row[0], 8, Const.CREAM)
 		TextDraw.draw(self, font, Vector2(130, y), row[1], 8, Color("9fe8ff"))
 		TextDraw.draw(self, font, Vector2(250, y), row[2], 8, Color("9fe8ff"))
 		TextDraw.draw(self, font, Vector2(350, y), row[3], 8, Color("9fe8ff"))
-	_line(168, "Four buttons. That's the whole game. No combos, no specials, no shields.", Const.GOLD)
-	_line(182, "Attacks change in the air. Hold HEAVY on the ground to charge it up.")
-	_line(194, "Hold DOWN + JUMP to drop through wooden platforms.")
-	_line(206, "Hold GRAB to wind up a throw. Aim with the stick: up lobs, down spikes.")
+	_line(158, "Four buttons. That's the whole game. No combos, no specials, no shields.", Const.GOLD)
+	_line(170, "Attacks change in the air. Hold HEAVY on the ground to charge most of them.")
+	_line(182, "Hold DOWN + JUMP to drop through wooden platforms. Jump to swim in water.")
+	_line(194, "Hold GRAB to wind up a throw. Aim with the stick: up lobs, down spikes.")
+	_line(206, "Some junk is usable: LIGHT while holding an air horn honks it.")
 	_line(218, "Keys 1 also works with E / J / K. Solo? Arrows work for Keys 1 too.", Color(Const.CREAM, 0.7))
 	_line(230, "Two players can share one keyboard: Keys 1 on the left, Keys 2 on the right.", Color(Const.CREAM, 0.7))
 
 
 func _page_rules() -> void:
-	_line(64, "KNOCK THEM OFF THE FARM", Const.GOLD)
-	_line(76, "There is no health. Every hit shoves. Fly past the edge of the screen and you fall.")
-	_line(88, "Each round you get a few lives. Last animal standing wins the round.")
-	_line(100, "First to win enough rounds wins the match.")
-	_line(118, "RATTLE AND DIZZY", Const.GOLD)
-	_line(130, "Every hit you take fills your rattle meter, and a rattled animal flies further.")
-	_line(142, "Fill it all the way and you go DIZZY when you land. Mash buttons to shake it off.")
-	_line(154, "Anyone can pick up a dizzy animal with GRAB and throw it like farm junk.")
-	_line(172, "THE GOOD STUFF", Const.GOLD)
-	_line(184, "Press GRAB just before thrown junk hits you to CATCH it.")
-	_line(196, "Two animals hitting the same target at once is a TEAM SLAP: extra launch.")
-	_line(208, "Hit the junk lying around to bat it at people.")
-	_line(220, "The farm fights back: tractors, hoses, lanterns and wind don't pick sides.")
+	_line(62, "KNOCK THEM OFF THE FARM", Const.GOLD)
+	_line(74, "There is no health. Every hit shoves. Fly past the edge of the screen and you fall.")
+	_line(86, "Each round you get a few lives. Last animal standing wins the round.")
+	_line(98, "First to win enough rounds wins the match.")
+	_line(114, "RATTLE AND DIZZY", Const.GOLD)
+	_line(126, "Every hit you take fills your rattle meter, and a rattled animal flies further.")
+	_line(138, "Fill it all the way and you go DIZZY when you land. Mash buttons to shake it off.")
+	_line(150, "Anyone can pick up a dizzy animal with GRAB and throw it like farm junk.")
+	_line(166, "THE GOOD STUFF", Const.GOLD)
+	_line(178, "Press GRAB just before thrown junk hits you to CATCH it.")
+	_line(190, "Two animals hitting the same target at once is a TEAM SLAP: extra launch.")
+	_line(202, "Slimed? You slide. Confused? Left is right. Swimming? Jump to paddle up.")
+	_line(214, "The farm fights back: tractors, catfish, tornadoes and UFOs don't pick sides.")
 
 
-func _page_animals() -> void:
-	for i in Const.ANIMALS.size():
-		var def := Animals.get_def(Const.ANIMALS[i])
+func _page_animals(start: int) -> void:
+	for i in 6:
+		var def := Animals.get_def(Const.ANIMALS[start + i])
 		var x := 64.0 + (i % 2) * 224.0
 		var y := 62.0 + int(i / 2) * 54.0
 		TextDraw.draw(self, Art.font_big, Vector2(x, y), def.display_name, 8, Const.GOLD)
@@ -139,35 +151,79 @@ func _animal_lines(id: StringName) -> Array:
 		&"horse":
 			return ["HEAVY: huge BACK kick. Face away!", "Fastest runner, longest legs"]
 		&"chicken":
-			return ["HEAVY: peck flurry, fills rattle fast", "AIR HEAVY: lays an egg bomb. 3 air jumps, glide"]
+			return ["HEAVY: peck flurry, fills rattle fast", "AIR HEAVY: egg bomb. 3 air jumps, glide"]
 		&"pig":
-			return ["HEAVY: belly flop. Heaviest animal", "AIR HEAVY: ground pound. Fast in mud"]
+			return ["HEAVY: belly flop. Very heavy", "AIR HEAVY: ground pound. Fast in mud"]
 		&"goat":
 			return ["HEAVY: charging headbutt", "Clings to walls and wall-jumps. Never slips"]
+		&"goose":
+			return ["HEAVY: HONK. A shout that shoves", "GRAB steals what others hold. Swims fast"]
+		&"llama":
+			return ["HEAVY: spit. Slimed animals slide", "AIR HEAVY: spits straight down"]
+		&"bunny":
+			return ["HEAVY: burrow under, let go to pop up", "AIR HEAVY: stomp and bounce. Huge jumps"]
+		&"frog":
+			return ["HEAVY: tongue grabs animals, junk, walls", "Hold UP for a grapple. Long light reach"]
+		&"turkey":
+			return ["HEAVY: puff up huge and bouncy", "Puffed turkeys bounce everyone away"]
+		&"cat":
+			return ["HEAVY: zoomies. Bounces off walls", "Bats junk extra hard. Climbs walls"]
 	return []
+
+
+func _page_modes() -> void:
+	var modes := [
+		["FREE-FOR-ALL", "Everybody for themselves. Last one standing wins."],
+		["TEAMS", "Red Barn vs Blue Barn. No friendly fire from attacks."],
+		["BARNYARD CHAOS", "A random wild rule every round. 15 of them."],
+		["GOLDEN EGG", "Hold the golden egg to score. First to 20. Nobody's out."],
+		["BARN BALL", "Soccer with animals. Bonk the ball in. First to 3 goals."],
+		["HOT POTATO", "One life. A ticking egg sticks to someone. Hit to pass it."],
+	]
+	for i in modes.size():
+		var m: Array = modes[i]
+		var y := 64.0 + i * 26.0
+		TextDraw.draw(self, Art.font_big, Vector2(30, y), m[0], 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, Vector2(30, y + 11.0), m[1], 8, Const.CREAM)
 
 
 func _page_junk() -> void:
 	var items := [
-		["haybale", "HAYBALE", "Heavy and slow. Big shove."],
-		["pitchfork", "PITCHFORK", "Flies straight, sticks in walls."],
-		["milk_pail", "MILK PAIL", "Splashes a slippery puddle."],
-		["egg", "EGG", "Fast. Rattles whoever it hits."],
-		["pumpkin", "PUMPKIN", "Rolls along the floor."],
-		["beehive", "BEEHIVE", "Releases a very angry swarm."],
-		["horseshoe", "HORSESHOE", "Comes back to you. Lucky."],
+		["haybale", "HAYBALE", "Heavy shove"], ["pitchfork", "PITCHFORK", "Sticks in walls"],
+		["milk_pail", "MILK PAIL", "Slippery splash"], ["egg", "EGG", "Fast, rattles"],
+		["pumpkin", "PUMPKIN", "Rolls along"], ["beehive", "BEEHIVE", "Angry bees"],
+		["horseshoe", "HORSESHOE", "Comes back"], ["rubber_chicken", "RUBBER CHICKEN", "Confuses"],
+		["banana_peel", "BANANA PEEL", "Slip trap"], ["watermelon", "WATERMELON", "Seed burst"],
+		["bowling_ball", "BOWLING BALL", "Rolls. STRIKE!"], ["balloon", "BALLOON", "Hold to float"],
+		["air_horn", "AIR HORN", "LIGHT to honk"], ["firework", "FIREWORK", "Rockets, boom"],
+		["hot_egg", "HOT EGG", "Ticking bomb"], ["golden_egg", "GOLDEN EGG", "Golden Egg mode"],
 	]
 	for i in items.size():
 		var it: Array = items[i]
-		var y := 62.0 + i * 13.0
+		var col := i % 2
+		var row := int(i / 2)
+		var x := 30.0 + col * 220.0
+		var y := 62.0 + row * 21.0
 		var t := Art.prop_tex(StringName(it[0]))
 		if t != null:
-			draw_texture(t, Vector2(30 - t.get_width() * 0.5, y - 8 - t.get_height() * 0.5 + 4))
-		TextDraw.draw(self, Art.font_small, Vector2(48, y), it[1], 8, Const.GOLD)
-		TextDraw.draw(self, Art.font_small, Vector2(118, y), it[2], 8, Const.CREAM)
-	_line(164, "THE FARMS", Const.GOLD)
-	_line(176, "BARNYARD: tractor on the ground floor, slippery silo grain.")
-	_line(188, "HAYLOFT: open pits and a lantern you can drop on people.")
-	_line(200, "PIG PEN: mud slows everyone but the pig. Watch for the hose.")
-	_line(212, "WINDMILL HILL: ride the sails. Wind gusts shove everyone.")
-	_line(226, "BARNYARD CHAOS mode adds a random wild rule to every round.", Color(Const.CREAM, 0.75))
+			draw_texture(t, Vector2(x + 8.0 - t.get_width() * 0.5, y - 4.0 - t.get_height() * 0.5))
+		TextDraw.draw(self, Art.font_small, Vector2(x + 22.0, y), it[1], 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, Vector2(x + 110.0, y), it[2], 8, Const.CREAM)
+
+
+func _page_farms() -> void:
+	var farms := [
+		["THE BARNYARD", "Tractor on the ground floor. Slippery silo grain."],
+		["THE HAYLOFT", "Open pits. Hit the lantern three times to drop it."],
+		["THE PIG PEN", "Mud slows everyone but the pig. Watch for the hose."],
+		["WINDMILL HILL", "Ride the sails. Wind gusts shove everyone."],
+		["THE DUCK POND", "Swim, hop lily pads. A catfish eats swimmers."],
+		["THE COUNTY FAIR", "Trampolines, bouncy castle, a prize wheel of chaos."],
+		["TORNADO ALLEY", "A twister crawls across and flings everyone."],
+		["CROP CIRCLES", "A UFO beams animals up. Keep moving."],
+	]
+	for i in farms.size():
+		var f: Array = farms[i]
+		var y := 62.0 + i * 21.0
+		TextDraw.draw(self, Art.font_small, Vector2(30, y), f[0], 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, Vector2(136, y), f[1], 8, Const.CREAM)

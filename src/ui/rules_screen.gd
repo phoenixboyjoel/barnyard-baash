@@ -1,21 +1,28 @@
 extends Node2D
 ## Match rules. Any controller can drive it. Remembered between sessions.
 
-const MODES := ["ffa", "teams", "chaos"]
-const MODE_NAMES := ["FREE-FOR-ALL", "TEAMS", "BARNYARD CHAOS"]
+const MODES := ["ffa", "teams", "chaos", "golden_egg", "barn_ball", "hot_potato"]
+const MODE_NAMES := ["FREE-FOR-ALL", "TEAMS", "BARNYARD CHAOS", "GOLDEN EGG", "BARN BALL", "HOT POTATO"]
 const MODE_DESC := [
 	"Every animal for itself. Last one standing takes the round.",
 	"Red Barn versus Blue Barn. Your own attacks never hit your team.",
 	"Free-for-all with a random wild rule every round.",
+	"Keep-away. Hold the golden egg to score. Nobody is ever out.",
+	"Barnyard soccer, Red Barn vs Blue Barn. Bonk the ball into the goal.",
+	"One life. A ticking egg sticks to someone. Hit to pass it on.",
 ]
-const STAGES := ["random", "barnyard", "hayloft", "pigpen", "windmill"]
-const STAGE_NAMES := ["RANDOM ROTATION", "THE BARNYARD", "THE HAYLOFT", "THE PIG PEN", "WINDMILL HILL"]
+const STAGES := ["random", "barnyard", "hayloft", "pigpen", "windmill", "duckpond", "fair", "tornado", "cropcircle"]
+const STAGE_NAMES := ["RANDOM ROTATION", "THE BARNYARD", "THE HAYLOFT", "THE PIG PEN", "WINDMILL HILL", "THE DUCK POND", "THE COUNTY FAIR", "TORNADO ALLEY", "CROP CIRCLES"]
 const STAGE_DESC := [
 	"A different farm every round.",
 	"Wide open yard. A tractor crosses the ground floor. The silo spills slippery grain.",
 	"Rafters over open pits, lit by one lantern. Hit the lantern three times to drop it.",
 	"Mud slows everyone but the pig. The farmer's hose blasts the ground floor.",
 	"Ride the windmill's sails. Gusts of wind shove everyone sideways.",
+	"Swim in the pond, hop the lily pads. Something big lives down there.",
+	"Trampolines, a bouncy castle, and a prize wheel full of bad ideas.",
+	"A tornado crawls across the farm, sucks everyone up and flings them.",
+	"A UFO picks a victim and beams them up. Keep moving.",
 ]
 const TIMERS := [0, 60, 90, 120]
 const PROPS := ["OFF", "SOME", "LOTS", "CHAOS"]
@@ -36,6 +43,8 @@ func _row_value(key: String) -> String:
 		"mode":
 			return MODE_NAMES[maxi(0, MODES.find(str(r["mode"])))]
 		"stage":
+			if str(r["mode"]) == "barn_ball":
+				return "BARN BALL PITCH"
 			return STAGE_NAMES[maxi(0, STAGES.find(str(r["stage"])))]
 		"rounds":
 			return str(r["rounds_to_win"])
@@ -67,6 +76,10 @@ func _row_desc(key: String) -> String:
 		"rounds":
 			return "First animal to win this many rounds wins the match."
 		"stocks":
+			if str(r["mode"]) in ["golden_egg", "barn_ball"]:
+				return "Not used in this mode: you always come back."
+			if str(r["mode"]) == "hot_potato":
+				return "Hot Potato is always one life."
 			return "Falls you can survive each round before you are out."
 		"timer":
 			return "When time runs out: sudden death. Everything hits harder."

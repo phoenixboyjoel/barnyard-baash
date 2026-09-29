@@ -19,22 +19,23 @@ func _ready() -> void:
 	Audio.music("music_title")
 	for i in Const.ANIMALS.size():
 		var a: StringName = Const.ANIMALS[i]
-		var s := UiKit.make_animal_sprite(self, a, _rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[i % 4], &"run")
+		var s := HattedSprite.new()
+		add_child(s)
+		s.style(a, _rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[i % 4], _random_hat(), &"run")
 		s.z_index = 5
-		_parade.append({"s": s, "x": -40.0 - i * 64.0, "speed": _rng.randf_range(52.0, 70.0), "hop": 0.0})
+		_parade.append({"s": s, "x": -40.0 - i * 44.0, "speed": _rng.randf_range(52.0, 70.0), "hop": 0.0})
 
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	for p in _parade:
-		var s: AnimatedSprite2D = p["s"]
+		var s: HattedSprite = p["s"]
 		p["x"] = float(p["x"]) + float(p["speed"]) * delta
 		if float(p["x"]) > 520.0:
 			p["x"] = -40.0 - _rng.randf() * 60.0
 			var a: StringName = Const.ANIMALS[_rng.randi() % Const.ANIMALS.size()]
-			UiKit.restyle_animal_sprite(s, a, _rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[_rng.randi() % 4])
-			s.play(&"run")
+			s.style(a, _rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[_rng.randi() % 4], _random_hat(), &"run")
 		var hop := absf(sin(_t * 6.0 + float(p["speed"]))) * 2.0
 		s.position = Vector2(float(p["x"]), 222.0 - hop)
 	if not _menu_open:
@@ -64,6 +65,13 @@ func _process(delta: float) -> void:
 					Game.save_all()
 					get_tree().quit()
 	queue_redraw()
+
+
+func _random_hat() -> String:
+	var ids := Art.hat_ids()
+	if ids.size() <= 1 or _rng.randf() < 0.3:
+		return ""
+	return ids[1 + _rng.randi() % (ids.size() - 1)]
 
 
 func _draw() -> void:

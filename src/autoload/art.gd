@@ -73,6 +73,54 @@ func prop_tex(kind: StringName) -> Texture2D:
 	return tex("res://assets/art/props/%s.png" % kind)
 
 
+var _hats: Array = []
+var _hats_loaded := false
+
+
+## [{"id", "name", "anchor": [x, y]}...] from tools/art/hats.py; "" means no hat.
+func hats() -> Array:
+	if not _hats_loaded:
+		_hats_loaded = true
+		var path := "res://assets/art/hats/hats.json"
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if typeof(parsed) == TYPE_ARRAY:
+				_hats = parsed
+	return _hats
+
+
+func hat_ids() -> Array[String]:
+	var out: Array[String] = [""]
+	for h in hats():
+		out.append(str((h as Dictionary).get("id", "")))
+	return out
+
+
+func hat_tex(hat_id: String) -> Texture2D:
+	if hat_id == "":
+		return null
+	return tex("res://assets/art/hats/%s.png" % hat_id)
+
+
+func hat_anchor(hat_id: String) -> Vector2:
+	for h in hats():
+		var d: Dictionary = h
+		if str(d.get("id", "")) == hat_id:
+			var an: Array = d.get("anchor", [0, 0])
+			return Vector2(float(an[0]), float(an[1]))
+	return Vector2.ZERO
+
+
+func hat_name(hat_id: String) -> String:
+	if hat_id == "":
+		return "NO HAT"
+	for h in hats():
+		var d: Dictionary = h
+		if str(d.get("id", "")) == hat_id:
+			return str(d.get("name", hat_id))
+	return hat_id.to_upper()
+
+
 # ---------------------------------------------------------------- animals
 
 func sheet(animal: StringName) -> Dictionary:

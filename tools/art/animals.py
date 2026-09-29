@@ -75,22 +75,50 @@ class Animal:
             band = band | tip
         cv.put(band, self.m["scarf"], shade_top=0, shade_bottom=1)
 
+    # Head offsets per head variant; subclasses match the shifts their draw() uses.
+    HEAD_SHIFTS: dict[str, tuple[int, int]] = {"down": (2, 4), "up": (-1, -3), "fwd": (3, 1)}
+    # Where a hat's bottom-centre sits on the head in the neutral pose (cell pixels).
+    HAT: tuple[int, int] = (36, 12)
+
+    def hat_point(self, pose: dict) -> tuple[float, float]:
+        sx, sy = self.HEAD_SHIFTS.get(pose.get("head", "normal"), (0, 0))
+        return (self.HAT[0] + pose.get("bx", 0) + pose.get("hx", 0) + sx,
+                self.HAT[1] + pose.get("by", 0) + pose.get("hy", 0) + sy)
+
     def render(self, pose: dict) -> Image.Image:
+        img, _hat = self.render_with_hat(pose)
+        return img
+
+    def render_with_hat(self, pose: dict) -> tuple[Image.Image, list[float]]:
+        """Returns the frame and [hat_x, hat_y, hat_angle_degrees] in cell pixels."""
         cv = Canvas(W, H)
         self.draw(cv, pose)
         img = cv.image()
+        hx, hy = self.hat_point(pose)
+        angle = 0.0
         rot = pose.get("rot", 0)
         if rot:
-            img = img.rotate(-rot, resample=Image.Resampling.NEAREST, center=pose.get("rot_c", (24, 28)))
+            c = pose.get("rot_c", (24, 28))
+            img = img.rotate(-rot, resample=Image.Resampling.NEAREST, center=c)
             img = reoutline(_strip_outline(img))
+            a = math.radians(rot)
+            dx, dy = hx - c[0], hy - c[1]
+            hx, hy = c[0] + dx * math.cos(a) - dy * math.sin(a), c[1] + dx * math.sin(a) + dy * math.cos(a)
+            angle += rot
         if pose.get("flip_v"):
             img = img.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+            hy = (H - 1) - hy
+            angle = 180.0 - angle
             bbox = img.getbbox()
             if bbox:
-                img = shift(img, 0, (GROUND + 1) - bbox[3])
+                s = (GROUND + 1) - bbox[3]
+                img = shift(img, 0, s)
+                hy += s
         if pose.get("dx") or pose.get("dy"):
             img = shift(img, pose.get("dx", 0), pose.get("dy", 0))
-        return img
+            hx += pose.get("dx", 0)
+            hy += pose.get("dy", 0)
+        return img, [round(hx, 1), round(hy, 1), round(angle % 360.0, 1)]
 
     def draw(self, cv: Canvas, p: dict):
         raise NotImplementedError
@@ -107,6 +135,8 @@ class Animal:
             dict(by=0, hy=1, tail=6),
             dict(by=1, hy=1, tail=10),
             dict(by=1, hy=0, tail=4),
+            dict(by=0, hy=0, tail=0),
+            dict(by=0, hy=0, tail=-4, eye="closed"),
         ]
         run = []
         for i in range(6):
@@ -129,6 +159,7 @@ class Animal:
             "dizzy": (dizzy, 4, True),
             "held": (held, 6, True),
             "throw": (throw, 10, False),
+            "dance": (self.dance_poses(), 8, True),
         }
         out.update(self.attack_anims())
         if "wall" not in out:
@@ -137,6 +168,15 @@ class Animal:
 
     def attack_anims(self) -> dict:
         return {}
+
+    def dance_poses(self) -> list[dict]:
+        """Victory hop: four frames, head up, mouth open."""
+        return [
+            dict(legs=(20, 10, -20, -10), by=-3, head="up", mouth=True, eye="closed", tail=-30),
+            dict(legs=(0, 0, 0, 0), by=0, head="up", mouth=True, tail=20),
+            dict(legs=(-20, -10, 20, 10), by=-3, head="up", mouth=True, eye="closed", tail=-30),
+            dict(legs=(0, 0, 0, 0), by=0, hy=1, mouth=False, tail=20),
+        ]
 
 
 def _strip_outline(img: Image.Image) -> Image.Image:
@@ -154,6 +194,8 @@ def _strip_outline(img: Image.Image) -> Image.Image:
 # =========================================================================== COW
 class Cow(Animal):
     key = "cow"
+    HEAD_SHIFTS = {"down": (2, 4), "up": (-1, -3), "fwd": (3, 1)}
+    HAT = (38, 11)
     materials = {
         "body": "#f5f0e6", "far": "#d7cfc2", "spot": "#2d2632", "pink": "#f2a2b2",
         "horn": "#efe2bc", "hoof": "#4a3a34", "pattern": "#f5f0e7",
@@ -259,6 +301,8 @@ class Cow(Animal):
 # =========================================================================== RAM
 class Ram(Animal):
     key = "ram"
+    HEAD_SHIFTS = {"down": (2, 5), "up": (0, -3), "fwd": (3, 2)}
+    HAT = (36, 11)
     materials = {
         "wool": "#f0e8d6", "curl": "#d8ccb0", "face": "#4a3b3a", "snout": "#6d5a57",
         "horn": "#c9a672", "leg": "#3b302f", "far": "#2d2524", "hoof": "#1f1818",
@@ -350,6 +394,8 @@ class Ram(Animal):
 # =========================================================================== HORSE
 class Horse(Animal):
     key = "horse"
+    HEAD_SHIFTS = {"down": (0, 7), "up": (-1, -2), "fwd": (1, 2)}
+    HAT = (38, 5)
     materials = {
         "coat": "#b5733c", "far": "#8e5629", "mane": "#43291c", "blaze": "#f3ead8",
         "hoof": "#3a302c", "muzzle": "#8a5a3a", "mono": "#f2c230",
@@ -448,6 +494,8 @@ class Horse(Animal):
 # =========================================================================== CHICKEN
 class Chicken(Animal):
     key = "chicken"
+    HEAD_SHIFTS = {"down": (3, 5), "up": (0, -2), "fwd": (3, 1)}
+    HAT = (30, 12)
     materials = {
         "feather": "#fbf6ea", "wing": "#e6dcc8", "comb": "#e8403a", "beak": "#f5b52e",
         "leg": "#f0a826", "tailf": "#e6dcc8",
@@ -553,6 +601,8 @@ class Chicken(Animal):
 # =========================================================================== PIG
 class Pig(Animal):
     key = "pig"
+    HEAD_SHIFTS = {"down": (2, 4), "up": (0, -3), "fwd": (3, 1)}
+    HAT = (36, 17)
     materials = {
         "skin": "#f5a6b6", "far": "#d98496", "snout": "#e9869a", "hoof": "#8a4a58",
         "pattern": "#f5a6b7", "ear": "#e07a90",
@@ -639,6 +689,8 @@ class Pig(Animal):
 # =========================================================================== GOAT
 class Goat(Animal):
     key = "goat"
+    HEAD_SHIFTS = {"down": (3, 5), "up": (-1, -3), "fwd": (3, 2)}
+    HAT = (35, 10)
     materials = {
         "coat": "#d6cebd", "far": "#b3aa98", "beard": "#8a7f6c", "horn": "#8e7a58",
         "hoof": "#3a302c", "eyec": "#e8c040", "muzzle": "#c2b8a4",

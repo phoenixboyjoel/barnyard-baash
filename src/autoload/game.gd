@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS := {
 	"shake": 1.0,
 	"announcer_voice": true,
 	"outlines": true,
+	"rumble": true,
 }
 
 const DEFAULT_RULES := {
@@ -63,6 +64,7 @@ func _ready() -> void:
 			if a in Const.ANIMALS:
 				players[i]["animal"] = a
 			players[i]["skin"] = int(p.get("skin", 0))
+			players[i]["hat"] = str(p.get("hat", ""))
 	apply_settings.call_deferred()
 
 
@@ -82,6 +84,7 @@ func reset_players() -> void:
 			"device": "",
 			"animal": Const.ANIMALS[i % Const.ANIMALS.size()],
 			"skin": 0,
+			"hat": "",
 			"team": 0 if i < 2 else 1,
 			"ready": false,
 		})
@@ -99,7 +102,7 @@ func save_all() -> void:
 		return
 	var picks: Array = []
 	for p in players:
-		picks.append({"animal": str(p["animal"]), "skin": int(p["skin"])})
+		picks.append({"animal": str(p["animal"]), "skin": int(p["skin"]), "hat": str(p.get("hat", ""))})
 	SaveGame.save(0, {"settings": settings, "rules": rules, "picks": picks})
 
 
@@ -112,7 +115,8 @@ func active_slots() -> Array[int]:
 
 
 func is_teams() -> bool:
-	return rules.get("mode", "ffa") == "teams"
+	var m: String = rules.get("mode", "ffa")
+	return m == "teams" or m == "barn_ball"
 
 
 func is_chaos() -> bool:

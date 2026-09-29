@@ -10,8 +10,13 @@ const STAGES := {
 	&"hayloft": preload("res://src/stage/stage_hayloft.gd"),
 	&"pigpen": preload("res://src/stage/stage_pigpen.gd"),
 	&"windmill": preload("res://src/stage/stage_windmill.gd"),
+	&"duckpond": preload("res://src/stage/stage_duckpond.gd"),
+	&"fair": preload("res://src/stage/stage_fair.gd"),
+	&"tornado": preload("res://src/stage/stage_tornado.gd"),
+	&"cropcircle": preload("res://src/stage/stage_cropcircle.gd"),
+	&"pitch": preload("res://src/stage/stage_pitch.gd"),
 }
-const STAGE_ORDER: Array[StringName] = [&"barnyard", &"hayloft", &"pigpen", &"windmill"]
+const STAGE_ORDER: Array[StringName] = [&"barnyard", &"hayloft", &"pigpen", &"windmill", &"duckpond", &"fair", &"tornado", &"cropcircle"]
 const RESPAWN_DELAY := 1.3
 const KO_CREDIT := 5.0
 const INTRO_LEN := 3.4
@@ -30,6 +35,10 @@ const MODIFIERS: Array[Dictionary] = [
 	{"id": &"mirror", "name": "MIRROR MATCH", "desc": "Everyone is the same animal.", "mirror": true},
 	{"id": &"dizzy_days", "name": "DIZZY DAYS", "desc": "Rattle builds twice as fast.", "rattle": 2.0},
 	{"id": &"hyper", "name": "HYPER HOOVES", "desc": "Everything moves faster.", "time_scale": 1.25},
+	{"id": &"reverse", "name": "REVERSE DAY", "desc": "Left is right. Right is left. Good luck.", "reverse": true},
+	{"id": &"bouncy", "name": "BOUNCY FLOORS", "desc": "Every floor is a trampoline.", "bouncy": true},
+	{"id": &"balloons", "name": "BALLOON PARTY", "desc": "Only balloons fall from the sky. Float!", "prop_only": &"balloon", "prop_interval": 2.0, "prop_max": 8},
+	{"id": &"hot_eggs", "name": "HOT EGG HUNT", "desc": "Every egg is about to explode.", "prop_only": &"hot_egg", "prop_interval": 3.0, "prop_max": 5},
 ]
 
 var time := 0.0
@@ -54,6 +63,8 @@ var prop_max := 5
 var round_time := 0.0
 var sudden := false
 var modifier: Dictionary = {}
+var mode: ModeRules
+var _time_up_done := false
 var round_winner := -1
 var round_winner_team := -1
 var is_draw := false
@@ -95,11 +106,15 @@ func _ready() -> void:
 	add_child(pm)
 	pm.setup(self)
 	Game.new_match_stats()
+	mode = ModeRules.create(str(Game.rules.get("mode", "ffa")))
+	mode.setup(self)
 	Announcer.set_match(self)
 	start_round()
 
 
 func _exit_tree() -> void:
+	if mode != null:
+		mode.cleanup()
 	Announcer.set_match(null)
 	Audio.stop_all_loops()
 	Juice.reset()
@@ -109,6 +124,9 @@ func _exit_tree() -> void:
 
 func start_round() -> void:
 	Game.round_number += 1
+	if mode != null and Game.round_number > 1:
+		mode.cleanup()
+	_time_up_done = false
 	for c in world.get_children():
 		c.queue_free()
 	fighters.clear()
@@ -128,7 +146,7 @@ func start_round() -> void:
 	_apply_modifier(_pick_modifier())
 	var sid := _pick_stage()
 	stage = (STAGES[sid] as GDScript).new() as Stage
-	stage.hazards_on = bool(Game.rules.get("hazards", true))
+	stage.hazards_on = mode.allow_hazards()
 	world.add_child(stage)
 	stage.build(self)
 	if modifier.get("hazard_rate", 0.0) > 0.0:
@@ -137,13 +155,20 @@ func start_round() -> void:
 		for b in stage.blocks:
 			var r: Rect2 = b["rect"]
 			stage.add_zone(Rect2(r.position.x, r.position.y - 3.0, r.size.x, 4.0), &"slip", Color("fff2a8"))
+	if modifier.get("bouncy", false):
+		for b in stage.blocks:
+			var r2: Rect2 = b["rect"]
+			stage.add_bounce(Rect2(r2.position.x, r2.position.y - 2.0, r2.size.x, 3.0), 250.0)
 	_spawn_fighters()
 	var pi := int(Game.rules.get("props", 1))
 	prop_interval = float(modifier.get("prop_interval", PROP_INTERVALS[clampi(pi, 0, 3)]))
 	prop_max = int(modifier.get("prop_max", PROP_MAXES[clampi(pi, 0, 3)]))
+	if not mode.allow_props():
+		prop_max = 0
 	_prop_t = 2.5 if prop_max > 0 else INF
 	for i in 2 if prop_max > 0 else 0:
 		spawn_prop(stage.pick_prop_kind(rng), Vector2(stage.random_drop_x(rng), 150.0))
+	mode.round_start()
 	phase = Phase.INTRO
 	_phase_t = 0.0
 	_countdown_step = -1
@@ -154,6 +179,8 @@ func start_round() -> void:
 
 
 func _pick_stage() -> StringName:
+	if mode != null and mode.forced_stage() != &"":
+		return mode.forced_stage()
 	var choice := str(Game.rules.get("stage", "random"))
 	if choice != "random" and STAGES.has(StringName(choice)):
 		return StringName(choice)
@@ -216,8 +243,9 @@ func _spawn_fighters() -> void:
 		if p["cpu"]:
 			f.brain = AiBrain.new(level, rng.randi())
 		if modifier.has("size"):
-			f.set_size_mult(float(modifier["size"]))
-		f.stocks = int(Game.rules.get("stocks", 2))
+			f.base_size = float(modifier["size"])
+			f.set_size_mult(f.base_size)
+		f.stocks = mode.stocks_for_round()
 		var sp: Vector2 = stage.spawns[i % stage.spawns.size()]
 		f.global_position = sp
 		f.facing = 1 if sp.x < Const.VIEW.x * 0.5 else -1
@@ -260,10 +288,17 @@ func _tick_intro() -> void:
 			phase = Phase.FIGHT
 			_phase_t = 0.0
 			fighting = true
+			mode.fight_start()
 
 
 func _tick_fight(delta: float) -> void:
 	round_time += delta
+	mode.tick(delta)
+	if phase != Phase.FIGHT:
+		return
+	if modifier.get("reverse", false):
+		for f in fighters:
+			f.confused_t = maxf(f.confused_t, 0.2)
 	for f in fighters:
 		if f.st == Fighter.St.KO or f.eliminated:
 			continue
@@ -297,7 +332,8 @@ func _tick_fight(delta: float) -> void:
 			if is_instance_valid(p):
 				live += 1
 		if live < prop_max:
-			spawn_prop(stage.pick_prop_kind(rng), Vector2(stage.random_drop_x(rng), -14.0))
+			var kind: StringName = modifier.get("prop_only", stage.pick_prop_kind(rng))
+			spawn_prop(kind, Vector2(stage.random_drop_x(rng), -14.0))
 	if modifier.get("egg_rain", false):
 		_egg_t -= delta
 		if _egg_t <= 0.0:
@@ -307,13 +343,14 @@ func _tick_fight(delta: float) -> void:
 			e.thrower_slot = -1
 			e.linear_velocity = Vector2(rng.randf_range(-30, 30), 120)
 	var limit := int(Game.rules.get("time_limit", 90))
-	if limit > 0 and not sudden and round_time >= limit:
-		_sudden_death()
+	if limit > 0 and not _time_up_done and round_time >= limit:
+		_time_up_done = true
+		mode.on_time_up()
 	if _pending_end:
 		_check_round_end()
 
 
-func _sudden_death() -> void:
+func start_sudden_death() -> void:
 	sudden = true
 	kb_mult *= 1.5
 	prop_interval = 1.8
@@ -351,7 +388,6 @@ func _ko(f: Fighter) -> void:
 	Audio.voice(f.def.voice_ko, -2.0)
 	if Game.autotest.has("trace"):
 		print("KOTRACE %s slot%d pos=(%d,%d) vel=(%d,%d) st=%d killer=%d air=%d since_hit=%.1f airtime=%.1f stage=%s" % [f.def.id, f.slot, int(p.x), int(p.y), int(f.velocity.x), int(f.velocity.y), f.st, killer, f.air_jumps_left, time - f.last_attacker_time, f._air_time, stage.id])
-	f.stocks -= 1
 	Game.stat_add(f.slot, "falls")
 	if killer >= 0:
 		Game.stat_add(killer, "kos")
@@ -360,15 +396,25 @@ func _ko(f: Fighter) -> void:
 	var hazard := killer < 0 and time - f.last_hazard_time < KO_CREDIT
 	var info := {"self": killer < 0, "hazard": hazard, "star": star, "position": edge, "stocks_left": f.stocks, "first_blood": not first_blood}
 	first_blood = true
+	var out := mode.on_ko(f, killer)
+	info["stocks_left"] = f.stocks if mode.uses_stocks() else -1
 	f.ko()
+	Controls.rumble(f.device, 0.6, 1.0, 0.35)
 	Events.fighter_ko.emit(f.slot, killer, info)
-	if f.stocks > 0:
-		_respawns.append({"f": f, "t": RESPAWN_DELAY})
+	if not out:
+		_respawns.append({"f": f, "t": mode.respawn_delay()})
 	else:
 		f.eliminated = true
 		ko_order.append(f.slot)
 		hud.eliminated(f.slot)
 	_pending_end = true
+
+
+## Knock a fighter out from game logic (a bomb, an abduction), not a fall.
+func force_ko(f: Fighter) -> void:
+	if f.st == Fighter.St.KO or f.eliminated:
+		return
+	_ko(f)
 
 
 func _alive() -> Array[Fighter]:
@@ -383,28 +429,23 @@ func _check_round_end() -> void:
 	_pending_end = false
 	if phase != Phase.FIGHT:
 		return
-	var alive := _alive()
-	var over := false
-	if Game.is_teams():
-		var teams := {}
-		for f in alive:
-			teams[f.team] = true
-		over = teams.size() <= 1
-		if over:
-			if alive.is_empty():
-				is_draw = true
-			else:
-				round_winner_team = alive[0].team
-				round_winner = alive[0].slot
-	else:
-		over = alive.size() <= 1
-		if over:
-			if alive.is_empty():
-				is_draw = true
-			else:
-				round_winner = alive[0].slot
-	if not over:
+	var res := mode.check_end()
+	if res.is_empty():
 		return
+	force_round_end(res)
+
+
+func force_round_end(res: Dictionary) -> void:
+	if phase != Phase.FIGHT:
+		return
+	is_draw = bool(res.get("draw", false))
+	if not is_draw:
+		round_winner = int(res.get("winner", -1))
+		round_winner_team = int(res.get("team", -1))
+	var alive: Array[Fighter] = []
+	for f in fighters:
+		if not f.eliminated:
+			alive.append(f)
 	phase = Phase.ROUND_OVER
 	_phase_t = 0.0
 	var wa := "draw"
@@ -413,7 +454,7 @@ func _check_round_end() -> void:
 	_round_log.append("ROUND %d stage=%s t=%.1f winner=%s mod=%s" % [Game.round_number, stage.id, round_time, wa, str(modifier.get("id", "none"))])
 	Juice.slowmo(0.3, 0.9)
 	if not is_draw:
-		if Game.is_teams():
+		if Game.is_teams() and round_winner_team >= 0:
 			Game.team_wins[round_winner_team] += 1
 			for f in fighters:
 				if f.team == round_winner_team:
@@ -489,6 +530,19 @@ func spawn_egg_bomb(pos: Vector2, owner_f: Fighter) -> Node:
 	e.global_position = pos
 	e.setup(owner_f, self)
 	return e
+
+
+func spawn_spit(owner_f: Fighter, vel: Vector2, size: float) -> void:
+	var s := Spit.new()
+	world.add_child(s)
+	s.setup(owner_f, self, vel, size)
+
+
+func spawn_tongue(owner_f: Fighter, dir: Vector2) -> Node:
+	var tg := Tongue.new()
+	world.add_child(tg)
+	tg.setup(owner_f, self, dir)
+	return tg
 
 
 func spawn_bees(pos: Vector2, owner_slot: int) -> void:

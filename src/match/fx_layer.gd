@@ -212,6 +212,20 @@ func ko_blast(pos: Vector2, dir: Vector2, color: Color) -> void:
 	ring(pos, 22.0, color)
 
 
+func honk_waves(pos: Vector2, dir: int) -> void:
+	for i in 3:
+		var r := Ring.new()
+		r.pos = pos + Vector2(dir * i * 7.0, 0.0)
+		r.radius = 6.0 + i * 5.0
+		r.color = Color.WHITE
+		r.life = 0.25 + i * 0.07
+		r.max_life = r.life
+		_rings.append(r)
+	for i in 8:
+		var a := (0.0 if dir > 0 else PI) + randf_range(-0.5, 0.5)
+		_add(pos, Vector2(cos(a), sin(a)) * randf_range(120.0, 220.0), 0.25, Vector2(2, 1), Color(1, 1, 1, 0.9), 0.0, 4.0)
+
+
 func confetti(pos: Vector2, count: int) -> void:
 	var cols := [Color("e8413c"), Color("3d86ee"), Color("3fc35a"), Color("f2c230"), Color.WHITE, Color("ff8ad8")]
 	for i in count:

@@ -14,6 +14,16 @@ const KINDS := {
 	&"pumpkin": {"size": Vector2(13, 12), "mass": 2.6, "bounce": 0.3, "kb": 390.0, "angle": 40.0, "rattle": 2, "throw_mult": 0.85, "hits": 2, "hit_sfx": "pumpkin_smash", "break_sfx": "pumpkin_smash", "color": Color("f08a24"), "circle": true},
 	&"beehive": {"size": Vector2(11, 13), "mass": 1.0, "bounce": 0.1, "kb": 210.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.0, "hits": 1, "hit_sfx": "hive_break", "break_sfx": "hive_break", "color": Color("d99a2b"), "circle": false},
 	&"horseshoe": {"size": Vector2(10, 9), "mass": 0.8, "bounce": 0.3, "kb": 340.0, "angle": 30.0, "rattle": 2, "throw_mult": 1.1, "hits": 4, "hit_sfx": "horseshoe_ring", "break_sfx": "horseshoe_ring", "color": Color("b8bec7"), "circle": false},
+	&"rubber_chicken": {"size": Vector2(16, 8), "mass": 0.5, "bounce": 0.5, "kb": 230.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.1, "hits": 3, "hit_sfx": "squeak", "break_sfx": "squeak", "color": Color("ffd23a"), "circle": false},
+	&"banana_peel": {"size": Vector2(12, 6), "mass": 0.3, "bounce": 0.0, "kb": 120.0, "angle": 50.0, "rattle": 1, "throw_mult": 0.9, "hits": 1, "hit_sfx": "banana_slip", "break_sfx": "banana_slip", "color": Color("f2d24a"), "circle": false},
+	&"watermelon": {"size": Vector2(15, 11), "mass": 2.2, "bounce": 0.15, "kb": 380.0, "angle": 34.0, "rattle": 2, "throw_mult": 0.9, "hits": 1, "hit_sfx": "watermelon_splat", "break_sfx": "watermelon_splat", "color": Color("4ea84a"), "circle": false},
+	&"bowling_ball": {"size": Vector2(12, 12), "mass": 5.0, "bounce": 0.1, "kb": 520.0, "angle": 26.0, "rattle": 2, "throw_mult": 0.72, "hits": 999, "hit_sfx": "bowling_strike", "break_sfx": "bowling_strike", "color": Color("2a3a7a"), "circle": true},
+	&"balloon": {"size": Vector2(10, 14), "mass": 0.2, "bounce": 0.4, "kb": 60.0, "angle": 40.0, "rattle": 0, "throw_mult": 0.6, "hits": 1, "hit_sfx": "balloon_pop", "break_sfx": "balloon_pop", "color": Color("e8413c"), "circle": true},
+	&"air_horn": {"size": Vector2(12, 11), "mass": 0.8, "bounce": 0.2, "kb": 250.0, "angle": 30.0, "rattle": 1, "throw_mult": 1.0, "hits": 2, "hit_sfx": "metal_clang", "break_sfx": "airhorn", "color": Color("e8413c"), "circle": false, "uses": 3},
+	&"firework": {"size": Vector2(14, 6), "mass": 0.6, "bounce": 0.1, "kb": 470.0, "angle": 40.0, "rattle": 2, "throw_mult": 0.9, "hits": 1, "hit_sfx": "firework_boom", "break_sfx": "firework_boom", "color": Color("e8413c"), "circle": false},
+	&"hot_egg": {"size": Vector2(8, 10), "mass": 0.5, "bounce": 0.2, "kb": 200.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.1, "hits": 999, "hit_sfx": "egg_crack", "break_sfx": "hot_egg_boom", "color": Color("ff8a3a"), "circle": true},
+	&"golden_egg": {"size": Vector2(8, 10), "mass": 0.5, "bounce": 0.25, "kb": 140.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.1, "hits": 999, "hit_sfx": "golden_chime", "break_sfx": "golden_chime", "color": Color("ffcc33"), "circle": true},
+	&"barn_ball": {"size": Vector2(18, 18), "mass": 0.7, "bounce": 0.72, "kb": 0.0, "angle": 30.0, "rattle": 0, "throw_mult": 1.0, "hits": 999, "hit_sfx": "ball_kick", "break_sfx": "ball_kick", "color": Color("e8e2d4"), "circle": true},
 }
 
 const FREE_LIFETIME := 24.0
@@ -38,6 +48,12 @@ var _shape: CollisionShape2D
 var sprite: Sprite2D
 var _last_speed := 0.0
 var _spin_dir := 1.0
+var uses_left := 0
+var fuse := -1.0
+var _lit := false
+var _lit_t := 0.0
+var _strike_hits := 0
+var _kick_cool: Dictionary = {}
 
 
 func setup(p_kind: StringName, p_arena: Match) -> void:
@@ -45,6 +61,12 @@ func setup(p_kind: StringName, p_arena: Match) -> void:
 	arena = p_arena
 	cfg = KINDS.get(kind, KINDS[&"haybale"])
 	hits_left = int(cfg["hits"])
+	uses_left = int(cfg.get("uses", 0))
+	if kind == &"hot_egg":
+		fuse = randf_range(7.0, 11.0)
+	if kind == &"balloon":
+		gravity_scale = -0.12
+		linear_damp = 1.5
 	collision_layer = Const.LAYER_PROP
 	collision_mask = Const.LAYER_WORLD | Const.LAYER_PLATFORM
 	mass = float(cfg["mass"])
@@ -85,12 +107,40 @@ func rect() -> Rect2:
 	return Rect2(global_position - s * 0.5, s)
 
 
+func usable() -> bool:
+	return uses_left > 0
+
+
+## Used from the holder's hands with the light button.
+func use(f: Fighter) -> void:
+	if kind == &"air_horn" and uses_left > 0:
+		uses_left -= 1
+		var dir := float(f.facing)
+		var box := Rect2(f.global_position + Vector2(dir * 6.0 if dir > 0.0 else -50.0, -30.0), Vector2(44, 30))
+		for o in arena.fighters:
+			if o != f and o.hittable_by(f.slot) and box.intersects(o.hurt_rect()):
+				o.receive_hit(f.slot, 360.0, Vector2(dir, -0.25).normalized(), 1, true, o.center(), "hit_light", 0.04)
+		for q in arena.props:
+			if is_instance_valid(q) and q != self and q.can_be_batted() and box.intersects(q.rect()):
+				q.batted(f, Vector2(dir, -0.3).normalized(), 360.0)
+		Audio.sfx("airhorn")
+		arena.fx.honk_waves(f.global_position + Vector2(dir * 14.0, -14.0), int(dir))
+		arena.fx.text_pop(f.center() + Vector2(dir * 18.0, -20.0), "HOOONK!", Color.WHITE, true)
+		Juice.shake(0.3)
+		f.velocity.x -= dir * 60.0
+		if uses_left <= 0:
+			f.held_prop = null
+			throw(f, Vector2(-dir, -0.6).normalized(), 200.0)
+
+
 func can_pickup() -> bool:
+	if kind == &"barn_ball":
+		return false
 	return pst == PSt.FREE or pst == PSt.STUCK or (pst == PSt.THROWN and _flight > 0.25 and linear_velocity.length() < 140.0)
 
 
 func can_be_batted() -> bool:
-	return pst == PSt.FREE
+	return pst == PSt.FREE or (kind == &"barn_ball" and pst != PSt.DEAD)
 
 
 func pick_up(f: Fighter) -> void:
@@ -116,6 +166,11 @@ func throw(f: Fighter, dir: Vector2, spd: float) -> void:
 	thrower = f
 	thrower_slot = f.slot
 	pst = PSt.THROWN
+	_strike_hits = 0
+	if kind == &"firework":
+		_lit = true
+		_lit_t = 0.0
+		Audio.loop_start("fuse%d" % get_instance_id(), "fuse_hiss", -8.0)
 	_hit_list.clear()
 	_grace = GRACE
 	_flight = 0.0
@@ -131,6 +186,16 @@ func throw(f: Fighter, dir: Vector2, spd: float) -> void:
 
 
 func batted(f: Fighter, dir: Vector2, kb: float) -> void:
+	if kind == &"barn_ball":
+		var d := (dir + Vector2(0, -0.35)).normalized()
+		linear_velocity = d * clampf(kb * 0.95, 260.0, 620.0)
+		angular_velocity = signf(d.x) * 10.0
+		Audio.sfx("ball_kick", -2.0)
+		if f != null:
+			arena.fx.hit_spark(global_position, false, f.color)
+		return
+	if kind == &"firework":
+		_lit = true
 	thrower = f
 	thrower_slot = f.slot
 	pst = PSt.THROWN
@@ -150,6 +215,27 @@ func batted(f: Fighter, dir: Vector2, kb: float) -> void:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	_grace = maxf(0.0, _grace - delta)
+	if fuse > 0.0:
+		fuse -= delta
+		sprite.modulate = Color(1, 0.55, 0.45) if fuse < 2.5 and int(fuse * (12.0 if fuse < 1.0 else 5.0)) % 2 == 0 else Color.WHITE
+		if fuse <= 0.0:
+			_explode(38.0, 560.0)
+			return
+	if _lit and kind == &"firework":
+		_tick_firework(delta)
+		if pst == PSt.DEAD:
+			return
+	match kind:
+		&"banana_peel":
+			if pst == PSt.FREE and _age > 0.5 and linear_velocity.length() < 20.0:
+				_banana_trap()
+		&"barn_ball":
+			_ball_contacts(delta)
+			pst = PSt.FREE
+		&"balloon":
+			if pst == PSt.FREE and global_position.y < -40.0:
+				queue_free()
+				return
 	match pst:
 		PSt.HELD:
 			if holder == null or not is_instance_valid(holder) or holder.held_prop != self:
@@ -182,6 +268,15 @@ func _physics_process(delta: float) -> void:
 func _tick_thrown(delta: float) -> void:
 	if kind == &"horseshoe":
 		_tick_horseshoe(delta)
+	if kind == &"bowling_ball" and _roll_t > 0.0:
+		_roll_t -= delta
+		if absf(linear_velocity.x) < 170.0:
+			linear_velocity.x = _spin_dir * 170.0
+		if _roll_t <= 0.0:
+			Audio.loop_stop("roll%d" % get_instance_id())
+			pst = PSt.FREE
+			_free_age = 0.0
+			return
 	if kind == &"pumpkin" and _roll_t > 0.0:
 		_roll_t -= delta
 		var vx := linear_velocity.x
@@ -191,7 +286,7 @@ func _tick_thrown(delta: float) -> void:
 			_break()
 			return
 	var speed := linear_velocity.length()
-	if speed < 70.0 and _flight > 0.15 and kind != &"horseshoe":
+	if speed < 70.0 and _flight > 0.15 and kind != &"horseshoe" and _roll_t <= 0.0:
 		pst = PSt.FREE
 		_free_age = 0.0
 		gravity_scale = 1.0
@@ -225,6 +320,10 @@ func _tick_thrown(delta: float) -> void:
 		var pt := (global_position + f.center()) * 0.5
 		if f.receive_hit(thrower_slot, kb, dir, int(cfg["rattle"]), true, pt, str(cfg["hit_sfx"]), 0.0, &"prop"):
 			Game.stat_add(thrower_slot, "prop_hits")
+			if kind == &"rubber_chicken":
+				f.confused_t = 2.6
+				arena.fx.text_pop(f.center() + Vector2(0, -18), "HUH?!", Color("ffd23a"), true)
+				Events.fighter_confused.emit(thrower_slot, f.slot)
 		_on_hit_fighter(f)
 		if pst != PSt.THROWN:
 			return
@@ -248,6 +347,28 @@ func _tick_horseshoe(_delta: float) -> void:
 func _on_hit_fighter(_f: Fighter) -> void:
 	hits_left -= 1
 	match kind:
+		&"firework":
+			_explode(30.0, 470.0)
+			return
+		&"watermelon", &"balloon":
+			_break()
+			return
+		&"bowling_ball":
+			_strike_hits += 1
+			if _strike_hits == 2:
+				arena.fx.text_pop(global_position + Vector2(0, -20), "STRIKE!", Const.GOLD, true)
+				Audio.sfx("bowling_strike", 2.0)
+				Juice.shake(0.35)
+			linear_velocity *= 0.85
+			return
+		&"golden_egg", &"hot_egg":
+			linear_velocity = Vector2(-linear_velocity.x * 0.3, -120.0)
+			return
+		&"rubber_chicken":
+			linear_velocity = Vector2(-linear_velocity.x * 0.4, -160.0)
+			if hits_left <= 0:
+				_break()
+			return
 		&"egg", &"milk_pail", &"beehive":
 			_break()
 			return
@@ -274,6 +395,23 @@ func _on_body_entered(body: Node) -> void:
 	match kind:
 		&"egg":
 			_break()
+		&"watermelon":
+			if spd > 160.0:
+				_break()
+		&"balloon":
+			if spd > 200.0:
+				_break()
+		&"firework":
+			if _lit and _lit_t > 0.2:
+				_explode(30.0, 470.0)
+		&"bowling_ball":
+			if _roll_t <= 0.0 and linear_velocity.y >= -20.0:
+				_roll_t = 3.2
+				_spin_dir = signf(linear_velocity.x) if linear_velocity.x != 0.0 else _spin_dir
+				Audio.sfx("land_heavy", -2.0)
+				Audio.loop_start("roll%d" % get_instance_id(), "bowling_roll", -6.0)
+		&"rubber_chicken":
+			Audio.sfx("squeak", -6.0, 1.2)
 		&"milk_pail", &"beehive":
 			if spd > 140.0:
 				_break()
@@ -328,9 +466,96 @@ func _break() -> void:
 		&"beehive":
 			arena.fx.chunks(pos, Color("d99a2b"), 5)
 			arena.spawn_bees(pos, thrower_slot)
+		&"watermelon":
+			arena.fx.splash(pos, Color("ff5a6a"), 14)
+			arena.fx.chunks(pos, Color("4ea84a"), 6)
+			for f in arena.fighters:
+				if f.hittable_by(thrower_slot) and f.center().distance_to(pos) < 34.0:
+					var d := (f.center() - pos).normalized()
+					d.y = minf(d.y, -0.3)
+					f.receive_hit(thrower_slot, 150.0, d.normalized(), 1, false, f.center(), "peck", 0.02, &"prop")
+		&"balloon":
+			arena.fx.chunks(pos, Color("e8413c"), 4)
+			arena.fx.text_pop(pos + Vector2(0, -8), "POP!", Color.WHITE)
 		_:
 			arena.fx.chunks(pos, cfg["color"], 5)
 	queue_free()
+
+
+func _explode(radius: float, kb: float) -> void:
+	if pst == PSt.DEAD:
+		return
+	pst = PSt.DEAD
+	var pos := global_position
+	if holder != null and is_instance_valid(holder):
+		pos = holder.center()
+		holder.held_prop = null
+	Audio.loop_stop("fuse%d" % get_instance_id())
+	Audio.sfx("hot_egg_boom" if kind == &"hot_egg" else "firework_boom")
+	Juice.shake(0.55)
+	Juice.hitstop(0.06)
+	arena.fx.ko_blast(pos, Vector2(0, -1), Color("ffb03a"))
+	arena.fx.confetti(pos, 24)
+	arena.fx.ring(pos, radius, Color("ffe14d"))
+	for f in arena.fighters:
+		if not f.hittable_by(thrower_slot if thrower_slot >= 0 else -1):
+			continue
+		var d := f.center() - pos
+		if d.length() <= radius + f.body_w() * 0.5:
+			d.y = minf(d.y, -8.0)
+			f.receive_hit(thrower_slot, kb, d.normalized(), 2, true, f.center(), "hit_heavy", 0.0, &"prop")
+	for q in arena.props:
+		if is_instance_valid(q) and q != self and q.can_be_batted() and q.global_position.distance_to(pos) < radius:
+			if thrower != null and is_instance_valid(thrower):
+				q.batted(thrower, (q.global_position - pos + Vector2(0, -6)).normalized(), kb * 0.7)
+	queue_free()
+
+
+func _tick_firework(delta: float) -> void:
+	_lit_t += delta
+	if _lit_t < 0.2:
+		return
+	gravity_scale = 0.0
+	var dir := linear_velocity.normalized() if linear_velocity.length() > 10.0 else Vector2(_spin_dir, -0.4).normalized()
+	dir = dir.rotated(sin(_lit_t * 18.0) * 0.08)
+	linear_velocity = dir * minf(linear_velocity.length() + 900.0 * delta, 430.0)
+	rotation = linear_velocity.angle()
+	if int(_lit_t * 30.0) % 2 == 0:
+		arena.fx.sparkle(global_position - dir * 8.0, Color("ffcc33"))
+	if _lit_t > 1.3:
+		_explode(30.0, 470.0)
+
+
+func _banana_trap() -> void:
+	var r := Rect2(global_position.x - 6.0, global_position.y - 4.0, 12.0, 8.0)
+	for f in arena.fighters:
+		if not f.is_on_floor() or not f.hittable_by(-1) or absf(f.velocity.x) < 25.0:
+			continue
+		var feet := Rect2(f.global_position.x - f.body_w() * 0.4, f.global_position.y - 3.0, f.body_w() * 0.8, 4.0)
+		if feet.intersects(r):
+			var d := Vector2(signf(f.velocity.x), -1.4).normalized()
+			f.receive_hit(thrower_slot, 280.0, d, 1, false, f.global_position, "banana_slip", 0.03, &"hazard")
+			f.visual.set_spin(20.0 * signf(f.velocity.x))
+			arena.fx.text_pop(f.center() + Vector2(0, -16), "WHOOPS!", Color("f2d24a"), true)
+			Audio.sfx("banana_slip")
+			pst = PSt.DEAD
+			queue_free()
+			return
+
+
+func _ball_contacts(delta: float) -> void:
+	for k in _kick_cool.keys():
+		_kick_cool[k] = float(_kick_cool[k]) - delta
+	var r := rect().grow(1.0)
+	for f in arena.fighters:
+		if f.st == Fighter.St.KO or float(_kick_cool.get(f.slot, 0.0)) > 0.0:
+			continue
+		if r.intersects(f.hurt_rect()):
+			_kick_cool[f.slot] = 0.18
+			var d := (global_position - f.center()).normalized()
+			var push := d * 150.0 + Vector2(f.velocity.x * 0.9, minf(f.velocity.y * 0.5, 0.0) - 60.0)
+			linear_velocity = linear_velocity * 0.4 + push
+			Audio.sfx("ball_kick", -8.0)
 
 
 func _vanish() -> void:
@@ -341,3 +566,5 @@ func _vanish() -> void:
 
 func _exit_tree() -> void:
 	Audio.loop_stop("shoe%d" % get_instance_id())
+	Audio.loop_stop("fuse%d" % get_instance_id())
+	Audio.loop_stop("roll%d" % get_instance_id())

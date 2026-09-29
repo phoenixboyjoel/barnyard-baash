@@ -18,3 +18,7 @@ signal sudden_death
 signal last_stock(slot: int)
 signal stage_event(event_name: StringName, data: Dictionary)
 signal modifier_announced(modifier_id: StringName)
+signal prop_stolen(thief_slot: int, victim_slot: int)
+signal fighter_slimed(attacker_slot: int, victim_slot: int)
+signal fighter_confused(attacker_slot: int, victim_slot: int)
+signal mode_event(event_name: StringName, data: Dictionary)

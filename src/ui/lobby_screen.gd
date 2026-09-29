@@ -1,17 +1,19 @@
 extends Node2D
 ## Character select for four slots. Any keyboard layout or gamepad joins by
-## pressing its jump button. Joined players pick an animal and a skin, add
-## CPUs, and ready up.
+## pressing its jump button. Up/down picks a row (animal, look, hat), left/right
+## changes it. Joined players add CPUs and ready up.
 
 const PANEL_W := 114.0
 const PANEL_Y := 26.0
 const PANEL_H := 212.0
+const ROWS := 3
 
-var _sprites: Array[AnimatedSprite2D] = []
+var _sprites: Array[HattedSprite] = []
 var _t := 0.0
 var _pick_cool := 0.0
 var _rng := RandomNumberGenerator.new()
 var _flash: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _row: Array[int] = [0, 0, 0, 0]
 
 
 func _ready() -> void:
@@ -20,12 +22,15 @@ func _ready() -> void:
 	for i in Const.MAX_PLAYERS:
 		var p: Dictionary = Game.players[i]
 		p["ready"] = false
+		if not p.has("hat"):
+			p["hat"] = ""
 		if p["joined"] and not p["cpu"] and not Controls.is_connected_device(str(p["device"])):
 			p["joined"] = false
-		var s := UiKit.make_animal_sprite(self, p["animal"], int(p["skin"]), Game.slot_color(i))
+		var s := HattedSprite.new()
 		s.scale = Vector2(2, 2)
-		s.position = Vector2(_panel_x(i) + PANEL_W * 0.5, PANEL_Y + 104.0)
+		s.position = Vector2(_panel_x(i) + PANEL_W * 0.5, PANEL_Y + 96.0)
 		s.z_index = 5
+		add_child(s)
 		_sprites.append(s)
 	_refresh_kb2()
 
@@ -91,7 +96,7 @@ func _process(delta: float) -> void:
 	for d in Controls.devices():
 		var slot := _slot_of_device(d)
 		if slot < 0:
-			if Controls.menu(d, Controls.M.CONFIRM) and not (d == Controls.KB1 and Controls.menu(d, Controls.M.BACK)):
+			if Controls.menu(d, Controls.M.CONFIRM):
 				_join(d)
 			elif Controls.menu(d, Controls.M.BACK) and _humans().is_empty():
 				Audio.sfx("ui_back")
@@ -112,6 +117,7 @@ func _join(d: String) -> void:
 	p["cpu"] = false
 	p["device"] = d
 	p["ready"] = false
+	_row[slot] = 0
 	if Game.is_teams():
 		p["team"] = _balanced_team()
 	_refresh_kb2()
@@ -153,14 +159,25 @@ func _slot_input(slot: int, d: String) -> void:
 			Audio.sfx("ui_back")
 		return
 	if not ready:
-		if Controls.menu(d, Controls.M.LEFT):
-			_cycle_animal(slot, -1)
-		if Controls.menu(d, Controls.M.RIGHT):
-			_cycle_animal(slot, 1)
 		if Controls.menu(d, Controls.M.UP):
-			_cycle_skin(slot, -1)
+			_row[slot] = (_row[slot] + ROWS - 1) % ROWS
+			Audio.sfx("ui_move", -4.0)
 		if Controls.menu(d, Controls.M.DOWN):
-			_cycle_skin(slot, 1)
+			_row[slot] = (_row[slot] + 1) % ROWS
+			Audio.sfx("ui_move", -4.0)
+		var step := 0
+		if Controls.menu(d, Controls.M.LEFT):
+			step = -1
+		if Controls.menu(d, Controls.M.RIGHT):
+			step = 1
+		if step != 0:
+			match _row[slot]:
+				0:
+					_cycle_animal(slot, step)
+				1:
+					_cycle_skin(slot, step)
+				2:
+					_cycle_hat(slot, step)
 	if Controls.menu(d, Controls.M.ALT2):
 		_add_cpu()
 	if Controls.menu(d, Controls.M.ALT1):
@@ -191,6 +208,14 @@ func _cycle_skin(slot: int, d: int) -> void:
 	Audio.sfx("ui_move")
 
 
+func _cycle_hat(slot: int, d: int) -> void:
+	var p: Dictionary = Game.players[slot]
+	var ids := Art.hat_ids()
+	var i := ids.find(str(p.get("hat", "")))
+	p["hat"] = ids[(maxi(i, 0) + d + ids.size()) % ids.size()]
+	Audio.sfx("prop_pickup", -4.0)
+
+
 func _add_cpu() -> void:
 	var slot := _free_slot(false)
 	if slot < 0:
@@ -203,6 +228,8 @@ func _add_cpu() -> void:
 	p["ready"] = true
 	p["animal"] = Const.ANIMALS[_rng.randi() % Const.ANIMALS.size()]
 	p["skin"] = _rng.randi() % Art.skin_count(p["animal"])
+	var ids := Art.hat_ids()
+	p["hat"] = ids[_rng.randi() % ids.size()] if _rng.randf() < 0.6 else ""
 	p["team"] = _balanced_team()
 	_flash[slot] = 0.3
 	Audio.sfx("ui_join")
@@ -226,18 +253,15 @@ func _update_sprites() -> void:
 		s.visible = p["joined"]
 		if not p["joined"]:
 			continue
-		var key := "%s|%d|%s" % [p["animal"], int(p["skin"]), Game.slot_color(i).to_html()]
+		var key := "%s|%d|%s|%s" % [p["animal"], int(p["skin"]), Game.slot_color(i).to_html(), str(p.get("hat", ""))]
 		if s.get_meta("key", "") != key:
 			s.set_meta("key", key)
-			UiKit.restyle_animal_sprite(s, p["animal"], int(p["skin"]), Game.slot_color(i))
-			s.play(&"idle")
-		var want := &"run" if p["ready"] else &"idle"
-		if s.animation != want:
-			s.play(want)
+			s.style(p["animal"], int(p["skin"]), Game.slot_color(i), str(p.get("hat", "")))
+		s.play(&"dance" if p["ready"] else &"idle")
 		var bounce := 0.0
 		if _flash[i] > 0.0:
 			bounce = -sin(_flash[i] / 0.3 * PI) * 6.0
-		s.position = Vector2(_panel_x(i) + PANEL_W * 0.5, PANEL_Y + 104.0 + bounce)
+		s.position = Vector2(_panel_x(i) + PANEL_W * 0.5, PANEL_Y + 96.0 + bounce)
 
 
 func _wrap(text: String, width: float) -> Array[String]:
@@ -259,8 +283,8 @@ func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("3a2848"), Color("7a3a5a"))
 	var font := Art.font_small
 	var r := Game.rules
-	var mode_name: String = {"ffa": "FREE-FOR-ALL", "teams": "TEAMS", "chaos": "BARNYARD CHAOS"}.get(str(r["mode"]), "")
-	var summary := "%s  -  FIRST TO %d  -  %d %s" % [mode_name, int(r["rounds_to_win"]), int(r["stocks"]), "LIFE" if int(r["stocks"]) == 1 else "LIVES"]
+	var mode_name: String = {"ffa": "FREE-FOR-ALL", "teams": "TEAMS", "chaos": "BARNYARD CHAOS", "golden_egg": "GOLDEN EGG", "barn_ball": "BARN BALL", "hot_potato": "HOT POTATO"}.get(str(r["mode"]), "")
+	var summary := "%s  -  FIRST TO %d" % [mode_name, int(r["rounds_to_win"])]
 	TextDraw.centered(self, Art.font_big, 240.0, 14.0, "PICK YOUR ANIMAL", 8, Const.GOLD)
 	TextDraw.centered(self, font, 240.0, 23.0, summary, 8, Color(Const.CREAM, 0.8))
 	for i in Const.MAX_PLAYERS:
@@ -285,6 +309,17 @@ func _draw() -> void:
 	elif Game.is_teams():
 		need = "Both barns need an animal"
 	TextDraw.draw(self, font, Vector2(x, y), need, 8, Color(Const.CREAM, 0.7))
+
+
+func _row_line(x: float, y: float, text: String, selected: bool, editable: bool, col: Color, big: bool = false) -> void:
+	var font: Font = Art.font_big if big else Art.font_small
+	var cx := x + PANEL_W * 0.5
+	if selected and editable:
+		draw_rect(Rect2(x + 3.0, y - 9.0, PANEL_W - 6.0, 11.0), Color(Const.GOLD, 0.18))
+		var off := 1.0 if int(_t * 4.0) % 2 == 0 else 0.0
+		TextDraw.draw(self, Art.font_small, Vector2(x + 4.0 - off, y), "<", 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, Vector2(x + PANEL_W - 9.0 + off, y), ">", 8, Const.GOLD)
+	TextDraw.centered(self, font, cx, y, text, 8, col)
 
 
 func _draw_panel(i: int) -> void:
@@ -318,26 +353,21 @@ func _draw_panel(i: int) -> void:
 		draw_rect(tr, Const.TEAM_COLORS[t].darkened(0.2))
 		TextDraw.centered(self, font, tr.get_center().x, PANEL_Y + 12.0, Const.TEAM_NAMES[t], 8, Color.WHITE)
 	var def := Animals.get_def(p["animal"])
-	draw_rect(Rect2(x + 10, PANEL_Y + 103.0, PANEL_W - 20.0, 3.0), Color(0, 0, 0, 0.3))
-	if not p["ready"] and not p["cpu"]:
-		var ay := PANEL_Y + 84.0
-		var off := 2.0 if int(_t * 4.0) % 2 == 0 else 0.0
-		TextDraw.draw(self, font, Vector2(x + 4 - off, ay), "<", 8, Const.GOLD)
-		TextDraw.draw(self, font, Vector2(x + PANEL_W - 9 + off, ay), ">", 8, Const.GOLD)
-	var ny := PANEL_Y + 118.0
-	TextDraw.centered(self, Art.font_big, x + PANEL_W * 0.5, ny, def.display_name, 8, Const.GOLD)
-	TextDraw.centered(self, font, x + PANEL_W * 0.5, ny + 9.0, def.tagline, 8, Color(Const.CREAM, 0.75))
-	var skin := Art.skin_name(p["animal"], int(p["skin"]))
-	TextDraw.centered(self, font, x + PANEL_W * 0.5, ny + 20.0, ("^ " if not p["ready"] and not p["cpu"] else "") + skin + (" v" if not p["ready"] and not p["cpu"] else ""), 8, col.lightened(0.35))
+	draw_rect(Rect2(x + 10, PANEL_Y + 95.0, PANEL_W - 20.0, 3.0), Color(0, 0, 0, 0.3))
+	var editable: bool = not p["ready"] and not p["cpu"]
+	var ny := PANEL_Y + 112.0
+	_row_line(x, ny, def.display_name, _row[i] == 0, editable, Const.GOLD, true)
+	TextDraw.centered(self, font, x + PANEL_W * 0.5, ny + 9.0, def.tagline, 8, Color(Const.CREAM, 0.7))
+	_row_line(x, ny + 21.0, Art.skin_name(p["animal"], int(p["skin"])), _row[i] == 1, editable, col.lightened(0.35))
+	_row_line(x, ny + 32.0, Art.hat_name(str(p.get("hat", ""))), _row[i] == 2, editable, Color("ffb0e0"))
 	var lines := _wrap(def.blurb, PANEL_W - 10.0)
 	for k in mini(lines.size(), 3):
-		TextDraw.centered(self, font, x + PANEL_W * 0.5, ny + 33.0 + k * 9.0, lines[k], 8, Color(Const.CREAM, 0.7))
-	var sy := PANEL_Y + 190.0
+		TextDraw.centered(self, font, x + PANEL_W * 0.5, ny + 45.0 + k * 9.0, lines[k], 8, Color(Const.CREAM, 0.65))
+	var sy := PANEL_Y + 192.0
 	var rt: Dictionary = def.rating
 	UiKit.stat_bar(self, Vector2(x + 8, sy), "POW", int(rt.get("power", 3)), Color("ff6a4d"))
 	UiKit.stat_bar(self, Vector2(x + 8, sy + 7), "SPD", int(rt.get("speed", 3)), Color("6ad0ff"))
 	UiKit.stat_bar(self, Vector2(x + 8, sy + 14), "WGT", int(rt.get("weight", 3)), Color("c8a0ff"))
-	UiKit.stat_bar(self, Vector2(x + 8, sy + 21), "AIR", int(rt.get("air", 3)), Color("8ae07a"))
 	if p["cpu"]:
 		var lvl: String = ["EASY", "NORMAL", "HARD"][clampi(int(Game.rules["cpu_level"]), 0, 2)]
 		TextDraw.centered(self, font, x + PANEL_W * 0.5, PANEL_Y + 30.0, "CPU - " + lvl, 8, Color(Const.CREAM, 0.8))
@@ -347,4 +377,4 @@ func _draw_panel(i: int) -> void:
 		draw_rect(stamp, Color("3fc35a"))
 		TextDraw.centered(self, Art.font_big, x + PANEL_W * 0.5, PANEL_Y + 33.0, "READY!", 8, Color.WHITE)
 	else:
-		UiKit.hint(self, Vector2(x + 8, PANEL_Y + 32.0), str(p["device"]), "confirm", "READY")
+		UiKit.hint(self, Vector2(x + 8, PANEL_Y + 30.0), str(p["device"]), "confirm", "READY")
