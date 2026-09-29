@@ -115,7 +115,7 @@ def all_animals() -> list:
     """Base six plus any extra animal modules (animals_b.py, animals_c.py, ...)."""
     import importlib
     out = list(A.ALL)
-    for mod in ("animals_b", "animals_c", "animals_d"):
+    for mod in ("animals_b", "animals_c", "animals_d", "animals_e"):
         try:
             m = importlib.import_module(f"art.{mod}")
         except ImportError:
@@ -131,7 +131,7 @@ def main():
         i = args.index("--preview")
         preview = Path(args[i + 1])
         del args[i:i + 2]
-    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats"]
+    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats", "events"]
     only: set[str] = set()
     for g_ in list(groups):
         if g_.startswith("animals:"):
@@ -150,6 +150,13 @@ def main():
             HT = None
         if HT is not None:
             HT.build(OUT / "hats", preview)
+    if "events" in groups:
+        try:
+            from art import events as EV
+        except ImportError:
+            EV = None
+        if EV is not None:
+            EV.build(OUT / "events", preview)
     if "props" in groups:
         from art import props as P
         P.build(OUT / "props", preview)

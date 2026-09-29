@@ -67,14 +67,17 @@ def write_manifest(path: Path, sfx_rows, voice_f0, music_rows, total_bytes, coun
              "(5th percentile > median > 95th percentile of the voiced frames, in time order). It confirms each "
              "voice sits where it was designed to. It says nothing about whether the voices are funny. "
              "\"n/a\" means too rough, noisy or polyphonic to track, which is by design for those sounds.\n")
-    for label, key in (("Original set (2026-09-28)", "original"), ("Expansion set (2026-09-29)", "expansion")):
+    for label, key in (("Original set (2026-09-28)", "original"), ("Expansion set (2026-09-29)", "expansion"),
+                       ("Expansion 2 (2026-09-29, `voices3.py`, `sfx3.py`)", "expansion 2")):
         L.append(f"## {label}\n")
         L.append("### Sound effects and voices\n")
         _sfx_table(L, [r for r in sfx_rows if r.get("set", "original") == key])
         L.append("### Measured pitch of the voices\n")
         _pitch_table(L, [(n, s) for n, s, st in voice_f0 if st == key])
-        L.append("### Music\n")
-        _music_table(L, [r for r in music_rows if r.get("set", "original") == key])
+        songs = [r for r in music_rows if r.get("set", "original") == key]
+        if songs or key != "expansion 2":
+            L.append("### Music\n")
+            _music_table(L, songs)
     L.append("## Reading the music seam columns\n")
     L.append("All of them are measured on the decoded OGG, treated as a loop. "
              "`seam step` is |last sample - first sample| of the mono sum. The percentile ranks it against every "

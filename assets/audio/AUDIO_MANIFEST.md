@@ -8,7 +8,7 @@ Regenerate everything from the project root with:
 python tools/gen_audio.py
 ```
 
-Last run: 160 WAV + 13 OGG, 21.67 MB total, 139 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
+Last run: 210 WAV + 13 OGG, 25.09 MB total, 8 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
 
 ## Conventions
 
@@ -274,6 +274,86 @@ Last run: 160 WAV + 13 OGG, 21.67 MB total, 139 s. Output is deterministic (fixe
 | `music/music_tornado.ogg` | 48.000 | 160 | E minor | 32 | Frantic storm hoedown: 16th-note fiddle runs, pounding kick and toms. | Tornado stage battle | -16.0 | -4.2 | -4.28 | -19.2 | 0.0004 (1%) | +0.24 | -0.04 | 18 of 32 | -1.5 |
 | `music/music_cropcircle.ogg` | 32.000 | 120 | A minor | 16 | Spooky sci-fi hoedown: theremin lead with portamento over banjo and echoing chip arps. | Crop circle / UFO stage battle | -16.0 | -3.8 | -3.83 | -19.3 | 0.0508 (91%) | +1.12 | +3.00 | 2 of 16 | -0.1 |
 | `music/music_barnball.ogg` | 27.429 | 140 | Bb major | 16 | Stadium march: brass-ish square fanfare, snare rolls, crowd chant and HEY! shouts. | Barnball (sports mode) | -16.0 | -4.1 | -4.05 | -19.3 | 0.0299 (64%) | +0.18 | +4.35 | 1 of 16 | +0.7 |
+
+## Expansion 2 (2026-09-29, `voices3.py`, `sfx3.py`)
+
+### Sound effects and voices
+
+| file | dur s | description | trigger | loop | vol dB | peak dBFS | RMS dBFS | onset ms | DC dBFS |
+|---|---|---|---|---|---|---|---|---|---|
+| `sfx/sheep_baa.wav` | 0.622 | Punchy woolly 'BAA!' with a bleat on the tail | Sheep attack/taunt | no | -4 | -1.00 | -6.3 | 0.4 | -121 |
+| `sfx/sheep_baa_2.wav` | 0.303 | Short falling nasal 'meh' | Sheep hurt | no | -4 | -1.00 | -5.7 | 0.8 | -121 |
+| `sfx/sheep_baa_3.wav` | 1.149 | Long wobbly bleating 'BAAAAAA', sagging | Sheep knocked out | no | -4 | -1.00 | -6.7 | 0.4 | -124 |
+| `sfx/skunk_chitter.wav` | 0.469 | Squeaky 'chk-chk-chk-CHEE' chitter | Skunk attack/taunt | no | -4 | -1.00 | -10.6 | 0.1 | -97 |
+| `sfx/skunk_chitter_2.wav` | 0.279 | Short 'chk-EEK!' | Skunk hurt | no | -4 | -1.00 | -5.9 | 0.1 | -103 |
+| `sfx/skunk_squeal.wav` | 1.001 | Falling squeal breaking into chitters | Skunk knocked out | no | -4 | -1.00 | -5.6 | 0.5 | -144 |
+| `sfx/possum_hiss.wav` | 0.698 | Open-mouth hiss over a throat growl | Possum attack/taunt | no | -4 | -1.00 | -13.5 | 0.1 | -139 |
+| `sfx/possum_hiss_2.wav` | 0.303 | Hiss spit and a raspy yelp | Possum hurt | no | -4 | -1.00 | -7.9 | 0.5 | -120 |
+| `sfx/possum_screech.wav` | 1.002 | Harsh raspy screech that croaks out | Possum knocked out | no | -4 | -1.00 | -5.6 | 0.8 | -135 |
+| `sfx/dog_bark.wav` | 0.334 | Gruff 'WOOF' | Dog attack | no | -4 | -1.00 | -10.2 | 0.2 | -101 |
+| `sfx/dog_bark_2.wav` | 0.274 | Yip-yip | Dog hurt / select | no | -4 | -1.00 | -7.9 | 0.3 | -92 |
+| `sfx/dog_howl.wav` | 1.198 | Two whimpers rising into 'a-WOOOO' | Dog knocked out | no | -4 | -1.00 | -8.7 | 1.5 | -157 |
+| `sfx/donkey_heehaw.wav` | 0.881 | Inhaled squeaky HEE, exhaled brassy HAW | Donkey attack/taunt | no | -4 | -1.00 | -7.3 | 1.0 | -121 |
+| `sfx/donkey_heehaw_2.wav` | 0.444 | Snort into a short HAW | Donkey hurt | no | -4 | -1.00 | -8.1 | 0.6 | -148 |
+| `sfx/donkey_heehaw_3.wav` | 1.173 | Three wheezing hee-haw cycles running out of breath | Donkey knocked out | no | -4 | -1.00 | -7.5 | 0.9 | -141 |
+| `sfx/hedgehog_squeak.wav` | 0.324 | Snuffle-snuffle-squeak | Hedgehog attack/taunt | no | -4 | -1.00 | -7.7 | 0.2 | -120 |
+| `sfx/hedgehog_huff.wav` | 0.283 | Huffy 'tsk-hff-HFFF' snort | Hedgehog hurt | no | -4 | -1.00 | -15.1 | 0.1 | -87 |
+| `sfx/hedgehog_squeal.wav` | 0.873 | Eek-eek-EEEEK falling | Hedgehog knocked out | no | -4 | -1.00 | -6.5 | 0.5 | -136 |
+| `sfx/lullaby.wav` | 1.395 | Music-box waltz phrase over a soft pad (original tune) | Sheep sleep attack | no | -6 | -1.00 | -12.1 | 0.2 | -106 |
+| `sfx/snore.wav` | 1.336 | Snorty inhale, whistling 'fweee-zzz' exhale | Sleeping fighter (one cycle) | no | -8 | -1.00 | -13.8 | 1.6 | -138 |
+| `sfx/wake_up.wav` | 0.425 | Spring jolt and a 'huh?!' slide-whistle rise | Fighter wakes up | no | -6 | -1.00 | -9.1 | 0.3 | -112 |
+| `sfx/wool_poof.wav` | 0.349 | Soft fluffy poof | Wool puff / sheep cushion hit | no | -8 | -1.00 | -20.5 | 0.2 | -92 |
+| `sfx/stink_spray.wav` | 0.624 | Pressurised wet hiss burst with sputter | Skunk spray attack | no | -5 | -1.00 | -15.5 | 0.2 | -127 |
+| `sfx/fart.wav` | 0.521 | Brassy cartoon raspberry with pitch wobble | Skunk rocket jump | no | -4 | -1.00 | -8.6 | 0.3 | -111 |
+| `sfx/cough.wav` | 0.532 | Three small animal coughs | Fighter caught in stink | no | -6 | -1.00 | -14.7 | 0.2 | -108 |
+| `sfx/stink_loop.wav` | 2.000 | Thick bubbling gas (loop) | Stink cloud active | yes (seam step 9 pct local) | -12 | -1.00 | -16.5 | 0.0 | -153 |
+| `sfx/play_dead.wav` | 0.755 | Slide whistle down into a thud-bonk | Possum plays dead | no | -5 | -1.00 | -12.7 | 1.2 | -99 |
+| `sfx/surprise.wav` | 0.521 | Spring BOING with a bright major stab | Possum counterattack | no | -4 | -1.00 | -16.9 | 0.6 | -132 |
+| `sfx/dig_dirt.wav` | 0.655 | Rapid paw scratching with flung dirt | Dog digging | no | -8 | -1.00 | -20.5 | 0.2 | -117 |
+| `sfx/item_pop.wav` | 0.425 | 'Ploop!' pop-out with a rising whistle | Dug-up item pops out | no | -6 | -1.00 | -15.0 | 0.2 | -94 |
+| `sfx/hoof_plant.wav` | 0.337 | Heavy clunk-CLUNK on dirt | Donkey plants hooves (buck wind-up) | no | -4 | -1.00 | -14.0 | 0.1 | -67 |
+| `sfx/buck_kick.wav` | 0.356 | Double heavy whack | Donkey buck kick connects | no | -3 | -1.00 | -14.0 | 0.1 | -95 |
+| `sfx/spin_roll.wav` | 0.804 | Spiky rolling rumble with whoosh, spinning up | Hedgehog spin-ball roll | no | -6 | -1.00 | -16.7 | 1.3 | -96 |
+| `sfx/spike_poke.wav` | 0.254 | Sharp tink-boing | Hedgehog spikes poke | no | -6 | -1.00 | -18.0 | 0.0 | -90 |
+| `sfx/final_ko.wav` | 1.570 | Huge boom, falling whoosh, long reverb tail | Match-winning KO (slow motion) | no | 0 | -1.00 | -15.4 | 0.1 | -107 |
+| `sfx/farmer_steps.wav` | 1.386 | Three giant approaching boot stomps with buckle jingle | Farmer approaches (Happening) | no | -3 | -1.00 | -14.7 | 0.2 | -131 |
+| `sfx/freeze_sting.wav` | 0.788 | Record scratch into a tense low stab | Farmer shouts FREEZE | no | -3 | -1.00 | -14.4 | 0.7 | -119 |
+| `sfx/farmer_hey.wav` | 0.633 | Gruff cartoon 'HEY!' shout | Farmer spots someone moving | no | -4 | -1.00 | -9.7 | 1.1 | -103 |
+| `sfx/sack_grab.wav` | 0.705 | Whoosh down, burlap fwump, cinch, yank up | Farmer bags a fighter | no | -5 | -1.00 | -15.2 | 0.4 | -133 |
+| `sfx/all_clear.wav` | 0.571 | Relieved banjo ding-ding with a soft whistle | Happening ends safely | no | -5 | -1.00 | -13.7 | 0.2 | -115 |
+| `sfx/dinner_bell.wav` | 1.195 | Rattling triangle dinner bell with ring-out | Dinner bell Happening | no | -5 | -1.00 | -14.3 | 0.2 | -103 |
+| `sfx/shuffle.wav` | 0.805 | Magic swirl with a sparkly glissando | Everyone swaps places | no | -5 | -1.00 | -15.2 | 1.2 | -143 |
+| `sfx/lights_out.wav` | 0.661 | Breaker CLUNK and a power-down hum | Lights go out | no | -4 | -1.00 | -17.1 | 0.1 | -76 |
+| `sfx/lights_on.wav` | 0.492 | Switch click and a rising hum | Lights come back on | no | -6 | -1.00 | -13.5 | 0.0 | -73 |
+| `sfx/cow_whistle.wav` | 1.005 | Falling-bomb slide whistle | Cow falls from the sky | no | -5 | -1.00 | -7.1 | 0.5 | -136 |
+| `sfx/cow_impact.wav` | 0.529 | Heavy body slam with a squashy flomp and dust | Falling cow lands | no | -3 | -1.00 | -12.2 | 0.1 | -80 |
+| `sfx/hay_king.wav` | 1.170 | Ta-ta-ta-TAAA brass and banjo fanfare in G | Hay King crowned | no | -4 | -1.00 | -17.2 | 0.2 | -125 |
+| `sfx/chicken_curse.wav` | 0.805 | Magic zap and bwoing into a poof | Fighter turned into a chicken | no | -5 | -1.00 | -17.2 | 0.4 | -106 |
+| `sfx/flood_rush.wav` | 1.455 | Water rushing in, then settling | Flood Happening starts | no | -4 | -1.00 | -17.2 | 0.7 | -117 |
+| `sfx/stampede_loop.wav` | 2.000 | Tiny chicken feet pattering and clucky chatter (loop) | Chicken stampede active | yes (seam step 54 pct local) | -8 | -1.00 | -17.9 | 0.0 | -155 |
+
+### Measured pitch of the voices
+
+| file | measured f0 |
+|---|---|
+| `sheep_baa` | 426 > 411 > 362 Hz (range 359-426) |
+| `sheep_baa_2` | 517 > 456 > 415 Hz (range 414-517) |
+| `sheep_baa_3` | 438 > 422 > 321 Hz (range 292-451) |
+| `skunk_chitter` | 1505 > 1568 > 1880 Hz (range 1359-1954) |
+| `skunk_chitter_2` | 2059 > 1824 > 1597 Hz (range 1574-2061) |
+| `skunk_squeal` | 2121 > 1680 > 1146 Hz (range 1042-2128) |
+| `possum_hiss` | n/a (unvoiced/noisy) |
+| `possum_hiss_2` | 481 > 411 > 324 Hz (range 321-929) |
+| `possum_screech` | 921 > 1075 > 718 Hz (range 678-1077) |
+| `dog_bark` | 265 > 207 > 200 Hz (range 200-266) |
+| `dog_bark_2` | 885 > 993 > 791 Hz (range 680-1002) |
+| `dog_howl` | 767 > 724 > 667 Hz (range 573-812) |
+| `donkey_heehaw` | 412 > 241 > 188 Hz (range 104-784) |
+| `donkey_heehaw_2` | 281 > 278 > 198 Hz (range 142-283) |
+| `donkey_heehaw_3` | 800 > 264 > 225 Hz (range 194-802) |
+| `hedgehog_squeak` | 1856 > 1805 > 1569 Hz (range 1564-1907) |
+| `hedgehog_huff` | n/a (unvoiced/noisy) |
+| `hedgehog_squeal` | 2020 > 1943 > 1299 Hz (range 1278-2034) |
 
 ## Reading the music seam columns
 

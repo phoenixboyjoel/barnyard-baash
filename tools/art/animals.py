@@ -160,6 +160,8 @@ class Animal:
             "held": (held, 6, True),
             "throw": (throw, 10, False),
             "dance": (self.dance_poses(), 8, True),
+            # knocked out by the sheep's lullaby: the dizzy slump, eyes shut, breathing
+            "sleep": ([dict(d, bx=0, eye="closed", hy=d.get("hy", 0) + 1) for d in dizzy], 2, True),
         }
         out.update(self.attack_anims())
         if "wall" not in out:

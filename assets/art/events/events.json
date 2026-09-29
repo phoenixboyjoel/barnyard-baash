@@ -1,0 +1,58 @@
+{
+ "farmer_peek": {
+  "frame": [
+   128,
+   96
+  ],
+  "frames": 4
+ },
+ "farmer_hand": {
+  "frame": [
+   48,
+   56
+  ],
+  "frames": 2
+ },
+ "farmer_sack": {
+  "frame": [
+   24,
+   24
+  ],
+  "frames": 1
+ },
+ "dinner_bell": {
+  "frame": [
+   24,
+   28
+  ],
+  "frames": 2
+ },
+ "hay_crown": {
+  "frame": [
+   16,
+   12
+  ],
+  "frames": 1
+ },
+ "hay_zone": {
+  "frame": [
+   64,
+   10
+  ],
+  "frames": 1
+ },
+ "shadow": {
+  "frame": [
+   24,
+   6
+  ],
+  "frames": 1
+ },
+ "eyes_dark": {
+  "frame": [
+   8,
+   4
+  ],
+  "frames": 1
+ }
+}

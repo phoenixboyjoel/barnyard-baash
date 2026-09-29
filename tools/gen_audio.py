@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import numpy as np  # noqa: E402
 
-from audio import dsp, io_check, music, music2, sfx, sfx2, voices, voices2  # noqa: E402
+from audio import dsp, io_check, music, music2, sfx, sfx2, sfx3, voices, voices2, voices3  # noqa: E402
 
 SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
@@ -31,7 +31,9 @@ MANIFEST = ROOT / "assets" / "audio" / "AUDIO_MANIFEST.md"
 VOICE_F0_RANGE = {"cow": (60, 400), "ram": (150, 700), "horse": (200, 2500), "chicken": (250, 2000),
                   "pig": (90, 2500), "goat": (200, 1200), "mouse": (1500, 6000), "voice": (80, 220), "voice_hey": (100, 320),
                   "crowd": (80, 500), "goose": (250, 600), "llama": (100, 400), "bunny": (1000, 4000),
-                  "frog": (50, 400), "turkey": (300, 1500), "cat": (250, 1500)}
+                  "frog": (50, 400), "turkey": (300, 1500), "cat": (250, 1500),
+                  "sheep": (250, 900), "skunk": (700, 3000), "possum": (80, 1500), "dog": (150, 1500),
+                  "donkey": (100, 1200), "hedgehog": (600, 4000)}
 EXPANSION = "2026-09-29"
 
 
@@ -51,6 +53,11 @@ def registry():
         reg[name] = (fn, desc, trig, False, -4)
     for name, entry in sfx2.SFX2.items():
         reg[name] = entry
+    # expansion 2: same approach, voices3.py / sfx3.py
+    for name, (fn, desc, trig) in voices3.VOICES3.items():
+        reg[name] = (fn, desc, trig, False, -4)
+    for name, entry in sfx3.SFX3.items():
+        reg[name] = entry
     return reg
 
 
@@ -59,6 +66,8 @@ def all_songs():
 
 
 def set_of(name):
+    if name in sfx3.SFX3 or name in voices3.VOICES3:
+        return "expansion 2"
     return "expansion" if (name in sfx2.SFX2 or name in voices2.VOICES2 or name in music2.META2) else "original"
 
 
@@ -131,7 +140,7 @@ def main(argv=None):
         if m["dc_db"] > -50:
             problems.append(f"{name}: DC {m['dc_db']:.0f} dBFS")
         key = name if name in VOICE_F0_RANGE else name.split("_")[0]
-        if key in VOICE_F0_RANGE and (name in voices.VOICES or name in voices2.VOICES2):
+        if key in VOICE_F0_RANGE and (name in voices.VOICES or name in voices2.VOICES2 or name in voices3.VOICES3):
             voice_f0.append((name, io_check.f0_summary(x, *VOICE_F0_RANGE[key]), set_of(name)))
 
     music_rows = []
@@ -171,6 +180,12 @@ def main(argv=None):
         items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in voices2.VOICES2]
         io_check.render_spectrogram_sheet(items, out / "voices2_spectrogram.png",
                                           "Expansion animal voices (log freq 50 Hz-12 kHz)")
+        items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in voices3.VOICES3]
+        io_check.render_spectrogram_sheet(items, out / "voices3_spectrogram.png",
+                                          "Expansion 2 animal voices (log freq 50 Hz-12 kHz)")
+        items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in sfx3.SFX3]
+        io_check.render_spectrogram_sheet(items, out / "sfx3_spectrogram.png",
+                                          "Expansion 2 SFX (log freq 50 Hz-12 kHz)")
         pt = MUSIC_DIR / "music_title.ogg"
         if pt.exists():
             xt = io_check.decode_audio(pt).mean(axis=1)[: 10 * dsp.SR]

@@ -18,7 +18,7 @@ from pathlib import Path
 
 GODOT = r"C:\Users\phoen\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe"
 ROOT = Path(__file__).resolve().parent.parent
-ANIMALS = ["cow", "ram", "horse", "chicken", "pig", "goat", "goose", "llama", "bunny", "frog", "turkey", "cat"]
+ANIMALS = ["cow", "ram", "horse", "chicken", "pig", "goat", "goose", "llama", "bunny", "frog", "turkey", "cat", "sheep", "skunk", "possum", "dog", "donkey", "hedgehog"]
 
 
 def run_one(seed: int, level: int, mode: str, seconds: int, cpus: int) -> str:
