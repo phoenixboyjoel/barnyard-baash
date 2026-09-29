@@ -305,6 +305,19 @@ func _danger(f: Fighter) -> int:
 		var sp := st as StagePigpen
 		if (sp._hose_warn >= 0.0 or sp._hose_on > 0.0) and f.global_position.y > 190.0:
 			return -sp._hose_dir
+	if st is StageTornado:
+		var tw := st as StageTornado
+		if tw._active and absf(tw._tx - f.global_position.x) < 100.0:
+			var away := 1 if f.global_position.x > tw._tx else -1
+			if not f.is_on_floor() or _ground_ahead(f, away):
+				return away
+	if st is StageCropCircle:
+		var cc := st as StageCropCircle
+		if cc._target == f and (cc._track >= 0.0 or cc._beam_on > 0.0) and absf(cc._ufo_pos.x - f.global_position.x) < 44.0:
+			var run := 1 if f.global_position.x >= cc._ufo_pos.x else -1
+			if f.is_on_floor() and not _ground_ahead(f, run):
+				run = -run
+			return run
 	return 0
 
 
@@ -533,6 +546,13 @@ func _carry_prop(f: Fighter, delta: float) -> void:
 		return
 	if absf(d.x) > 170.0:
 		_seek(f, target.global_position, 60.0)
+		return
+	if f.held_prop != null and f.held_prop.usable():
+		_move.x = dir
+		if absf(d.x) < 80.0 and absf(d.y) < 26.0 and f.facing == dir:
+			_tap(InputFrame.LIGHT)
+		elif absf(d.x) >= 80.0:
+			_seek(f, target.global_position, 50.0)
 		return
 	if absf(d.y) < 34.0 or d.y < -45.0:
 		_move.x = dir

@@ -169,7 +169,7 @@ func center() -> Vector2:
 func weight() -> float:
 	var w: float = def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult)
 	if puff_t > 0.0:
-		w *= 1.4
+		w *= 1.25
 	return w
 
 
@@ -1002,18 +1002,18 @@ func _puff_contacts() -> void:
 		if f == self or not f.hittable_by(slot):
 			continue
 		var last: float = _puff_bounced.get(f.slot, -10.0)
-		if arena.time - last < 0.5:
+		if arena.time - last < 0.6:
 			continue
 		if r.intersects(f.hurt_rect()):
 			_puff_bounced[f.slot] = arena.time
 			var d := (f.center() - center()).normalized()
 			d.y = minf(d.y, -0.4)
-			f.receive_hit(slot, 320.0, d.normalized(), 1, false, (f.center() + center()) * 0.5, "trampoline_boing", 0.03)
+			f.receive_hit(slot, 285.0, d.normalized(), 1, false, (f.center() + center()) * 0.5, "trampoline_boing", 0.03)
 
 
 func _end_puff() -> void:
 	puff_t = 0.0
-	puff_cool = 4.0
+	puff_cool = 5.5
 	set_size_mult(base_size)
 	if arena != null:
 		arena.fx.poof(center())

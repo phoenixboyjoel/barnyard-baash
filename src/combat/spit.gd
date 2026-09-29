@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 func _splat(f: Fighter) -> void:
 	if f != null:
 		var d := Vector2(signf(vel.x) if vel.x != 0.0 else float(owner_f.facing), -0.35).normalized()
-		f.receive_hit(owner_f.slot, 330.0 * size, d, 2, true, f.center(), "slime", 0.04)
+		f.receive_hit(owner_f.slot, 360.0 * size, d, 2, true, f.center(), "slime", 0.04)
 		f.slimed_t = maxf(f.slimed_t, 2.4 * size)
 		arena.fx.text_pop(f.center() + Vector2(0, -16), "SLIMED!", Color("9ff06a"))
 		Events.fighter_slimed.emit(owner_f.slot, f.slot)

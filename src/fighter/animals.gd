@@ -56,7 +56,7 @@ static func _cow() -> AnimalDef:
 	d.tagline = "THE COW"
 	d.blurb = "Confident idiot. Stomps the ground so hard the ground files a complaint."
 	d.body_size = Vector2(22, 17)
-	d.weight = 1.35
+	d.weight = 1.3
 	d.run_speed = 100.0
 	d.ground_accel = 760.0
 	d.jump_v = -292.0
@@ -309,7 +309,7 @@ static func _llama() -> AnimalDef:
 	d.weight = 1.36
 	d.run_speed = 112.0
 	d.jump_v = -302.0
-	d.air_jump_v = -266.0
+	d.air_jump_v = -290.0
 	d.air_jumps = 1
 	d.hold_height = 26.0
 	d.mouth = Vector2(15, -21)
@@ -405,7 +405,7 @@ static func _turkey() -> AnimalDef:
 	d.tagline = "THE TURKEY"
 	d.blurb = "Puffs up. Panics. Mostly panics. Huge when puffed, and bouncy."
 	d.body_size = Vector2(16, 16)
-	d.weight = 1.05
+	d.weight = 1.0
 	d.run_speed = 112.0
 	d.jump_v = -292.0
 	d.air_jump_v = -256.0
@@ -436,7 +436,7 @@ static func _cat() -> AnimalDef:
 	d.tagline = "THE CAT"
 	d.blurb = "Knocks things off ledges. On purpose. Zoomies bounce off walls."
 	d.body_size = Vector2(14, 12)
-	d.weight = 0.9
+	d.weight = 0.96
 	d.run_speed = 132.0
 	d.ground_accel = 1100.0
 	d.jump_v = -306.0
@@ -454,7 +454,7 @@ static func _cat() -> AnimalDef:
 	d.moves = {
 		"light": mv("light", 0.05, 0.07, 0.11, [hb(0.0, 0.07, Vector2(12, -8), Vector2(13, 10), 175.0, 35.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.12, 0.11, [hb(0.0, 0.12, Vector2(0, -7), Vector2(24, 16), 165.0, 50.0, 1)], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.16, 0.55, 0.3, [hb(0.0, 2.0, Vector2(6, -6), Vector2(20, 12), 380.0, 35.0, 2)],
+		"heavy": mv("heavy", 0.16, 0.55, 0.3, [hb(0.0, 2.0, Vector2(6, -6), Vector2(20, 12), 420.0, 35.0, 2)],
 			{"charge": true, "special": "zoomies", "sfx": "zoomies", "heavy": true, "hit_sfx": "hit_heavy"}),
 		"heavy_air": mv("heavy_air", 0.08, 0.6, 0.2, [hb(0.0, 0.6, Vector2(8, -4), Vector2(16, 12), 420.0, 40.0, 2)],
 			{"special": "pounce", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),
