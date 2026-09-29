@@ -364,7 +364,9 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 
 - **Playtest.** A human playtest on a couch with real gamepads. This is April's V0.1 gate, still unpassed, and it is the most important next step.
 - **Audio.** A listening pass on all audio, with per-sound volume trims.
-- **Balance.** A human-informed balance pass. The CPU numbers only go so far.
-- **Store assets.** A trailer (the 39 s v0.5 clip in `Q:\PFS-Media\captures\barnyard-baash\2026-09-28-gameplay\` is a start, but it predates the new animals), capsule art and a Steam page.
+- **Balance.** A human-informed balance pass; the CPU numbers only go so far. CPU cats and frogs self-KO the most (21% and 16% of their falls), which probably means zoomies and tongue recovery need better CPU judgment rather than a nerf.
+- **Store assets.** A trailer, capsule art and a Steam page. Two clips are a start:
+  - `Q:\PFS-Media\captures\barnyard-baash\2026-09-28-gameplay\` (v0.5, Barnyard);
+  - `2026-09-29-gameplay\clip_fair.mp4` (v0.9, County Fair, the new animals in hats, 43 s).
 - **Input.** Controller glyphs for PlayStation and Switch pads (the prompts show Xbox letters), and remappable keys.
 - **Out of scope:** online play, unlocks and replays.
