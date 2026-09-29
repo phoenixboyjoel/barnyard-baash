@@ -1,0 +1,146 @@
+[
+ {
+  "id": "cowboy",
+  "name": "COWBOY",
+  "anchor": [
+   7,
+   8
+  ]
+ },
+ {
+  "id": "top_hat",
+  "name": "TOP HAT",
+  "anchor": [
+   5,
+   9
+  ]
+ },
+ {
+  "id": "tiny_top_hat",
+  "name": "TINY HAT",
+  "anchor": [
+   3,
+   5
+  ]
+ },
+ {
+  "id": "party_hat",
+  "name": "PARTY HAT",
+  "anchor": [
+   4,
+   10
+  ]
+ },
+ {
+  "id": "crown",
+  "name": "CROWN",
+  "anchor": [
+   5,
+   6
+  ]
+ },
+ {
+  "id": "flower_crown",
+  "name": "FLOWER CROWN",
+  "anchor": [
+   6,
+   5
+  ]
+ },
+ {
+  "id": "beanie",
+  "name": "BEANIE",
+  "anchor": [
+   5,
+   9
+  ]
+ },
+ {
+  "id": "propeller",
+  "name": "PROPELLER CAP",
+  "anchor": [
+   6,
+   6
+  ]
+ },
+ {
+  "id": "chef",
+  "name": "CHEF HAT",
+  "anchor": [
+   5,
+   11
+  ]
+ },
+ {
+  "id": "viking",
+  "name": "VIKING",
+  "anchor": [
+   7,
+   7
+  ]
+ },
+ {
+  "id": "pirate",
+  "name": "PIRATE",
+  "anchor": [
+   7,
+   6
+  ]
+ },
+ {
+  "id": "bucket_hat",
+  "name": "BUCKET HAT",
+  "anchor": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "bow",
+  "name": "BIG BOW",
+  "anchor": [
+   6,
+   7
+  ]
+ },
+ {
+  "id": "traffic_cone",
+  "name": "TRAFFIC CONE",
+  "anchor": [
+   5,
+   10
+  ]
+ },
+ {
+  "id": "halo",
+  "name": "HALO",
+  "anchor": [
+   5,
+   7
+  ]
+ },
+ {
+  "id": "straw_hat",
+  "name": "STRAW HAT",
+  "anchor": [
+   7,
+   6
+  ]
+ },
+ {
+  "id": "sombrero",
+  "name": "SOMBRERO",
+  "anchor": [
+   8,
+   9
+  ]
+ },
+ {
+  "id": "duck_float",
+  "name": "POOL FLOAT",
+  "anchor": [
+   6,
+   10
+  ]
+ }
+]

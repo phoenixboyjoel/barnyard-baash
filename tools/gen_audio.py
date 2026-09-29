@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import numpy as np  # noqa: E402
 
-from audio import dsp, io_check, music, sfx, voices  # noqa: E402
+from audio import dsp, io_check, music, music2, sfx, sfx2, voices, voices2  # noqa: E402
 
 SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
@@ -30,7 +30,9 @@ MANIFEST = ROOT / "assets" / "audio" / "AUDIO_MANIFEST.md"
 # voice name -> YIN search range for the manifest's pitch check
 VOICE_F0_RANGE = {"cow": (60, 400), "ram": (150, 700), "horse": (200, 2500), "chicken": (250, 2000),
                   "pig": (90, 2500), "goat": (200, 1200), "mouse": (1500, 6000), "voice": (80, 220), "voice_hey": (100, 320),
-                  "crowd": (80, 500)}
+                  "crowd": (80, 500), "goose": (250, 600), "llama": (100, 400), "bunny": (1000, 4000),
+                  "frog": (50, 400), "turkey": (300, 1500), "cat": (250, 1500)}
+EXPANSION = "2026-09-29"
 
 
 def registry():
@@ -44,7 +46,20 @@ def registry():
         if name == "crowd_ooh":
             continue
         reg[name] = (fn, desc, trig, False, vol_default.get(name.split("_")[0], -4))
+    # expansion set: new modules only, so every original file stays byte-identical
+    for name, (fn, desc, trig) in voices2.VOICES2.items():
+        reg[name] = (fn, desc, trig, False, -4)
+    for name, entry in sfx2.SFX2.items():
+        reg[name] = entry
     return reg
+
+
+def all_songs():
+    return [(fn, music.render, "original") for fn in music.SONGS] +            [(fn, music2.render, "expansion") for fn in music2.SONGS2]
+
+
+def set_of(name):
+    return "expansion" if (name in sfx2.SFX2 or name in voices2.VOICES2 or name in music2.META2) else "original"
 
 
 def main(argv=None):
@@ -76,12 +91,12 @@ def main(argv=None):
 
     # ---------------------------------------------------------------- music
     song_meta = {}
-    for fn in music.SONGS:
+    for fn, render, _ in all_songs():
         name = fn.__name__.replace("song_", "music_")
         if args.no_music or (only and name not in only):
             continue
         t0 = time.time()
-        s, mixv = music.render(fn)
+        s, mixv = render(fn)
         io_check.encode_ogg(MUSIC_DIR / f"{name}.ogg", mixv)
         print(f"  music {name:20s} {s.N / dsp.SR:6.2f}s  {s.bars} bars @ {s.bpm}  render {time.time() - t0:5.1f}s  "
               f"pre-encode LUFS {dsp.lufs(mixv):.2f}", flush=True)
@@ -95,7 +110,7 @@ def main(argv=None):
             continue
         x = io_check.read_wav16(p)
         m = io_check.sfx_metrics(x)
-        m.update(name=name, desc=desc, trigger=trig, loop=loop, vol=vol)
+        m.update(name=name, desc=desc, trigger=trig, loop=loop, vol=vol, set=set_of(name))
         sfx_rows.append(m)
         if m["peak_db"] > -0.5:
             problems.append(f"{name}: peak {m['peak_db']:.2f} dBFS")
@@ -116,11 +131,11 @@ def main(argv=None):
         if m["dc_db"] > -50:
             problems.append(f"{name}: DC {m['dc_db']:.0f} dBFS")
         key = name if name in VOICE_F0_RANGE else name.split("_")[0]
-        if key in VOICE_F0_RANGE and name in voices.VOICES:
-            voice_f0.append((name, io_check.f0_summary(x, *VOICE_F0_RANGE[key])))
+        if key in VOICE_F0_RANGE and (name in voices.VOICES or name in voices2.VOICES2):
+            voice_f0.append((name, io_check.f0_summary(x, *VOICE_F0_RANGE[key]), set_of(name)))
 
     music_rows = []
-    for fn in music.SONGS:
+    for fn, _, _ in all_songs():
         name = fn.__name__.replace("song_", "music_")
         p = MUSIC_DIR / f"{name}.ogg"
         if not p.exists():
@@ -134,14 +149,14 @@ def main(argv=None):
         lu, tp = io_check.ebur128(p)
         lm = io_check.loop_metrics(x, bar_len=4 * 60 * dsp.SR / info["bpm"])
         r = dict(name=name, dur=len(x) / dsp.SR, lufs=lu, tp=tp, peak_db=float(dsp.db(np.max(np.abs(x)))),
-                 rms_db=float(dsp.db(np.sqrt(np.mean(x ** 2)))), **info, **lm)
+                 rms_db=float(dsp.db(np.sqrt(np.mean(x ** 2)))), set=set_of(name), **info, **lm)
         music_rows.append(r)
         if r["peak_db"] > -0.5:
             problems.append(f"{name}: decoded peak {r['peak_db']:.2f} dBFS")
         if abs(lu - music.TARGET_LUFS) > 1.0:
             problems.append(f"{name}: {lu:.1f} LUFS")
-        if lm["seam_hf_delta_db"] > 3.0 or lm["seam_rms_delta_db"] > 3.0:
-            problems.append(f"{name}: loop point stands out from other downbeats ({lm['seam_hf_delta_db']:+.1f} dB HF)")
+        if lm["seam_vs_max_db"] > 3.0:
+            problems.append(f"{name}: loop point is {lm['seam_vs_max_db']:+.1f} dB above the loudest other downbeat")
 
     total = sum(f.stat().st_size for f in (ROOT / "assets" / "audio").rglob("*") if f.is_file())
     io_check.write_manifest(MANIFEST, sfx_rows, voice_f0, music_rows, total,
@@ -153,6 +168,9 @@ def main(argv=None):
         items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in voices.VOICES]
         io_check.render_spectrogram_sheet(items, out / "voices_spectrogram.png",
                                           "Animal + announcer voices (log freq 50 Hz-12 kHz)")
+        items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in voices2.VOICES2]
+        io_check.render_spectrogram_sheet(items, out / "voices2_spectrogram.png",
+                                          "Expansion animal voices (log freq 50 Hz-12 kHz)")
         pt = MUSIC_DIR / "music_title.ogg"
         if pt.exists():
             xt = io_check.decode_audio(pt).mean(axis=1)[: 10 * dsp.SR]
@@ -171,7 +189,7 @@ def main(argv=None):
 
 
 SONG_INFO = {k: {"bpm": v[0], "key": v[1], "bars": v[2], "desc": v[3], "trigger": v[4]}
-             for k, v in music.META.items()}
+             for k, v in list(music.META.items()) + list(music2.META2.items())}
 
 if __name__ == "__main__":
     sys.exit(main())
