@@ -121,7 +121,9 @@ The pilot should cost well under 200 of the month's 5,000 generations.
   - **Yard:** notice board, shed, trophy on a bale, gate.
   - **Menus:** the barn-wood frame on every panel of 80x40 or more.
   - **Match:** MC Hayseed's wooden speech sign (with a tail toward his portrait), round and event banners on a prize ribbon, perk cards in a thin wood frame.
-  - **Results:** podium blocks, and plaque buttons (red when picked, plain wood otherwise).
+  - **Results:** podium blocks, the winner's crown, and plaque buttons (red when picked, plain wood otherwise).
+  - **Barn wagon:** the bed (animals are drawn over its sides, so they stand inside) and its sign plank.
+  - **Hayloft lantern:** the hazard's hitbox grew to the sprite's body (16x20, was 12x14) so what you see is what you hit.
   - **Screen transition:** the barn-door leaves (one `create_image_pro` leaf at 240x270; the right one is it mirrored).
 - **Pipeline:**
   - Raw outputs go in `tools/art/pixellab/raw/`, with provenance (tool, prompt, job id, licence note) in `tools/art/pixellab/SOURCES.md`.
@@ -132,7 +134,7 @@ The pilot should cost well under 200 of the month's 5,000 generations.
   - `tools/.gdignore` keeps Godot from importing the raw sources.
 - **Kept as code, for now:**
   - The mud puddle: PixelLab's flat puddle had no outline and read blotchy.
-  - The hay wagon, the in-match player cards (16 px tall: a 5 px frame would crowd the hearts and perk icons, and the match HUD should stay quiet), button glyphs, particles and text.
+  - The wagon wheels (the generator's), the in-match player cards (16 px tall: a 5 px frame would crowd the hearts and perk icons, and the match HUD should stay quiet), button glyphs, particles and text.
   - Tiny icons (HUD hearts and stars are 5 to 7 px). PixelLab's star and heart came out at 21 to 23 px; scaling pixel art down ruins it, so they are kept as sources only.
 - **Asked for and not kept:** in the 16-item UI pack, four came out blank or as bare outlines (dark tag, cream card, dark plank, yellow tag).
 - **Gotcha:** long inline base64 gets garbled in tool calls. For style references larger than about 1 KB, pass `*_url` (PixelLab's own hosted outputs work).

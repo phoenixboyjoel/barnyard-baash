@@ -4,6 +4,11 @@ extends Node2D
 
 enum LSt { HANGING, FALLING, GONE }
 
+## the lantern's body (cap to base) around position: the hitbox, and where the
+## PixelLab sprite's body sits; its hanging ring rises RING px above
+const BODY := Rect2(-8, -6, 16, 20)
+const RING := 9.0
+
 var arena: Match
 var anchor := Vector2(240, 0)
 var rope := 60.0
@@ -30,7 +35,7 @@ func setup(p_arena: Match, p_anchor: Vector2, p_rope: float) -> void:
 func rect() -> Rect2:
 	if lst == LSt.GONE:
 		return Rect2(-9999, -9999, 0, 0)
-	return Rect2(position.x - 6.0, position.y - 4.0, 12.0, 14.0)
+	return Rect2(position + BODY.position, BODY.size)
 
 
 func take_attack(attacker: Node, dir: Vector2, kb: float) -> void:
@@ -65,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		LSt.FALLING:
 			_vel.y += 700.0 * delta
 			var nxt := position + _vel * delta
-			var r := Rect2(nxt.x - 6.0, nxt.y - 4.0, 12.0, 14.0)
+			var r := Rect2(nxt + BODY.position, BODY.size)
 			for f in arena.fighters:
 				if f.hittable_by(-1) and r.intersects(f.hurt_rect()):
 					_crash()
@@ -113,8 +118,15 @@ func _crash() -> void:
 func _draw() -> void:
 	if lst == LSt.GONE:
 		return
+	var tex := Art.pl("lantern")
 	if lst == LSt.HANGING:
-		draw_line(anchor - position, Vector2(0, -4), Color("5a4030"), 1.0)
+		draw_line(anchor - position, Vector2(0, BODY.position.y - (RING if tex != null else 0.0) + 2.0), Color("5a4030"), 1.0)
+	if tex != null:
+		# PixelLab lantern; a hit flashes it bright
+		draw_texture(tex, Vector2(BODY.position.x, BODY.position.y - RING), Color(1.8, 1.8, 1.8) if _flash > 0.0 else Color.WHITE)
+		for i in hits:
+			draw_rect(Rect2(-5 + i * 4, BODY.end.y + 1.0, 2, 1), Color("ff6a4d"))
+		return
 	var c := Color.WHITE if _flash > 0.0 else Color("f2c230")
 	draw_rect(Rect2(-5, -4, 10, 14), Const.INK)
 	draw_rect(Rect2(-4, -3, 8, 2), Color("6a5a4a"))

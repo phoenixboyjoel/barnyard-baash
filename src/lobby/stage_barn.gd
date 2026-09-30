@@ -203,20 +203,33 @@ func _draw_wagon(fe: FrontEnd) -> void:
 			draw_texture_rect_region(_horse, Rect2(0, 0, vis, hh), Rect2(fw * frame + fw - vis, 0, vis, hh))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# sign over the wagon
-	var sr := Rect2(r.position.x + 4.0, 160, r.size.x - 8.0, 12)
-	draw_rect(sr.grow(1.0), Const.INK)
-	draw_rect(sr, Color("c8874a"))
+	var sr := Rect2(r.position.x + 4.0, 159, r.size.x - 8.0, 13)
+	var plank := Art.draw_hslice(self, "nameplate", sr)
+	if not plank:
+		draw_rect(sr.grow(1.0), Const.INK)
+		draw_rect(sr, Color("c8874a"))
 	var label := "HOP IN = READY"
-	if fe != null and fe.countdown_left() >= 0.0:
+	var counting := fe != null and fe.countdown_left() >= 0.0
+	if counting:
 		label = "BAASH IN %d!" % ceili(fe.countdown_left())
-	TextDraw.centered(self, Art.font_small, sr.get_center().x, sr.end.y - 2.0, label, 8, Const.INK, Color("f4dc9a"))
-	draw_line(Vector2(sr.position.x + 6.0, sr.end.y), Vector2(r.position.x + 8.0, WAGON_BED_Y), Color("4e3018"), 1.0)
-	draw_line(Vector2(sr.end.x - 6.0, sr.end.y), Vector2(r.end.x - 8.0, WAGON_BED_Y), Color("4e3018"), 1.0)
-	# bed sides
-	draw_rect(Rect2(r.position.x, WAGON_BED_Y + 5.0, r.size.x, 8), Const.INK)
-	draw_rect(Rect2(r.position.x + 1.0, WAGON_BED_Y + 6.0, r.size.x - 2.0, 6), Color("a0663a"))
-	draw_rect(Rect2(r.position.x, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
-	draw_rect(Rect2(r.end.x - 3.0, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
+	if plank:
+		TextDraw.centered(self, Art.font_small, sr.get_center().x, sr.end.y - 3.0, label, 8, Const.GOLD if counting else Const.CREAM)
+	else:
+		TextDraw.centered(self, Art.font_small, sr.get_center().x, sr.end.y - 2.0, label, 8, Const.INK, Color("f4dc9a"))
+	# the PixelLab wagon bed, standing on the floor; animals in it are drawn
+	# over its sides, so they read as standing inside
+	var bed := Art.pl("wagon_bed")
+	# ropes from the sign down to the bed's rim
+	var rim := FLOOR_Y - bed.get_height() + 1.0 if bed != null else WAGON_BED_Y
+	draw_line(Vector2(sr.position.x + 6.0, sr.end.y), Vector2(r.position.x + 8.0, rim), Color("4e3018"), 1.0)
+	draw_line(Vector2(sr.end.x - 6.0, sr.end.y), Vector2(r.end.x - 8.0, rim), Color("4e3018"), 1.0)
+	if bed != null:
+		draw_texture(bed, Vector2(roundf(r.get_center().x - bed.get_width() * 0.5), FLOOR_Y - bed.get_height()))
+	else:
+		draw_rect(Rect2(r.position.x, WAGON_BED_Y + 5.0, r.size.x, 8), Const.INK)
+		draw_rect(Rect2(r.position.x + 1.0, WAGON_BED_Y + 6.0, r.size.x - 2.0, 6), Color("a0663a"))
+		draw_rect(Rect2(r.position.x, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
+		draw_rect(Rect2(r.end.x - 3.0, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
 	if _wheel != null:
 		var fw := _wheel.get_height()
 		var fr := 0

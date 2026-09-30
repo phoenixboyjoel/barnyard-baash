@@ -45,6 +45,9 @@ SPRITES = {
     "ribbon": ("ribbon.png", None),
     "podium": ("podium_tall.png", None),
     "wood_frame": ("wood_frame.png", None),
+    "wagon_bed": ("wagon_bed.png", None),
+    "lantern": ("lantern_small.png", None),
+    "crown": ("crown.png", None),
     # the screen-transition door, full size (right leaf is this mirrored)
     "barn_leaf": ("barn_leaf.png", (0, 0, 239, 269)),
 }

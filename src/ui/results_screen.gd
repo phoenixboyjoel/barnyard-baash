@@ -185,6 +185,10 @@ func _draw() -> void:
 
 
 func _crown(c: Vector2) -> void:
+	var tex := Art.pl("crown")
+	if tex != null:
+		draw_texture(tex, (c - tex.get_size() * 0.5).round())
+		return
 	var pts := PackedVector2Array([c + Vector2(-8, 4), c + Vector2(-8, -4), c + Vector2(-4, 0), c + Vector2(0, -6), c + Vector2(4, 0), c + Vector2(8, -4), c + Vector2(8, 4)])
 	var outline := PackedVector2Array()
 	for p in pts:
