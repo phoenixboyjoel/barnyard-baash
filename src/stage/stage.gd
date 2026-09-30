@@ -176,6 +176,11 @@ func external_force(_f: Fighter) -> Vector2:
 	return Vector2.ZERO
 
 
+## What this stage threatens a CPU with right now: 0 safe, -1/1 run that way, 2 jump.
+func ai_danger(_f: Fighter) -> int:
+	return 0
+
+
 func in_water(pos: Vector2) -> bool:
 	for w in waters:
 		if w.has_point(pos):

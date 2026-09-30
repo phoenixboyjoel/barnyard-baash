@@ -121,8 +121,8 @@ func _page_controls() -> void:
 func _page_rules() -> void:
 	_line(62, "KNOCK THEM OFF THE FARM", Const.GOLD)
 	_line(74, "There is no health. Every hit shoves. Fly past the edge of the screen and you fall.")
-	_line(86, "Each round you get a few lives. Last animal standing wins the round.")
-	_line(98, "First to win enough rounds wins the match.")
+	_line(86, "Quick rounds: one life, last animal standing wins. First to five takes the match.")
+	_line(98, "Every round: a new farm and usually a wild rule. Losers pick a PERK CARD.")
 	_line(114, "RATTLE AND DIZZY", Const.GOLD)
 	_line(126, "Every hit you take fills your rattle meter, and a rattled animal flies further.")
 	_line(138, "Fill it all the way and you go DIZZY when you land. Mash buttons to shake it off.")
@@ -255,9 +255,15 @@ func _page_farms() -> void:
 		["THE COUNTY FAIR", "Trampolines, bouncy castle, a prize wheel of chaos."],
 		["TORNADO ALLEY", "A twister crawls across and flings everyone."],
 		["CROP CIRCLES", "A UFO beams animals up. Keep moving."],
+		["THE CHICKEN COOP", "Tight perches. The hens lay eggs into the fight."],
+		["THE SILO", "Catwalks over pits. Pouring grain shoves you down."],
+		["THE ORCHARD", "Tree branches, a ditch. Don't smack the beehive."],
+		["THE HAY WAGON", "On a moving wagon. Duck branches, jump signs."],
+		["THE FROZEN POND", "All ice. Icicles drop where they glint."],
+		["THE PUMPKIN PATCH", "Giant pumpkins. Crows swoop across in a line."],
 	]
 	for i in farms.size():
 		var f: Array = farms[i]
-		var y := 62.0 + i * 21.0
-		TextDraw.draw(self, Art.font_small, Vector2(30, y), f[0], 8, Const.GOLD)
+		var y := 58.0 + i * 13.0
+		TextDraw.draw(self, Art.font_small, Vector2(26, y), f[0], 8, Const.GOLD)
 		TextDraw.draw(self, Art.font_small, Vector2(136, y), f[1], 8, Const.CREAM)

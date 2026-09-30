@@ -7,13 +7,14 @@ const MODE_DESC := [
 	"Every animal for itself. Last one standing takes the round.",
 	"A different party mode every round: brawl, chaos, golden egg, hot potato.",
 	"Red Barn versus Blue Barn. Your own attacks never hit your team.",
-	"Free-for-all with a random wild rule every round.",
+	"Every round a wild rule, and the farm's surprises come twice as often.",
 	"Keep-away. Hold the golden egg to score. Nobody is ever out.",
 	"Barnyard soccer, Red Barn vs Blue Barn. Bonk the ball into the goal.",
 	"One life. A ticking egg sticks to someone. Hit to pass it on.",
 ]
-const STAGES := ["random", "barnyard", "hayloft", "pigpen", "windmill", "duckpond", "fair", "tornado", "cropcircle"]
-const STAGE_NAMES := ["RANDOM ROTATION", "THE BARNYARD", "THE HAYLOFT", "THE PIG PEN", "WINDMILL HILL", "THE DUCK POND", "THE COUNTY FAIR", "TORNADO ALLEY", "CROP CIRCLES"]
+const STAGES := ["random", "barnyard", "hayloft", "pigpen", "windmill", "duckpond", "fair", "tornado", "cropcircle", "coop", "silo", "orchard", "wagon", "frozen", "pumpkins"]
+const STAGE_NAMES := ["RANDOM ROTATION", "THE BARNYARD", "THE HAYLOFT", "THE PIG PEN", "WINDMILL HILL", "THE DUCK POND", "THE COUNTY FAIR", "TORNADO ALLEY", "CROP CIRCLES",
+	"THE CHICKEN COOP", "THE SILO", "THE ORCHARD", "THE HAY WAGON", "THE FROZEN POND", "THE PUMPKIN PATCH"]
 const STAGE_DESC := [
 	"A different farm every round.",
 	"Wide open yard. A tractor crosses the ground floor. The silo spills slippery grain.",
@@ -24,12 +25,20 @@ const STAGE_DESC := [
 	"Trampolines, a bouncy castle, and a prize wheel full of bad ideas.",
 	"A tornado crawls across the farm, sucks everyone up and flings them.",
 	"A UFO picks a victim and beams them up. Keep moving.",
+	"Tight perches in a cosy coop. The hens keep laying eggs into the fight.",
+	"Catwalks over two pits. Roof hatches pour grain that shoves you down.",
+	"Two apple trees, a plank on ropes, a ditch. Don't hit the beehive.",
+	"Fight on a moving hay wagon. Duck the branches, jump the signs.",
+	"Everything is ice except the snowbanks. Icicles drop from the sky.",
+	"Giant pumpkins, a scarecrow, and crows that swoop across in a line.",
 ]
 const TIMERS := [0, 60, 90, 120]
 const PROPS := ["OFF", "SOME", "LOTS", "CHAOS"]
 const CPU := ["EASY", "NORMAL", "HARD"]
 const EVENTS := ["OFF", "SOME", "LOTS"]
-const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "props", "hazards", "events", "cpu", "go"]
+const MODIFIERS := ["OFF", "SOME", "EVERY ROUND"]
+const PERKS := ["OFF", "LOSERS PICK"]
+const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "modifiers", "perks", "events", "props", "hazards", "cpu", "go"]
 
 var _sel := 0
 var _t := 0.0
@@ -60,6 +69,12 @@ func _row_value(key: String) -> String:
 			return "ON" if r["hazards"] else "OFF"
 		"events":
 			return EVENTS[clampi(int(r.get("events", 1)), 0, 2)]
+		"modifiers":
+			if str(r["mode"]) == "chaos":
+				return "EVERY ROUND"
+			return MODIFIERS[clampi(int(r.get("modifiers", 1)), 0, 2)]
+		"perks":
+			return PERKS[clampi(int(r.get("perks", 1)), 0, 1)]
 		"cpu":
 			return CPU[clampi(int(r["cpu_level"]), 0, 2)]
 	return ""
@@ -67,7 +82,7 @@ func _row_value(key: String) -> String:
 
 func _row_label(key: String) -> String:
 	return {"mode": "MODE", "stage": "STAGE", "rounds": "ROUNDS TO WIN", "stocks": "LIVES PER ROUND", "timer": "ROUND TIMER",
-		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
+		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
 
 
 func _row_desc(key: String) -> String:
@@ -93,6 +108,12 @@ func _row_desc(key: String) -> String:
 			return "Tractors, hoses, lanterns and wind."
 		"events":
 			return "Mid-round surprises: FARMER'S COMING, raining cows, lights out..."
+		"modifiers":
+			if str(r["mode"]) == "chaos":
+				return "Barnyard Chaos always rolls a wild rule."
+			return "A wild rule per round: moon gravity, butter floors... SOME keeps a few classic."
+		"perks":
+			return "After each round the losers pick a perk card. Perks stack all match."
 		"cpu":
 			return "How hard the computer animals try."
 		"go":
@@ -120,6 +141,10 @@ func _change(key: String, d: int) -> void:
 			r["hazards"] = not bool(r["hazards"])
 		"events":
 			r["events"] = (int(r.get("events", 1)) + d + 3) % 3
+		"modifiers":
+			r["modifiers"] = (int(r.get("modifiers", 1)) + d + 3) % 3
+		"perks":
+			r["perks"] = 1 - clampi(int(r.get("perks", 1)), 0, 1)
 		"cpu":
 			r["cpu_level"] = (int(r["cpu_level"]) + d + 3) % 3
 	Audio.sfx("ui_move")
@@ -159,11 +184,11 @@ func _draw() -> void:
 		var x := fmod(i * 53.0 + _t * 8.0, 520.0) - 20.0
 		draw_rect(Rect2(x, 20 + (i * 37) % 200, 2, 2), Color(1, 1, 1, 0.15))
 	TextDraw.centered(self, Art.font_big, 240.0, 30.0, "HOUSE RULES", 16, Const.GOLD)
-	var r := Rect2(96, 42, 288, 176)
+	var r := Rect2(96, 42, 288, 182)
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
-		var y := 58.0 + i * 16.0
+		var y := 56.0 + i * 14.0
 		if key == "go":
 			var sel := i == _sel
 			var bw := 120.0

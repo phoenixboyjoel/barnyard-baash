@@ -131,7 +131,7 @@ def main():
         i = args.index("--preview")
         preview = Path(args[i + 1])
         del args[i:i + 2]
-    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats", "events"]
+    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats", "events", "perks"]
     only: set[str] = set()
     for g_ in list(groups):
         if g_.startswith("animals:"):
@@ -157,6 +157,9 @@ def main():
             EV = None
         if EV is not None:
             EV.build(OUT / "events", preview)
+    if "perks" in groups:
+        from art import perks as PK
+        PK.build(OUT / "ui", preview)
     if "props" in groups:
         from art import props as P
         P.build(OUT / "props", preview)

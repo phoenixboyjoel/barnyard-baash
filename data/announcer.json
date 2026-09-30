@@ -413,5 +413,44 @@
 	"ev_stampede": [
 		"CHICKEN STAMPEDE! JUMP!",
 		"Here come the chickens! Get up high!"
+	],
+	"classic": [
+		"Classic round! No tricks, just BAASH!",
+		"No funny business this round. Just fists. Hooves. Whatever.",
+		"Plain and simple! May the dumbest animal win!"
+	],
+	"silo_pour": [
+		"Grain incoming! Out from under!",
+		"The hatch is open! Get outta the chute!"
+	],
+	"wagon_branch": [
+		"Low branch! DUCK!",
+		"Branch! Heads DOWN!"
+	],
+	"wagon_sign": [
+		"Sign ahead! JUMP!",
+		"Signpost! Hop it!"
+	],
+	"crows": [
+		"Crows! Heads up! Or down!",
+		"Here come the crows! CAW!"
+	],
+	"icicles": [
+		"Icicles! Look up!",
+		"Something's glinting up there..."
+	],
+	"hive": [
+		"{killer} hit the beehive! Why?! WHY?!",
+		"Bees! {killer}, what did you DO?!"
+	],
+	"perk_phase": [
+		"Losers! Pick your perks!",
+		"Card time! Somebody get stronger!",
+		"Perk me up, losers!"
+	],
+	"perk_pick": [
+		"{killer} takes {perk}!",
+		"{perk} for {killer}! Uh oh.",
+		"{killer} went with {perk}. Bold."
 	]
 }

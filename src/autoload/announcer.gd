@@ -67,6 +67,8 @@ func _ready() -> void:
 	Events.donkey_buck.connect(func(a: int, n: int) -> void: _say_cat("buck", 3 if n >= 2 else 2, {"killer": _name(a)}, 6.0))
 	Events.final_ko.connect(func(_s: int) -> void: _say_cat("final_ko", 6, {}, 0.0))
 	Events.happening.connect(_on_happening)
+	Events.perk_phase.connect(func() -> void: _say_cat("perk_phase", 3, {}, 0.0))
+	Events.perk_picked.connect(func(s: int, id: StringName) -> void: _say_cat("perk_pick", 2, {"killer": _name(s), "perk": Perks.card_name(id)}, 2.5))
 
 
 func set_match(m: Node) -> void:
@@ -214,6 +216,16 @@ func _on_stage_event(ev: StringName, _data: Dictionary) -> void:
 			_say_cat("tornado", 3, {}, 8.0)
 		&"ufo_warning":
 			_say_cat("ufo", 2, {}, 8.0)
+		&"silo_pour":
+			_say_cat("silo_pour", 2, {}, 10.0)
+		&"wagon_obstacle":
+			_say_cat("wagon_branch" if _data.get("kind", &"") == &"branch" else "wagon_sign", 3, {}, 4.0)
+		&"crows":
+			_say_cat("crows", 2, {}, 10.0)
+		&"icicles":
+			_say_cat("icicles", 2, {}, 10.0)
+		&"hive_drop":
+			_say_cat("hive", 3, {"killer": _name(int(_data.get("slot", -1)))}, 6.0)
 		&"abducted":
 			_say_cat("abducted", 4, {"victim": _name(int(_data.get("slot", -1)))}, 0.0)
 
@@ -255,6 +267,8 @@ func _on_round_started(n: int) -> void:
 	var mode_id := str(_match.mode.id) if _match.mode != null else "brawl"
 	if not mod.is_empty():
 		_say_cat("modifier", 4, {"mod": mod["name"]}, 0.0)
+	elif n > 1 and _match.modifier_level() > 0 and _rng.randf() < 0.5:
+		_say_cat("classic", 3, {}, 0.0)
 	elif str(Game.rules.get("mode", "")) == "party" and n == 1:
 		_say_cat("mode_party", 4, {}, 0.0)
 	elif (n == 1 or str(Game.rules.get("mode", "")) == "party") and lines.has("mode_" + mode_id):

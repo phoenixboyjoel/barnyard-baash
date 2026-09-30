@@ -8,7 +8,7 @@ Regenerate everything from the project root with:
 python tools/gen_audio.py
 ```
 
-Last run: 222 WAV + 17 OGG, 29.94 MB total, 94 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
+Last run: 235 WAV + 17 OGG, 30.61 MB total, 15 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
 
 ## Conventions
 
@@ -382,6 +382,26 @@ Last run: 222 WAV + 17 OGG, 29.94 MB total, 94 s. Output is deterministic (fixed
 | `music/music_wagon.ogg` | 56.889 | 135 | E major | 32 | Galloping train-beat shuffle: harmonica lead with train-whistle bends, coconut clip-clops, brush chug. | Hay Wagon stage battle | -16.0 | -3.3 | -3.54 | -19.6 | 0.0201 (61%) | +0.34 | +2.49 | 1 of 32 | +0.5 |
 | `music/music_winter.ogg` | 53.333 | 144 | Eb major | 32 | Cheeky winter tune: celesta and glockenspiel, sleigh bells, pizzicato, bouncy oom-pah bass. | Frozen Pond stage battle | -16.0 | -2.6 | -2.74 | -19.2 | 0.0222 (71%) | +1.30 | +8.01 | 5 of 32 | -1.3 |
 | `music/music_pumpkin.ogg` | 60.952 | 126 | C minor | 32 | Spooky-cute skeleton shuffle: xylophone, walking tuba, theremin, rhythm bones, owl hoots. | Pumpkin Patch stage battle | -16.0 | -3.2 | -3.19 | -18.6 | 0.0778 (98%) | -0.74 | +2.59 | 2 of 32 | -0.5 |
+
+## Expansion 4 (2026-09-29, `sfx5.py`)
+
+### Sound effects and voices
+
+| file | dur s | description | trigger | loop | vol dB | peak dBFS | RMS dBFS | onset ms | DC dBFS |
+|---|---|---|---|---|---|---|---|---|---|
+| `sfx/slingshot_twang.wav` | 0.251 | Rubber-band thwung with a whip of air | Slingshot fires a pebble | no | -6 | -1.00 | -18.4 | 0.2 | -103 |
+| `sfx/pebble_hit.wav` | 0.160 | Small hard stone tock with two tiny bounces | Pebble hits something | no | -8 | -1.00 | -22.2 | 0.1 | -76 |
+| `sfx/leaf_blower_loop.wav` | 1.000 | Two-stroke roar, fan whine and air rush (loop) | Leaf blower running | yes (seam step 41 pct local) | -12 | -1.00 | -15.3 | 0.0 | -168 |
+| `sfx/leaf_blower_start.wav` | 0.605 | Pull-cord rattle, sputter, engine catches and revs | Leaf blower starts (start the loop ~0.5 s in) | no | -6 | -1.00 | -16.3 | 1.4 | -145 |
+| `sfx/corn_cannon_boom.wav` | 0.582 | Muffled comedic FOOMP with a little rising whistle | Corn cannon fires | no | -3 | -1.00 | -14.7 | 0.5 | -129 |
+| `sfx/popcorn_burst.wav` | 0.693 | Soft blast, then a flurry of popcorn pops | Corn cannon shot explodes | no | -4 | -1.00 | -21.1 | 0.2 | -102 |
+| `sfx/pie_splat.wav` | 0.382 | Wet cream splat with a squelchy slide | Pie hits | no | -5 | -1.00 | -20.1 | 0.2 | -95 |
+| `sfx/ghost_woo.wav` | 0.895 | Silly wobbling ghost 'wooOOoo' | Knocked-out player becomes a ghost | no | -6 | -1.00 | -12.3 | 1.7 | -129 |
+| `sfx/ghost_boo.wav` | 0.401 | Cheeky cartoon 'BOO!' | Ghost says boo | no | -4 | -1.00 | -7.6 | 0.5 | -113 |
+| `sfx/egg_drop.wav` | 0.505 | Short falling whistle | Egg dropped (Egg Layer) | no | -8 | -1.00 | -6.9 | 0.4 | -171 |
+| `sfx/cursed_card.wav` | 0.794 | Haunted-organ C minor 6 stab with gong shimmer | Cursed perk card picked | no | -4 | -1.00 | -14.4 | 0.9 | -121 |
+| `sfx/lucky.wav` | 0.398 | Sparkly ti-TING chime with glints | Lucky clover makes a hit miss | no | -6 | -1.00 | -13.6 | 0.1 | -88 |
+| `sfx/jetpack_loop.wav` | 0.800 | Small rocket hiss and pulsing rumble (loop) | Jetpack thrusting | yes (seam step 73 pct local) | -12 | -1.00 | -15.7 | 0.0 | -154 |
 
 ## Reading the music seam columns
 

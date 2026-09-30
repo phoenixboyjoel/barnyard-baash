@@ -25,9 +25,11 @@ const DEFAULT_RULES := {
 	"time_limit": 60,
 	"hazards": true,
 	"events": 1,
+	"modifiers": 1,
+	"perks": 1,
 }
 
-const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events"]
+const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events", "modifiers", "perks"]
 ## Party Mix picks one of these per round.
 const PARTY_MODES := ["ffa", "chaos", "golden_egg", "hot_potato"]
 
@@ -35,6 +37,8 @@ var settings: Dictionary = {}
 var rules: Dictionary = {}
 ## The mode actually being played this round (Party Mix changes it every round).
 var round_mode := ""
+## Perk cards each slot has picked this match (ROUNDS style); reset every match.
+var perks: Array = [[], [], [], []]
 var players: Array[Dictionary] = []
 var stats: Array[Dictionary] = []
 var round_wins: Array[int] = [0, 0, 0, 0]
@@ -171,6 +175,7 @@ func same_team(a: int, b: int) -> bool:
 
 
 func new_match_stats() -> void:
+	perks = [[], [], [], []]
 	stats.clear()
 	for i in Const.MAX_PLAYERS:
 		stats.append({

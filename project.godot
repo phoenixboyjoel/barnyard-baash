@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Barnyard Baash"
-config/description="Local couch party brawler for 1-4 players plus CPUs. Eighteen dumb barnyard animals, eight farms, seven party modes, nine Barnyard Happenings, four buttons."
-config/version="0.10.0"
+config/description="Local couch party brawler for 1-4 players plus CPUs. Eighteen dumb barnyard animals, fourteen farms, fifteen round modifiers, nine Barnyard Happenings, four buttons."
+config/version="0.11.0"
 run/main_scene="res://src/main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 boot_splash/bg_color=Color(0.109804, 0.0705882, 0.137255, 1)

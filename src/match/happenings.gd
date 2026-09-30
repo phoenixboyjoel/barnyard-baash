@@ -16,6 +16,12 @@ const STAGE_EXTRA := {
 	&"fair": [&"stampede", &"lights_out"],
 	&"tornado": [&"cow_rain", &"lights_out"],
 	&"cropcircle": [&"cow_rain", &"lights_out"],
+	&"coop": [&"stampede", &"lights_out"],
+	&"silo": [&"lights_out", &"cow_rain"],
+	&"orchard": [&"cow_rain", &"flood"],
+	&"wagon": [&"cow_rain"],
+	&"frozen": [&"stampede", &"lights_out"],
+	&"pumpkins": [&"lights_out", &"cow_rain"],
 }
 const INFO := {
 	&"farmer": ["FARMER'S COMING!", "When he looks... FREEZE!"],

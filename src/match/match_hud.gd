@@ -28,19 +28,29 @@ func setup(p_m: Match) -> void:
 	add_child(_c)
 
 
+## Round intro, Duck Game style: the farm, then the party mode (when it
+## changes), then this round's rule or CLASSIC ROUND, one quick card each.
 func on_round_start() -> void:
 	_elim.clear()
 	_board_t = -1.0
 	_count = -1
-	var sub := m.stage.subtitle
+	_queue.clear()
+	_queue_t = 0.0
 	var title := "ROUND %d" % Game.round_number
+	banner(title, m.stage.display_name + "  -  " + m.stage.subtitle, Const.CREAM, 1.0)
+	var at := 1.0
+	if m.mode.id != &"brawl" and (Game.round_number == 1 or str(Game.rules.get("mode", "")) == "party"):
+		_queue.append([at, m.mode.display_name, m.mode.description, Const.GOLD, 1.1, ""])
+		at += 1.1
 	if not m.modifier.is_empty():
-		banner(str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.25)
+		_queue.append([at, str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.5, "modifier_reveal"])
 		Events.modifier_announced.emit(m.modifier["id"])
-	elif m.mode.id != &"brawl" and (Game.round_number == 1 or str(Game.rules.get("mode", "")) == "party"):
-		banner(m.mode.display_name, m.mode.description, Const.GOLD, 1.8)
-	else:
-		banner(title, m.stage.display_name + "  -  " + sub, Const.CREAM, 1.25)
+	elif m.modifier_level() > 0:
+		_queue.append([at, "CLASSIC ROUND", "No tricks. Just BAASH.", Color("8fe07a"), 1.1, "classic_round"])
+
+
+var _queue: Array = []
+var _queue_t := 0.0
 
 
 func banner(text: String, sub: String, col: Color, length: float = 1.8) -> void:
@@ -89,6 +99,14 @@ func _process(delta: float) -> void:
 	if Engine.time_scale > 0.0:
 		real = delta / Engine.time_scale
 	_time += real
+	if not _queue.is_empty():
+		_queue_t += real
+		var q: Array = _queue[0]
+		if _queue_t >= float(q[0]):
+			_queue.pop_front()
+			banner(str(q[1]), str(q[2]), q[3], float(q[4]))
+			if str(q[5]) != "":
+				Audio.sfx(str(q[5]), -3.0)
 	if _banner_t >= 0.0:
 		_banner_t += real
 		if _banner_t > _banner_len:
@@ -146,6 +164,11 @@ func _draw_cards() -> void:
 			_c.draw_texture_rect_region(ic, Rect2(r.position + Vector2(4, -7), crop.size), src, Color(1, 1, 1, 0.35) if dead else Color.WHITE)
 		var name := Game.slot_name(s)
 		TextDraw.draw(_c, font, r.position + Vector2(33, 8), name, 8, col.lightened(0.2), Const.INK)
+		var owned: Array = Game.perks[s]
+		for k in mini(owned.size(), 5):
+			PerkPicker.draw_small_icon(_c, owned[k], Vector2(r.position.x + 33.0 + k * 11.0, r.position.y - 12.0))
+		if owned.size() > 5:
+			TextDraw.draw(_c, font, Vector2(r.position.x + 33.0 + 5 * 11.0, r.position.y - 4.0), "+%d" % (owned.size() - 5), 8, Const.CREAM, Const.INK)
 		if f != null:
 			var sx := r.position.x + 33.0
 			if m.mode.uses_stocks():
@@ -247,7 +270,8 @@ func _draw_count() -> void:
 	var txt := str(_count) if _count > 0 else "BAASH!"
 	var col := Const.CREAM if _count > 0 else Const.GOLD
 	var a := clampf((0.9 - t) / 0.3, 0.0, 1.0)
-	var y := 150.0 - clampf(t / 0.1, 0.0, 1.0) * 8.0
+	# below the round/modifier card so its description stays readable
+	var y := 176.0 - clampf(t / 0.1, 0.0, 1.0) * 8.0
 	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, txt, s, Color(col, a), Color(Const.INK, a), 2)
 
 

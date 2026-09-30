@@ -35,7 +35,7 @@ func _physics_process(delta: float) -> void:
 	position += Vector2(sin(_t * 0.9 + _seed) * 4.0, -3.0) * delta
 	var r := size_now()
 	for f in arena.fighters:
-		if f.def.stink_immune or not f.is_alive() or f.st == Fighter.St.SPAWN:
+		if f.def.stink_immune or f.perk_unbothered or not f.is_alive() or f.st == Fighter.St.SPAWN:
 			continue
 		if owner_slot >= 0 and not f.hittable_by(owner_slot):
 			continue

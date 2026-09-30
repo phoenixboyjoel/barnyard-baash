@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import numpy as np  # noqa: E402
 
-from audio import dsp, io_check, music, music2, music3, sfx, sfx2, sfx3, sfx4, voices, voices2, voices3  # noqa: E402
+from audio import dsp, io_check, music, music2, music3, sfx, sfx2, sfx3, sfx4, sfx5, voices, voices2, voices3  # noqa: E402
 
 SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
@@ -61,6 +61,9 @@ def registry():
     # expansion 3: same approach, music3.py / sfx4.py
     for name, entry in sfx4.SFX4.items():
         reg[name] = entry
+    # expansion 4: sfx5.py
+    for name, entry in sfx5.SFX5.items():
+        reg[name] = entry
     return reg
 
 
@@ -70,6 +73,8 @@ def all_songs():
 
 
 def set_of(name):
+    if name in sfx5.SFX5:
+        return "expansion 4"
     if name in sfx4.SFX4 or name in music3.META3:
         return "expansion 3"
     if name in sfx3.SFX3 or name in voices3.VOICES3:
@@ -195,6 +200,9 @@ def main(argv=None):
         items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in sfx4.SFX4]
         io_check.render_spectrogram_sheet(items, out / "sfx4_spectrogram.png",
                                           "Expansion 3 SFX (log freq 50 Hz-12 kHz)")
+        items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in sfx5.SFX5]
+        io_check.render_spectrogram_sheet(items, out / "sfx5_spectrogram.png",
+                                          "Expansion 4 SFX (log freq 50 Hz-12 kHz)")
         pt = MUSIC_DIR / "music_title.ogg"
         if pt.exists():
             xt = io_check.decode_audio(pt).mean(axis=1)[: 10 * dsp.SR]

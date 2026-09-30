@@ -1,0 +1,27 @@
+{
+ "size": 24,
+ "small": 10,
+ "order": [
+  "big_bones",
+  "shrimpy",
+  "springy",
+  "beefcake",
+  "second_wind",
+  "hard_hat",
+  "glider",
+  "quarterback",
+  "gassy",
+  "porcupine",
+  "chill_pill",
+  "egg_layer",
+  "speed_demon",
+  "unbothered",
+  "heavy_lander",
+  "glass_cannon",
+  "jetpack",
+  "magnet",
+  "last_laugh",
+  "lucky_clover",
+  "bulldozer"
+ ]
+}

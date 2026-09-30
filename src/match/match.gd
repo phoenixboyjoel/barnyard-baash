@@ -3,7 +3,7 @@ extends Node2D
 ## One match: a series of short rounds on rotating stages. Each round is
 ## last-animal-standing with a few stocks. First to N round wins takes it.
 
-enum Phase { INTRO, FIGHT, ROUND_OVER, SCOREBOARD, DONE }
+enum Phase { INTRO, FIGHT, ROUND_OVER, SCOREBOARD, PERKS, DONE }
 
 const STAGES := {
 	&"barnyard": preload("res://src/stage/stage_barnyard.gd"),
@@ -14,26 +14,35 @@ const STAGES := {
 	&"fair": preload("res://src/stage/stage_fair.gd"),
 	&"tornado": preload("res://src/stage/stage_tornado.gd"),
 	&"cropcircle": preload("res://src/stage/stage_cropcircle.gd"),
+	&"coop": preload("res://src/stage/stage_coop.gd"),
+	&"silo": preload("res://src/stage/stage_silo.gd"),
+	&"orchard": preload("res://src/stage/stage_orchard.gd"),
+	&"wagon": preload("res://src/stage/stage_wagon.gd"),
+	&"frozen": preload("res://src/stage/stage_frozen.gd"),
+	&"pumpkins": preload("res://src/stage/stage_pumpkins.gd"),
 	&"pitch": preload("res://src/stage/stage_pitch.gd"),
 }
-const STAGE_ORDER: Array[StringName] = [&"barnyard", &"hayloft", &"pigpen", &"windmill", &"duckpond", &"fair", &"tornado", &"cropcircle"]
+const STAGE_ORDER: Array[StringName] = [&"barnyard", &"hayloft", &"pigpen", &"windmill", &"duckpond", &"fair", &"tornado", &"cropcircle",
+	&"coop", &"silo", &"orchard", &"wagon", &"frozen", &"pumpkins"]
 const RESPAWN_DELAY := 1.3
 const KO_CREDIT := 5.0
 const INTRO_LEN := 3.4
 const PROP_INTERVALS := [0.0, 8.5, 5.0, 2.4]
 const PROP_MAXES := [0, 5, 7, 10]
+## With round modifiers on Some, this share of rounds is a plain CLASSIC ROUND.
+const CLASSIC_CHANCE := 0.35
 
 const MODIFIERS: Array[Dictionary] = [
 	{"id": &"low_grav", "name": "MOON PASTURE", "desc": "Low gravity. Big air. Bigger falls.", "gravity": 0.55},
 	{"id": &"butter", "name": "BUTTER FLOORS", "desc": "Every floor is slippery.", "slip": true},
 	{"id": &"heavy_hitters", "name": "HEAVY HITTERS", "desc": "Knockback is way up.", "kb": 1.4},
+	{"id": &"one_hit", "name": "ONE-HIT WONDERS", "desc": "Every hit is a home run.", "kb": 2.1},
 	{"id": &"egg_rain", "name": "EGG RAIN", "desc": "The sky is falling. It is eggs.", "egg_rain": true},
 	{"id": &"tiny", "name": "TINY TUSSLE", "desc": "Everyone is small and light.", "size": 0.72, "weight": 0.8},
 	{"id": &"big", "name": "BIG BOYS", "desc": "Everyone is huge and hard to move.", "size": 1.3, "weight": 1.2},
 	{"id": &"prop_storm", "name": "PROP STORM", "desc": "Farm junk everywhere.", "prop_interval": 1.4, "prop_max": 11},
-	{"id": &"stampede", "name": "STAMPEDE", "desc": "The farm fights back twice as hard.", "hazard_rate": 2.2},
 	{"id": &"mirror", "name": "MIRROR MATCH", "desc": "Everyone is the same animal.", "mirror": true},
-	{"id": &"dizzy_days", "name": "DIZZY DAYS", "desc": "Rattle builds twice as fast.", "rattle": 2.0},
+	{"id": &"junk_fight", "name": "JUNK FIGHT", "desc": "Hits barely shove. Thrown junk hits twice as hard.", "attack_kb": 0.35, "prop_kb": 2.0, "prop_interval": 1.2, "prop_max": 12},
 	{"id": &"hyper", "name": "HYPER HOOVES", "desc": "Everything moves faster.", "time_scale": 1.25},
 	{"id": &"reverse", "name": "REVERSE DAY", "desc": "Left is right. Right is left. Good luck.", "reverse": true},
 	{"id": &"bouncy", "name": "BOUNCY FLOORS", "desc": "Every floor is a trampoline.", "bouncy": true},
@@ -59,6 +68,8 @@ var gravity_mult := 1.0
 var speed_mult := 1.0
 var rattle_mult := 1.0
 var weight_mult := 1.0
+var attack_kb_mult := 1.0
+var prop_kb_mult := 1.0
 var prop_interval := 8.5
 var prop_max := 5
 var round_time := 0.0
@@ -88,6 +99,7 @@ var _round_log: Array[String] = []
 var _last_ko_pos := Vector2(-1, -1)
 var _last_ko_time := -100.0
 var _cam_tw: Tween
+var _picker: PerkPicker
 ## Autotest only: signature moves used per slot, and Barnyard Happenings seen.
 var special_log: Dictionary = {}
 var event_log: Array[String] = []
@@ -133,6 +145,9 @@ func _exit_tree() -> void:
 
 func start_round() -> void:
 	Game.round_number += 1
+	if _picker != null and is_instance_valid(_picker):
+		_picker.queue_free()
+	_picker = null
 	if mode != null and Game.round_number > 1:
 		mode.cleanup()
 	if str(Game.rules.get("mode", "ffa")) == "party":
@@ -223,18 +238,35 @@ func _pick_stage() -> StringName:
 	return pick
 
 
+## Round modifiers (Duck Game / Stick Fight style): Off, Some (a share of
+## rounds stay classic, and round 1 always does), or Every round (Chaos).
+func modifier_level() -> int:
+	if Game.is_chaos():
+		return 2
+	return int(Game.rules.get("modifiers", 1))
+
+
 func _pick_modifier() -> Dictionary:
-	if not Game.is_chaos():
-		return {}
-	var pool: Array[Dictionary] = []
-	for m in MODIFIERS:
-		if m["id"] != _last_modifier:
-			pool.append(m)
-	var pick: Dictionary = pool[rng.randi() % pool.size()]
 	if Game.autotest.has("modifier"):
 		for m in MODIFIERS:
 			if str(m["id"]) == str(Game.autotest["modifier"]):
-				pick = m
+				return m
+	var level := modifier_level()
+	if level <= 0:
+		return {}
+	if level == 1 and (Game.round_number == 1 or rng.randf() < CLASSIC_CHANCE):
+		return {}
+	var props_ok := mode == null or mode.allow_props()
+	var pool: Array[Dictionary] = []
+	for m in MODIFIERS:
+		if m["id"] == _last_modifier:
+			continue
+		if not props_ok and (m.has("prop_only") or m.has("prop_interval") or m.has("egg_rain")):
+			continue
+		pool.append(m)
+	if pool.is_empty():
+		return {}
+	var pick: Dictionary = pool[rng.randi() % pool.size()]
 	_last_modifier = pick["id"]
 	return pick
 
@@ -245,6 +277,8 @@ func _apply_modifier(m: Dictionary) -> void:
 	gravity_mult = float(m.get("gravity", 1.0))
 	rattle_mult = float(m.get("rattle", 1.0))
 	weight_mult = float(m.get("weight", 1.0))
+	attack_kb_mult = float(m.get("attack_kb", 1.0))
+	prop_kb_mult = float(m.get("prop_kb", 1.0))
 	speed_mult = 1.0
 	Juice.base_time_scale = float(m.get("time_scale", 1.0))
 
@@ -269,6 +303,10 @@ func _spawn_fighters() -> void:
 			f.base_size = float(modifier["size"])
 			f.set_size_mult(f.base_size)
 		f.stocks = mode.stocks_for_round()
+		var owned: Array = Game.perks[s]
+		f.apply_perks(owned)
+		if mode.uses_stocks():
+			f.stocks += owned.count(&"second_wind")
 		var sp: Vector2 = stage.spawns[i % stage.spawns.size()]
 		f.global_position = sp
 		f.facing = 1 if sp.x < Const.VIEW.x * 0.5 else -1
@@ -289,10 +327,10 @@ func _physics_process(delta: float) -> void:
 		Phase.FIGHT:
 			_tick_fight(delta)
 		Phase.ROUND_OVER:
-			if _phase_t > 2.6:
+			if _phase_t > 2.1:
 				_after_round()
 		Phase.SCOREBOARD:
-			if _phase_t > 3.6 or (_phase_t > 1.2 and Controls.menu_any(Controls.M.CONFIRM)):
+			if _phase_t > 2.8 or (_phase_t > 0.7 and Controls.menu_any(Controls.M.CONFIRM)):
 				start_round()
 	_autotest_tick(delta)
 
@@ -302,7 +340,7 @@ func _process(_delta: float) -> void:
 
 
 func _tick_intro() -> void:
-	var steps := [1.3, 1.9, 2.5, 3.1]
+	var steps := [1.0, 1.45, 1.9, 2.35]
 	var step := -1
 	for i in steps.size():
 		if _phase_t >= steps[i]:
@@ -572,10 +610,34 @@ func _after_round() -> void:
 			return
 		Game.go(&"results")
 		return
+	fighting = false
+	var pickers := _perk_pickers()
+	if int(Game.rules.get("perks", 1)) > 0 and not pickers.is_empty():
+		phase = Phase.PERKS
+		_phase_t = 0.0
+		_picker = PerkPicker.new()
+		add_child(_picker)
+		_picker.setup(self, pickers)
+		_picker.finished.connect(start_round)
+		Events.perk_phase.emit()
+		return
 	phase = Phase.SCOREBOARD
 	_phase_t = 0.0
-	fighting = false
 	hud.scoreboard()
+
+
+## Everyone who did not win the round: the losing team, or everybody on a draw.
+func _perk_pickers() -> Array[int]:
+	var out: Array[int] = []
+	for s in Game.active_slots():
+		if is_draw:
+			out.append(s)
+		elif Game.is_teams():
+			if int(Game.players[s]["team"]) != round_winner_team:
+				out.append(s)
+		elif s != round_winner:
+			out.append(s)
+	return out
 
 
 # ================================================================== spawners
@@ -700,6 +762,9 @@ func _autotest_report() -> void:
 	lines.append_array(_round_log)
 	for s: int in special_log:
 		lines.append("  specials slot%d %s" % [s, str(special_log[s])])
+	for s in Game.active_slots():
+		if not (Game.perks[s] as Array).is_empty():
+			lines.append("  perks slot%d %s" % [s, str(Game.perks[s])])
 	lines.append_array(event_log)
 	for l in lines:
 		print(l)

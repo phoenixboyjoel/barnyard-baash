@@ -4,6 +4,8 @@ Barnyard Baash is a local-couch party brawler for 1 to 4 players plus CPUs, in t
 
 - **The fight.** Eighteen dumb barnyard animals knock each other off eight farms using four buttons: jump, grab/throw, light attack, heavy attack. There are no health bars, no combos and no shields. Every hit shoves; fly past the edge of the screen and you fall.
 - **Short rounds.** Rounds are one life each, first to five wins.
+- **A new farm every round.** Every round is a different farm (14 of them). Most rounds also roll a wild rule (moon gravity, butter floors, one-hit wonders, junk fight...), and some are classic.
+- **Perk cards, ROUNDS style.** After each round the losers each pick one of three perk cards (Big Bones, Second Wind, Gassy, Porcupine, Hard Hat, Egg Layer...). Perks stack for the rest of the match.
 - **The animals are ridiculous:**
   - the goose honks and steals your stuff;
   - the frog licks you across the screen;
@@ -24,7 +26,7 @@ Reference points:
 
 It is deliberately not a competitive platform fighter.
 
-**Status (2026-09-29): v0.10.0, "Barnyard Happenings".**
+**Status (2026-09-29): v0.11.0, "Rounds": 14 farms and round modifiers on by default.**
 - The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded twice on 2026-09-29.
 - Everything below exists and runs.
 - It has not yet been played by humans with real gamepads; see "Verified, and how".
@@ -77,8 +79,10 @@ Other inputs:
 |---|---|
 | Animals (18) | Cow, Ram, Horse, Chicken, Pig, Goat, Goose, Llama, Bunny, Frog, Turkey, Cat, Sheep, Skunk, Possum, Dog, Donkey, Hedgehog. Each has its own weight, movement and four moves, mostly with a dumb signature: honk, spit, burrow, tongue grapple, puff up, zoomies, lullaby (sleep), stink cloud and fart jet, play dead then SURPRISE, dig up junk, plant and buck, spiky spin ball. 5 skins each. |
 | Barnyard Happenings (9) | Mid-round events with a warning beat:<br>- **FARMER'S COMING!**: freeze or get bagged. Knock others into moving.<br>- **Barn Shuffle**: everyone swaps places.<br>- **Dinner Time**: the bell drags everyone into one pile.<br>- **King of the Hay**: hold the golden hay for an extra life and a crown.<br>- **Chicken Curse**: everyone is a chicken.<br>- Farm-specific: Lights Out, It's Raining Cows, Flood, Chicken Stampede.<br>Set to Off / Some / Lots in House Rules. |
-| Modes (7) | Free-for-all, Party Mix (a different mode every round), Teams, Barnyard Chaos (15 random rules), Golden Egg (keep-away), Barn Ball (soccer, Red Barn vs Blue Barn), Hot Potato (a ticking egg you pass by hitting) |
-| Farms (8 + 1) | The Barnyard (tractor), The Hayloft (droppable lantern, pits), The Pig Pen (mud, hose), Windmill Hill (sails, wind), The Duck Pond (swimming, sinking lily pads, a catfish), The County Fair (trampolines, bouncy castle, a prize wheel of bad ideas), Tornado Alley (a twister that flings everyone), Crop Circles (UFO abductions), plus the Barn Ball pitch |
+| Modes (7) | Free-for-all, Party Mix (a different mode every round), Teams, Barnyard Chaos (a modifier every round and more Happenings), Golden Egg (keep-away), Barn Ball (soccer, Red Barn vs Blue Barn), Hot Potato (a ticking egg you pass by hitting) |
+| Perk cards (15) | After each round the non-winners (the losing team, everyone on a draw) each pick one of three cards at the same time on their own controller. They stack for the match: Big Bones, Shrimpy, Springy Hooves, Beefcake, Second Wind, Hard Hat, Glider, Quarterback, Gassy, Porcupine, Chill Pill, Egg Layer, Speed Demon, Unbothered, Heavy Lander. House Rule: Off / Losers pick. |
+| Round modifiers (15) | Rolled per round in every mode (House Rule: Off / Some / Every round). On Some, round 1 and about a third of rounds are CLASSIC. The modifiers: Moon Pasture, Butter Floors, Heavy Hitters, One-Hit Wonders, Egg Rain, Tiny Tussle, Big Boys, Prop Storm, Junk Fight, Mirror Match, Hyper Hooves, Reverse Day, Bouncy Floors, Balloon Party, Hot Egg Hunt. |
+| Farms (14 + 1) | The Barnyard (tractor), The Hayloft (droppable lantern, pits), The Pig Pen (mud, hose), Windmill Hill (sails, wind), The Duck Pond (swimming, lily pads, a catfish), The County Fair (trampolines, a prize wheel of bad ideas), Tornado Alley (a twister), Crop Circles (UFO abductions), The Chicken Coop (tight perches, hens lay eggs), The Silo (vertical catwalks over pits, pouring grain), The Orchard (tree branches, a ditch, a beehive), The Hay Wagon (a moving wagon: duck branches, jump signs), The Frozen Pond (all ice, falling icicles), The Pumpkin Patch (giant pumpkins, swooping crows), plus the Barn Ball pitch |
 | Hats (18) | Cowboy, top hat, tiny hat, party hat, crown, flower crown, beanie, propeller cap, chef, viking, pirate, bucket hat, big bow, traffic cone, halo, straw hat, sombrero, pool float. Big hits knock them off. |
 | Junk (17) | Haybale, pitchfork, milk pail, egg, pumpkin, beehive, horseshoe, rubber chicken (confuses), banana peel (trap), watermelon (seed burst), bowling ball (STRIKE), balloon (float), air horn (usable), firework, hot egg (timed bomb), golden egg, barn ball |
 | Systems | Knockback plus rattle (hits taken make you fly further; a full meter makes you dizzy and grabbable), catches, team slaps, slime, confusion, sleep, stink, swimming, bounce pads, sudden death, KO credit, awards, lifetime Barn Records |
@@ -98,7 +102,7 @@ Size on 2026-09-29:
 Checked on 2026-09-28 and 2026-09-29 by running the game, not by reading code:
 
 - **Every system in real matches.**
-  - Headless 4-CPU matches (`--autotest=sim`) ran across all 8 farms, all 7 modes, the modifiers and all 18 animals, with no script errors.
+  - Headless 4-CPU matches (`--autotest=sim`) ran across all 14 farms, all 7 modes, the modifiers and all 18 animals, with no script errors.
   - Every signature move was used by CPUs and logged in the sim report.
   - All nine Happenings were forced one at a time (`--event=`) and logged: warnings, starts, catches and crownings.
 - **Balance.** Batches of 96 to 160 CPU matches through `tools/sim_batch.py`, and several tuning passes. Numbers are in `docs/design.md`.

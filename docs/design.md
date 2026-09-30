@@ -1,6 +1,6 @@
 # Barnyard Baash: design
 
-This describes the game as built on 2026-09-29 (v0.10.0, "Barnyard Happenings", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
+This describes the game as built on 2026-09-29 (v0.11.0, "Rounds", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
 
 Every number that decides feel lives in these places:
 - `src/fighter/animals.gd`
@@ -20,6 +20,12 @@ A match is a series of short rounds on rotating farms, and the first to win N ro
 - holding the golden egg the longest;
 - scoring goals;
 - not holding the hot egg when it goes off.
+
+The loop is Duck Game / Stick Fight / ROUNDS, not Smash:
+- Every round is a new farm (14 of them, rotated without repeats).
+- Most rounds roll a round modifier (moon gravity, butter floors, one-hit wonders...). About a third are CLASSIC, and round 1 always is.
+- Rounds are one life and 20 to 30 seconds, with about 7 seconds of downtime in between.
+- After each round the losers pick a **perk card**, ROUNDS style. Perks stack for the rest of the match, so the pack catches up to whoever is winning.
 
 There are four buttons. The comedy comes from:
 - physics and farm junk;
@@ -98,7 +104,7 @@ Input is polled per device (never InputMap), so four controllers never cross-fir
     - You can't be put back to sleep for 3 s.
   - **Stinky** (inside a skunk cloud, lingers 1.4 s): 0.7x run speed, rattle climbs 0.9 a second, and you cough. The skunk takes KO credit.
   - **Playing dead** (possum): hits from an animal within 64 px trigger SURPRISE, which launches the attacker (kb 460). An animal that stands on her for 0.45 s triggers it too. Junk bounces off, and she sheds rattle while lying there.
-  - **Planted** (donkey): armored. Every hit absorbed adds 55 to the buck, up to 4 hits.
+  - **Planted** (donkey): armored. Every hit absorbed adds 55 to the buck, up to 3 hits.
   - **Crowned** (King of the Hay): 0.85x knockback taken for the rest of the round.
   - A KO clears every status except the crown, which lasts the round.
 - **Hats** fly off on launches above 520 px/s and tumble away. You get your hat back when you respawn.
@@ -147,11 +153,11 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 |---|---|---|---|---|---|---|
 | Personality | Sleepy, secretly ruthless | Polite, lethal to stand near | Drama queen | Good boy, bad ideas | Will not move | A bowling ball with opinions |
 | Hurtbox (px) | 20x17 | 19x13 | 21x14 | 18x15 | 21x19 | 14x11 |
-| Weight | 1.18 | 0.95 | 0.90 | 1.08 | 1.20 | 0.74 |
+| Weight | 1.18 | 0.95 | 0.90 | 1.08 | 1.15 | 0.74 |
 | Run speed | 104 | 116 | 114 | 126 | 104 | 120 |
 | Jump speed / air jumps | 296 / 1 | 300 / 1 | 300 / 1 | 306 / 1 | 300 / 1 | 318 / 1 |
 | Light (kb) | 205 | 180 | 185 | 210 | 200 | 175 |
-| Heavy | Lullaby: everyone within 64 px (90 charged) falls asleep for 1.5 to 2.4 s; 3.5 s cooldown | Stink bomb: a puff (kb 170) and a green cloud (30 to 46 px, 4 to 5.5 s); 3 s cooldown | Hold to play dead (up to 2.2 s); poked = SURPRISE (kb 460); 2.5 s cooldown after a surprise | Dig for 0.4 to 0.7 s (dirt kicks behind, kb 150), then a random prop comes up in the dog's mouth, ready to throw (or pops out if its mouth is full); charged digs find rarer junk (bowling ball, firework, air horn, hot egg); at most 2 dug props alive | Hold to plant: armored for up to 1.3 s, then a double buck both ways (kb 400 + 55 per hit absorbed, up to 4) | Hold to roll: a spiky ball at 340 px/s for up to 1.6 s (at least 0.25 s); let go to uncurl. Bounces off walls, happily rolls off ledges, jump to hop (kb 400) |
+| Heavy | Lullaby: everyone within 64 px (90 charged) falls asleep for 1.5 to 2.4 s; 3.5 s cooldown | Stink bomb: a puff (kb 170) and a green cloud (30 to 46 px, 4 to 5.5 s); 3 s cooldown | Hold to play dead (up to 2.2 s); poked = SURPRISE (kb 460); 2.5 s cooldown after a surprise | Dig for 0.4 to 0.7 s (dirt kicks behind, kb 150), then a random prop comes up in the dog's mouth, ready to throw (or pops out if its mouth is full); charged digs find rarer junk (bowling ball, firework, air horn, hot egg); at most 2 dug props alive | Hold to plant: armored for up to 1.3 s, then a double buck both ways (kb 400 + 55 per hit absorbed, up to 3) | Hold to roll: a spiky ball at 340 px/s for up to 1.6 s (at least 0.25 s); let go to uncurl. Bounces off walls, happily rolls off ledges, jump to hop (kb 400) |
 | Air heavy | Wool cloud: float down slowly for 1.6 s (once per jump) | Fart jet: rockets up, leaves a small cloud, spikes anyone below (kb 280) | Dead drop: stiff as a plank, spikes (kb 380) | Fetch dive: catches any junk it touches, else spikes (kb 410) | Bucking bronco: kicks front and back (kb 420) | Spike bomb: drops, bounces off whoever it hits (kb 380) |
 | Passive | Thrown junk hits 25% softer | Immune to stink | Throws junk 1.2x harder | Catch window 0.4 s | 12% less knockback while standing still | Spiky: grabbing it hurts |
 
@@ -184,6 +190,8 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 
 ## Farms (480x270, single screen)
 
+Fourteen farms plus the Barn Ball pitch. The first eight carry a signature hazard. The six added in v0.11 are built more like Duck Game / Stick Fight maps: the layout is the point, with one light twist each.
+
 | Farm | Layout | Hazard |
 |---|---|---|
 | The Barnyard | Wide grass floor, three wooden platforms, open sides | Every 20-26 s a tractor crosses the ground floor, after a honk and an arrow (kb 560). Every 15-19 s the silo sprays slippery grain onto the right platform. |
@@ -194,6 +202,12 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | The County Fair | Midway ground, two trampolines (440 up), a bouncy castle (320 up), booth roofs | Every 20-26 s the prize wheel spins and applies one of 8 rules for a while: moon jump, turbo, big, shrink, prize rain, butter, reversed controls, balloons. |
 | Tornado Alley | A farmhouse, a fence and a water tower in a storm, with rain and lightning | Every 20-26 s a twister crawls across the stage. It sucks up animals and junk, spins them skyward and flings them. |
 | Crop Circles | A wheat field at night with hay bales and wooden platforms | Every 15-20 s a UFO picks a victim, tracks them and turns on its beam. If it pulls you all the way up, you're ABDUCTED (a hazard KO). The beam cancels gravity, so moving sideways out of it escapes. |
+| The Chicken Coop | Tight plank floor, two nesting-box ledges, four stacked perches; close quarters | Every 6-9 s a hen in a nesting box lays an egg into the fight (at most 4 eggs out) |
+| The Silo | Inside a silo: a grain pile between two deadly pits, eight catwalk ledges up the walls; a vertical map | Every 12-16 s one of three roof hatches clanks open (1.2 s warning) and pours grain for 2.6 s. The column shoves anyone under it downward, and the ledges it hits go slippery for 7 s. |
+| The Orchard | Two grassy banks around a deadly ditch, two apple trees whose branches are ledges, a plank hung on ropes | A beehive swings over the ditch. Two hits drop it, and it bursts into a swarm that chases everyone except whoever hit it. It grows back after 16 s. |
+| The Hay Wagon | A moving wagon bed with two hay bales and three boards; the road is not ground, so fall off and you are left behind; the roadside scrolls past | Every 6.5-9.5 s (1.3 s warning, "DUCK!" or "JUMP!") a low branch sweeps across the top board, or a signpost sweeps across the bed and bales (kb 430). Stay low for branches; jump signs. |
+| The Frozen Pond | A pond frozen solid, snowbanks at the ends, two icy ledges and three wooden ones; snow falling | The ice and the icy ledges are slippery for all but the goat. Every 9-13 s, 2 or 3 icicles glint at the top for a second, then drop (kb 360); one is aimed at an animal. |
+| The Pumpkin Patch | Night field under a harvest moon, two giant pumpkins to stand on, the scarecrow's crossbar, two fence ledges | Every 10-14 s (1.2 s "CAW!" warning) a line of five crows swoops across, along the ground (jump) or across the high ledges (get down), with kb 260 each |
 | The Pitch | A flat field with a goal at each end | Barn Ball only; no hazard |
 
 ## Modes and rules
@@ -201,17 +215,26 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 - **Free-for-all.** Last animal standing.
 - **Party Mix.** Every round picks one of Free-for-all, Barnyard Chaos, Golden Egg or Hot Potato, never the same twice in a row. The mode banner and MC Hayseed's intro play every round.
 - **Teams.** Red Barn vs Blue Barn. Your own attacks never hit teammates, but thrown junk and hazards do.
-- **Barnyard Chaos.** Free-for-all with a random rule every round, never the same one twice in a row. The 15 rules:
+- **Barnyard Chaos.** Free-for-all where every round rolls a modifier, and the Happenings come at the Lots rate.
+
+**Round modifiers** (House Rule "ROUND MODIFIERS", default Some):
+- They apply in every mode.
+- On Some, round 1 is always CLASSIC and later rounds are classic 35% of the time.
+- On Every round (and in Chaos) every round rolls one.
+- A modifier never repeats back to back, and junk modifiers are skipped in modes without junk (Barn Ball).
+- The round intro shows the farm, then the party mode when it changes, then the modifier card (or CLASSIC ROUND) with its own sting.
+
+The 15 modifiers:
   - Moon Pasture: gravity 0.55.
   - Butter Floors: every floor is slippery.
   - Heavy Hitters: knockback 1.4x.
+  - One-Hit Wonders: knockback 2.1x.
   - Egg Rain.
   - Tiny Tussle: size 0.72, lighter.
   - Big Boys: size 1.3, heavier.
   - Prop Storm: junk every 1.4 s, 11 max.
-  - Stampede: hazards 2.2x as often.
+  - Junk Fight: attacks shove at 0.35x, thrown junk hits 2x, junk every 1.2 s.
   - Mirror Match: everyone is the same animal.
-  - Dizzy Days: rattle 2x.
   - Hyper Hooves: game speed 1.25x.
   - Reverse Day: controls swapped.
   - Bouncy Floors: every floor is a trampoline.
@@ -232,10 +255,52 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | Round timer | off / 60 / 90 / 120 | 60 |
 | Farm junk | off / some / lots / chaos | |
 | Hazards | on / off | on |
+| Round modifiers | off / some / every round | some |
+| Perk cards | off / losers pick | losers pick |
 | Party events (Barnyard Happenings) | off / some / lots | some |
 | CPU skill | easy / normal / hard | |
 
 Saves from before v0.10 that still hold the old untouched defaults (3 rounds, 2 lives) move to 5 rounds and 1 life once. Any other saved choice is kept.
+
+## Perk cards (ROUNDS style)
+
+`src/core/perks.gd` holds the deck. `src/ui/perk_picker.gd` runs the pick between rounds.
+
+**Who picks.** After every round that doesn't end the match, everyone who didn't win picks at the same time: all the non-winners in free-for-all, the losing team in Teams and Barn Ball, and everybody on a draw.
+
+**How picking works.**
+- Each picker gets 3 different cards and uses their own controller (up/down/left/right, then confirm). The round winner's row reads WON THE ROUND.
+- CPUs pick at random after a 0.6 to 1.6 s think. After 10 s everyone left gets their highlighted card, and play resumes 0.9 s after the last pick.
+
+**Stacking.**
+- Perks last the rest of the match and show as small icons above each player card, and on the results podium.
+- Beefcake stacks. Every other card is offered once. Second Wind stacked too in the first test, but it stretched rounds from 27 s to 34 s on average, so it became one-time.
+- Big Bones and Shrimpy exclude each other.
+
+House Rule "PERK CARDS": Off / Losers pick (default).
+
+| Card | Effect |
+|---|---|
+| Big Bones | size 1.2x, weight 1.25x |
+| Shrimpy | size 0.82x, run 1.12x, weight 0.92x |
+| Springy Hooves | jumps 1.15x, one extra air jump |
+| Beefcake | your attacks launch 1.2x (stacks) |
+| Second Wind | +1 life every round in modes with lives |
+| Hard Hat | the first heavy or big (300+) hit each life does nothing ("CLONK!") |
+| Glider | hold jump to glide (like the chicken) |
+| Quarterback | throws 1.35x, catch window doubled |
+| Gassy | getting hit releases a small stink cloud (1.5 s cooldown) |
+| Porcupine | an animal that hits you from within 44 px gets poked back (kb 200) |
+| Chill Pill | rattle builds at half speed |
+| Egg Layer | lays an egg every 7 s (at most 2 of yours out) |
+| Speed Demon | run 1.2x |
+| Unbothered | immune to slime, stink, confusion (and Reverse Day) and the lullaby |
+| Heavy Lander | landing faster than 300 px/s makes a small shockwave (kb 220) |
+
+**Round flow.**
+- The countdown runs 3-2-1-BAASH in 2.35 s.
+- The round-over beat lasts 2.1 s.
+- The scoreboard lasts 2.8 s, and can be skipped after 0.7 s.
 
 **Sudden death** starts when the timer runs out. Knockback goes to 1.5x, junk drops every 1.8 s, and everyone's rattle is set to half. Golden Egg and Barn Ball use their own tie-breaks instead.
 
@@ -273,10 +338,10 @@ Every farm uses the global pool plus its own extras. The farmer and each farm's 
 | Dinner Time | everywhere | 1.0 s: the bell rings | For 3.2 s everyone and all loose junk is pulled toward the bell: one big pile-up. |
 | King of the Hay | everywhere except the pitch | 1.2 s | A golden hay mat appears on a platform, never on a trampoline or the bouncy castle. Whoever stands on it longest in 8 s (at least 1 s) gets the crown and +1 life, or just the crown in modes without lives. |
 | Chicken Curse | everywhere | 1.2 s | Everyone (not already a chicken) becomes a chicken for 8 s, keeping their scarf and hat. |
-| Lights Out | Hayloft, County Fair, Tornado Alley, Crop Circles | 0.9 s: flicker | 7 s of darkness except a stepped pool of light around each animal, with glowing eyes. |
-| It's Raining Cows | Windmill Hill, Tornado Alley, Crop Circles | 1.2 s: moo and a falling whistle | For 5 s a cow drops every 0.45 to 0.75 s, half of them aimed near an animal. A shadow grows for 0.9 s first, and the landing launches anyone under it (kb 480). |
-| Flood | Barnyard, Pig Pen, Duck Pond | 1.0 s | Water rises over the main floor for 8.5 s and everyone swims. |
-| Chicken Stampede | Barnyard, Pig Pen, County Fair | 1.4 s: arrows | 16 chickens charge across the ground floor. Jump, or get bumped (kb 250) by each one. |
+| Lights Out | Hayloft, County Fair, Tornado Alley, Crop Circles, Chicken Coop, Silo, Frozen Pond, Pumpkin Patch | 0.9 s: flicker | 7 s of darkness except a stepped pool of light around each animal, with glowing eyes. |
+| It's Raining Cows | Windmill Hill, Tornado Alley, Crop Circles, Silo, Orchard, Hay Wagon, Pumpkin Patch | 1.2 s: moo and a falling whistle | For 5 s a cow drops every 0.45 to 0.75 s, half of them aimed near an animal. A shadow grows for 0.9 s first, and the landing launches anyone under it (kb 480). |
+| Flood | Barnyard, Pig Pen, Duck Pond, Orchard | 1.0 s | Water rises over the main floor for 8.5 s and everyone swims. |
+| Chicken Stampede | Barnyard, Pig Pen, County Fair, Chicken Coop, Frozen Pond | 1.4 s: arrows | 16 chickens charge across the ground floor. Jump, or get bumped (kb 250) by each one. |
 
 ## MC Hayseed
 
@@ -332,40 +397,27 @@ Easy, normal and hard differ in reaction time (0.34, 0.2, 0.09 s), attack cooldo
 
 ## Balance, as measured
 
-These are CPU-vs-CPU numbers at normal skill, taken on 2026-09-29. Each batch was:
-- 160 matches, 4 random animals from 18;
-- free-for-all, default rules (1 life, first to 5, a 60 s timer, party events on Some);
-- random farms.
+These are CPU-vs-CPU numbers at normal skill. The fair share in a 4-animal round is 25%, and batch noise is about ±6 points per animal.
 
-The fair share in a 4-animal round is 25%, and each animal appears in about 160 to 245 rounds per batch.
+Current conditions (v0.11, 2026-09-29):
+- 160 matches, 4 random animals from 18;
+- free-for-all with default rules: 1 life, first to 5, a 60 s timer;
+- round modifiers and Happenings on Some, perk cards on;
+- all 14 farms at random.
 
 | Round win rate | Cow | Ram | Horse | Chicken | Pig | Goat | Goose | Llama | Bunny | Frog | Turkey | Cat | Sheep | Skunk | Possum | Dog | Donkey | Hedgehog |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v0.10 first batch (seed 9500) | 22% | 26% | 21% | (63%, a counting bug) | 25% | 20% | 20% | 22% | 23% | 21% | 25% | 23% | 20% | 26% | 31% | 12% | 44% | 15% |
-| Pass 5 (seed 9600) | 23% | 29% | 21% | 23% | 31% | 20% | 29% | 20% | 30% | 21% | 28% | 28% | 15% | 24% | 33% | 18% | 33% | 23% |
-| Pass 6, current (seed 9700, 914 rounds) | 31% | 28% | 23% | 28% | 28% | 22% | 26% | 20% | 21% | 22% | 31% | 26% | 22% | 24% | 27% | 19% | 32% | 17% |
+| v0.11, with perk cards (seed 10200, 899 rounds) | 26% | 24% | 32% | 21% | 27% | 24% | 25% | 17% | 22% | 20% | 27% | 23% | 20% | 26% | 28% | 19% | 34% | 26% |
 
-- **The counting bug.** Rounds that ended during a Chicken Curse credited the win to "chicken" (the cursed body) instead of the player's animal. The round log now uses the player's pick.
-- **Pass 5.**
-  - Donkey: buck from 470 + 70/hit to 420 + 55/hit, plant up to 1.3 s, weight 1.3 to 1.24, standing-still resistance 20% to 12%.
-  - Dog: a dug prop comes up in its mouth, dig 0.1 s faster, light 200 to 210, fetch dive 380 to 410, weight 1.0 to 1.05, and the CPU digs more.
-  - Hedgehog: the roll is hold-to-roll (let go to stop) and the CPU lets go before ledges. Its self-KOs fell from 32% of its falls to 25% and then 19% in the next two batches.
-  - Possum: counter 540 to 500.
-- **Pass 6.**
-  - Sheep: lullaby radius 56 to 64, sleep 1.3 to 1.5 s base, cooldown 4 to 3.5 s, light 195 to 205, weight 1.12 to 1.18.
-  - Possum: counter 500 to 460, sniff trigger 0.3 to 0.45 s.
-  - Donkey: buck base 420 to 400, weight 1.24 to 1.2.
-  - Dog: weight 1.05 to 1.08.
-  - Also fixed a script error when a possum's SURPRISE interrupts a donkey mid-buck.
-- **Noise.** It is about ±6 points per animal at this sample size; the cow moved 23% to 31% with no change. Across the last two batches:
-  - The donkey (33%, 32%) is consistently high.
-  - The dog (18%, 19%) is consistently low.
-  - These are the first candidates for the next pass, ideally informed by humans.
+- **The donkey is the one to watch.** It swings the most between batches: 33.5% at v0.11 without perks, 23% with perks (seed 10100), 34% here. It is the first candidate for a nerf if humans agree.
+- **Low end.** The dog and the llama sit at 17 to 19% across batches.
+- **Perk cards lengthen rounds.** They make the losers tankier, so rounds average about 33 s against 27 s without them. Second Wind was made one-time after the first perk batch (34 s average) for this reason.
+- **Average round length by farm:** Tornado 24 s, Windmill 24 s, Barnyard 27 s, Hayloft 28 s, Pig Pen 31 s, Fair 32 s, Crop Circles 34 s, Hay Wagon 34 s, Frozen Pond 35 s, Chicken Coop 36 s, Silo 36 s, Orchard 37 s, Duck Pond 38 s, Pumpkin Patch 45 s. The Pumpkin Patch is the slowest farm in every batch, even after its floor was narrowed.
 - **History.**
-  - Before the weight^0.65 curve (dividing knockback by raw weight), the bunny won 5% of rounds and the cow 44%.
-  - In v0.9 (12 animals, 2 lives, first to 3) the spread was 14% to 35%.
-- **Average round length by farm (pass 6, 1 life):** Windmill 18 s, Barnyard 20 s, Tornado 20 s, Hayloft 23 s, Fair 26 s, Crop Circles 29 s, Pig Pen 32 s, Duck Pond 33 s. v0.9 rounds with 2 lives averaged 36 to 61 s: this is the Stick Fight pacing Joel asked for.
-- **Self-KOs** are 14% of falls. The cat, frog and hedgehog self-KO the most.
+  - In v0.10 (8 farms, no modifiers, no perks) the spread was 17% to 32%.
+  - In v0.9 (12 animals, 2 lives, first to 3) it was 14% to 35%.
+  - Before the weight^0.65 curve, the bunny won 5% of rounds and the cow 44%.
+- **Self-KOs** are about 11% of falls.
 
 These numbers measure how well the CPU plays each animal as much as the animal itself. Human playtests should decide the next pass.
 
@@ -471,6 +523,14 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | The farmer catches at most two animals per freeze | No cap, which let one freeze end a 1-life round outright (3 of 4 caught in a test) |
 | 2026-09-29 | Party Mix mode | Chaos as the only rule-changing mode |
 | 2026-09-29 | Final-KO slow-motion zoom, and screen shake wired to the camera | No match-point moment; shake computed but never applied |
+| 2026-09-29 | Joel: "like duck game or stick fight... 10-15 different maps, and then like 10 different modifiers, and then a chance for no modifier... feels more like Rounds" | |
+| 2026-09-29 | 14 farms; six new ones are layout-first maps with one light twist | Eight farms, each built around a big hazard |
+| 2026-09-29 | Round modifiers on by default in every mode (35% classic, round 1 classic) | Modifiers only in Barnyard Chaos |
+| 2026-09-29 | Modifier list: added One-Hit Wonders and Junk Fight; cut Stampede (hazards 2.2x) and Dizzy Days (rattle 2x) as invisible | 15 rules, two of which players could not see |
+| 2026-09-29 | Faster round flow: 2.35 s countdown, 2.1 s round-over, 2.8 s scoreboard | 3.1 s, 2.6 s and 3.6 s |
+| 2026-09-29 | Joel: "add the ROUNDS style perk cards for the loser/losing team" | |
+| 2026-09-29 | Every non-winner picks at once, each on their own controller, 10 s clock | Only the last-place animal picks, which would leave most players with nothing to do between rounds |
+| 2026-09-29 | Normal and hard CPUs compensate for flipped controls | CPUs sprinting off the edge on Reverse Day (rounds ended in about 3 s) |
 
 ## Not built, or next
 
@@ -482,5 +542,6 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - `2026-09-29-gameplay\clip_fair.mp4` (v0.9, County Fair, the new animals in hats, 43 s);
   - `2026-09-29-happenings\clip_freeze.mp4` (v0.10, 17 s: lullaby, buck, FREEZE, a catch, the final zoom) and `clip_happenings.mp4` (58 s, Tornado Alley with events on Lots).
 - **More Happenings.** Candidates: a hailstorm, a haunted scarecrow, a mole whack-a-mole floor, the farmer's dog chasing whoever leads.
+- **More perk cards,** and rare "cursed" cards that are good and bad at once.
 - **Input.** Controller glyphs for PlayStation and Switch pads (the prompts show Xbox letters), and remappable keys.
 - **Out of scope:** online play, unlocks and replays.

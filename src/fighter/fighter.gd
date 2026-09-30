@@ -143,6 +143,29 @@ var crowned := false
 ## Chicken Curse: the real animal while polymorphed.
 var _orig_def: AnimalDef = null
 var _orig_skin := 0
+## ROUNDS-style perk cards this animal holds for the match (see Perks).
+var perks: Array = []
+var perk_power := 1.0
+var perk_weight := 1.0
+var perk_speed := 1.0
+var perk_jump := 1.0
+var perk_air := 0
+var perk_throw := 1.0
+var perk_catch := 1.0
+var perk_rattle := 1.0
+var perk_glide := false
+var perk_hardhat := false
+var perk_gassy := false
+var perk_thorns := false
+var perk_eggs := false
+var perk_unbothered := false
+var perk_quake := false
+var _hat_ready := true
+var _gas_cd := 0.0
+var _thorn_cd := 0.0
+var _egg_t := 6.0
+var _quake_cd := 0.0
+var _laid: Array = []
 
 const DIG_COMMON := {&"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1}
 const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1}
@@ -174,7 +197,53 @@ func setup(p_slot: int, p_def: AnimalDef, p_skin: int, p_device: String, p_team:
 	visual = FighterVisual.new()
 	add_child(visual)
 	visual.setup(self)
-	air_jumps_left = def.air_jumps
+	air_jumps_left = max_air_jumps()
+
+
+## Apply the match's perk cards. Called once when the fighter is spawned for a round.
+func apply_perks(list: Array) -> void:
+	perks = list.duplicate()
+	for id: StringName in perks:
+		match id:
+			&"big_bones":
+				base_size *= 1.2
+				perk_weight *= 1.25
+			&"shrimpy":
+				base_size *= 0.82
+				perk_speed *= 1.12
+				perk_weight *= 0.92
+			&"springy":
+				perk_jump *= 1.15
+				perk_air += 1
+			&"beefcake":
+				perk_power *= 1.2
+			&"hard_hat":
+				perk_hardhat = true
+			&"glider":
+				perk_glide = true
+			&"quarterback":
+				perk_throw *= 1.35
+				perk_catch *= 2.0
+			&"gassy":
+				perk_gassy = true
+			&"porcupine":
+				perk_thorns = true
+			&"chill_pill":
+				perk_rattle *= 0.5
+			&"egg_layer":
+				perk_eggs = true
+			&"speed_demon":
+				perk_speed *= 1.2
+			&"unbothered":
+				perk_unbothered = true
+			&"heavy_lander":
+				perk_quake = true
+	set_size_mult(base_size)
+	air_jumps_left = max_air_jumps()
+
+
+func max_air_jumps() -> int:
+	return def.air_jumps + perk_air
 
 
 ## Chicken Curse and friends: become another animal until unpolymorph().
@@ -204,7 +273,7 @@ func unpolymorph() -> void:
 
 func _rebuild_body() -> void:
 	set_size_mult(base_size)
-	air_jumps_left = def.air_jumps
+	air_jumps_left = max_air_jumps()
 	var was_lost := visual.hat_lost
 	visual.queue_free()
 	visual = FighterVisual.new()
@@ -241,7 +310,7 @@ func center() -> Vector2:
 
 
 func weight() -> float:
-	var w: float = def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult)
+	var w: float = def.weight * arena.weight_mult * (0.85 + 0.15 * size_mult) * perk_weight
 	if puff_t > 0.0:
 		w *= 1.25
 	return w
@@ -311,7 +380,7 @@ func _read_input(delta: float) -> void:
 		inp.copy_from(Controls.frame(device))
 	else:
 		inp.clear()
-	if confused_t > 0.0:
+	if confused_t > 0.0 and not perk_unbothered:
 		inp.move.x = -inp.move.x
 
 
@@ -327,6 +396,18 @@ func _timers(delta: float) -> void:
 	puff_cool = maxf(0.0, puff_cool - delta)
 	sleep_immune = maxf(0.0, sleep_immune - delta)
 	ability_cool = maxf(0.0, ability_cool - delta)
+	_gas_cd = maxf(0.0, _gas_cd - delta)
+	_thorn_cd = maxf(0.0, _thorn_cd - delta)
+	_quake_cd = maxf(0.0, _quake_cd - delta)
+	if perk_unbothered:
+		slimed_t = 0.0
+		confused_t = 0.0
+		stinky_t = 0.0
+	if perk_eggs and st == St.NORMAL and arena.fighting:
+		_egg_t -= delta
+		if _egg_t <= 0.0:
+			_egg_t = 7.0
+			_lay_egg()
 	surprise_t = maxf(0.0, surprise_t - delta)
 	_hop_cool = maxf(0.0, _hop_cool - delta)
 	if float_t > 0.0:
@@ -361,7 +442,7 @@ func _tick_spawn(delta: float) -> void:
 	if go:
 		st = St.NORMAL
 		invuln = SPAWN_INVULN
-		air_jumps_left = def.air_jumps
+		air_jumps_left = max_air_jumps()
 		if inp.pressed[InputFrame.JUMP]:
 			jump_buf = JUMP_BUFFER
 
@@ -392,7 +473,7 @@ func _update_wall(on_floor: bool) -> void:
 	if toward != 0 and int(signf(inp.move.x)) == toward and velocity.y > -80.0:
 		wall_dir = toward
 		facing = -toward
-		air_jumps_left = def.air_jumps
+		air_jumps_left = max_air_jumps()
 
 
 func _horizontal(delta: float, control: float, can_turn: bool) -> void:
@@ -410,7 +491,7 @@ func _horizontal(delta: float, control: float, can_turn: bool) -> void:
 	if in_water:
 		speed *= 1.25 if def.swimmer else 0.65
 		accel *= 0.7
-	speed *= speed_bonus
+	speed *= speed_bonus * perk_speed
 	if stinky_t > 0.0:
 		speed *= 0.7
 	if held_fighter != null:
@@ -444,7 +525,7 @@ func _gravity(delta: float, g_scale: float) -> void:
 	var max_fall: float = def.fall_speed * sqrt(arena.gravity_mult)
 	if fast_falling and (st == St.NORMAL or st == St.ATTACK):
 		max_fall = def.fast_fall_speed
-	elif def.glide and st == St.NORMAL and inp.held[InputFrame.JUMP] and velocity.y > 0.0:
+	elif (def.glide or perk_glide) and st == St.NORMAL and inp.held[InputFrame.JUMP] and velocity.y > 0.0:
 		max_fall = def.glide_speed
 	if wall_dir != 0:
 		max_fall = 40.0
@@ -463,7 +544,7 @@ func _gravity(delta: float, g_scale: float) -> void:
 
 func _jump_logic(delta: float, on_floor: bool) -> void:
 	if in_water:
-		air_jumps_left = def.air_jumps
+		air_jumps_left = max_air_jumps()
 		if inp.pressed[InputFrame.JUMP]:
 			velocity.y = -250.0 if def.swimmer else -205.0
 			Audio.sfx("swim", -6.0)
@@ -472,7 +553,7 @@ func _jump_logic(delta: float, on_floor: bool) -> void:
 		return
 	if on_floor:
 		coyote = COYOTE
-		air_jumps_left = def.air_jumps
+		air_jumps_left = max_air_jumps()
 		air_special_used = false
 		fast_falling = false
 	else:
@@ -503,7 +584,7 @@ func _jump_logic(delta: float, on_floor: bool) -> void:
 
 
 func _do_jump(v: float, air: bool) -> void:
-	velocity.y = v
+	velocity.y = v * perk_jump
 	jump_buf = 0.0
 	coyote = 0.0
 	jump_cut_ok = true
@@ -653,7 +734,7 @@ func aim_dir() -> Vector2:
 
 func _throw(charge: float) -> void:
 	var dir := aim_dir()
-	var spd := lerpf(THROW_MIN, THROW_MAX, clampf(charge, 0.0, 1.0)) * def.throw_mult
+	var spd := lerpf(THROW_MIN, THROW_MAX, clampf(charge, 0.0, 1.0)) * def.throw_mult * perk_throw
 	grab_charging = false
 	grab_charge = 0.0
 	if held_prop != null:
@@ -684,7 +765,7 @@ func can_catch() -> bool:
 		return false
 	if st != St.NORMAL and st != St.ATTACK:
 		return false
-	return arena.time - grab_press_time < def.catch_window
+	return arena.time - grab_press_time < def.catch_window * perk_catch
 
 
 func catch_prop(p: Prop) -> void:
@@ -804,6 +885,9 @@ func _tick_dizzy(delta: float) -> void:
 ## Put to sleep by a lullaby. Sleeping animals are grabbable like dizzy ones.
 func fall_asleep(dur: float, by_slot: int) -> bool:
 	if st == St.KO or st == St.HELD or st == St.SPAWN or st == St.THROWN or invuln > 0.0 or burrowed or playing_dead or sleep_immune > 0.0:
+		return false
+	if perk_unbothered:
+		arena.fx.text_pop(center() + Vector2(0, -16), "NAH.", Const.CREAM)
 		return false
 	_cancel_all()
 	st = St.DIZZY
@@ -1322,7 +1406,7 @@ func _dig_up() -> void:
 func _buck() -> void:
 	planted = false
 	armor = false
-	var kb := 400.0 + 55.0 * float(mini(_absorbed, 4))
+	var kb := 400.0 + 55.0 * float(mini(_absorbed, 3))
 	var landed := 0
 	for side: float in [float(facing), -float(facing)]:
 		var r := Rect2(global_position + Vector2(side * 18.0 - 13.0, -19.0), Vector2(26.0, 18.0))
@@ -1346,6 +1430,19 @@ func _buck() -> void:
 	# a possum's SURPRISE can knock the donkey out of its own buck
 	if st == St.ATTACK and not move.is_empty():
 		_end_active()
+
+
+func _lay_egg() -> void:
+	if arena.mode != null and not arena.mode.allow_props():
+		return
+	_laid = _laid.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+	if _laid.size() >= 2:
+		return
+	var e := arena.spawn_prop(&"egg", global_position + Vector2(-facing * 8.0, -8.0))
+	e.linear_velocity = Vector2(-facing * 40.0, -60.0)
+	_laid.append(e)
+	Audio.voice("chicken_cluck", -12.0, randf_range(1.0, 1.3))
+	arena.fx.feathers(global_position + Vector2(0, -6), 2)
 
 
 func _pricked_by(f: Fighter) -> void:
@@ -1484,7 +1581,7 @@ func _check_hitboxes() -> void:
 		var group := int(h["group"])
 		var done: Array = hit_groups.get(group, [])
 		var dir := _kb_dir(h)
-		var kb := float(h["kb"]) * (1.0 + CHARGE_KB * charge_pct)
+		var kb := float(h["kb"]) * (1.0 + CHARGE_KB * charge_pct) * perk_power
 		for f in arena.fighters:
 			if f == self or f in done or not f.hittable_by(slot):
 				continue
@@ -1566,7 +1663,7 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		Game.stat_add(partner, "team_slaps")
 		Game.stat_add(attacker_slot, "team_slaps")
 		arena.fx.text_pop(center() + Vector2(0, -20), "TEAM SLAP!", Const.GOLD)
-	rattle = minf(rattle + rattle_add * arena.rattle_mult, RATTLE_MAX)
+	rattle = minf(rattle + rattle_add * arena.rattle_mult * perk_rattle, RATTLE_MAX)
 	rattle_idle = 0.0
 	if rattle >= RATTLE_MAX - 0.01 and st != St.DIZZY:
 		dizzy_pending = true
@@ -1587,8 +1684,18 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		else:
 			arena.fx.text_pop(center() + Vector2(0, -14), "ARMOR", Color("c8d0ff"))
 		return true
+	if perk_hardhat and _hat_ready and kind != &"hazard" and (heavy or kb >= 300.0):
+		_hat_ready = false
+		Juice.hitstop(0.05)
+		Audio.sfx("metal_clang", -2.0)
+		arena.fx.hit_spark(point, true, Const.GOLD)
+		arena.fx.text_pop(center() + Vector2(0, -20), "CLONK! HARD HAT!", Const.GOLD, true)
+		visual.squash(Vector2(1.15, 0.85), 0.03, 0.12)
+		return true
 	if kind == &"prop":
-		mult *= def.prop_kb_mult
+		mult *= def.prop_kb_mult * arena.prop_kb_mult
+	elif kind == &"attack":
+		mult *= arena.attack_kb_mult
 	if def.stubborn and _still_t > 0.4 and st == St.NORMAL:
 		mult *= 0.88
 	if crowned:
@@ -1634,6 +1741,19 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 	visual.squash(Vector2(1.3, 0.72), 0.04, 0.14)
 	visual.set_spin((16.0 if speed > 480.0 else 0.0) * signf(dir.x if dir.x != 0.0 else 1.0))
 	Events.fighter_hit.emit(self, attacker_slot, {"speed": speed, "heavy": heavy, "kind": kind, "partner": partner})
+	if perk_gassy and _gas_cd <= 0.0 and kind != &"hazard":
+		_gas_cd = 1.5
+		arena.spawn_stink(self, global_position + Vector2(0, -4), 22.0, 2.5)
+		Audio.sfx("fart", -6.0, randf_range(0.9, 1.2))
+		arena.fx.text_pop(center() + Vector2(0, 10), "PFFT!", Color("b8f07a"))
+	if perk_thorns and _thorn_cd <= 0.0 and kind == &"attack" and attacker_slot >= 0 and attacker_slot != slot:
+		var atk := arena.fighter_for_slot(attacker_slot)
+		if atk != null and atk.center().distance_to(center()) < 44.0:
+			_thorn_cd = 0.4
+			var away := Vector2(signf(atk.center().x - center().x), -0.7).normalized()
+			if away.x == 0.0:
+				away = Vector2(float(-facing), -0.7).normalized()
+			atk.receive_hit(slot, 200.0, away, 1, false, atk.center(), "spike_poke", 0.03)
 	if attacker_slot >= 0:
 		Game.stat_add(attacker_slot, "hits")
 		if heavy:
@@ -1708,8 +1828,9 @@ func respawn(at: Vector2) -> void:
 	dizzy_t = 0.0
 	invuln = SPAWN_INVULN
 	facing = 1 if at.x < Const.VIEW.x * 0.5 else -1
-	air_jumps_left = def.air_jumps
+	air_jumps_left = max_air_jumps()
 	last_attacker = -1
+	_hat_ready = true
 	_shape.set_deferred("disabled", false)
 	set_collision_mask_value(2, true)
 	drop_timer = 0.0
@@ -1754,13 +1875,17 @@ func _post_move(_delta: float) -> void:
 			Audio.sfx("trampoline_boing", -3.0)
 			visual.squash(Vector2(1.3, 0.7), 0.03, 0.2)
 			arena.stage.on_bounced(global_position)
-			air_jumps_left = def.air_jumps
+			air_jumps_left = max_air_jumps()
 			fast_falling = false
 	else:
 		_air_time += _delta
 	if on_floor and not was_on_floor:
 		var impact := _pre_vel.y
 		fast_falling = false
+		if perk_quake and impact > 300.0 and _quake_cd <= 0.0 and st == St.NORMAL:
+			_quake_cd = 0.8
+			arena.spawn_shockwaves(global_position, self, 220.0, 60.0, 0.18, 1.0)
+			Juice.shake(0.2)
 		if impact > 280.0:
 			Audio.sfx("land_heavy", -4.0)
 			arena.fx.dust(global_position, 5)

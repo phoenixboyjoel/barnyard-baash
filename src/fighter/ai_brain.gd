@@ -67,6 +67,9 @@ func think(f: Fighter, delta: float) -> InputFrame:
 				_move.x = 1.0 if f.global_position.x < 240.0 else -1.0
 		_:
 			_play(f, delta)
+	# REVERSE DAY and rubber chickens flip left and right; normal and hard CPUs cope
+	if f.confused_t > 0.0 and not f.perk_unbothered and level > 0:
+		_move.x = -_move.x
 	return _finalize()
 
 
@@ -361,6 +364,12 @@ func _danger(f: Fighter) -> int:
 	var st: Node = f.arena.stage
 	if level == 0 and rng.randf() < 0.5:
 		return 0
+	var sd: int = (st as Stage).ai_danger(f)
+	if sd == 2:
+		if f.is_on_floor():
+			_tap(InputFrame.JUMP)
+	elif sd != 0:
+		return sd
 	if st is StageBarnyard:
 		var sb := st as StageBarnyard
 		if (sb._tractor_warn >= 0.0 or f.arena.has_tractor()) and f.global_position.y > 200.0 and f.is_on_floor():
@@ -725,5 +734,5 @@ func _recover(f: Fighter) -> void:
 		return
 	if f.velocity.y > -30.0 and (below_top or far) and f.air_jumps_left > 0 and f.st == Fighter.St.NORMAL:
 		_tap(InputFrame.JUMP)
-	if f.def.glide or f.velocity.y < 0.0:
+	if f.def.glide or f.perk_glide or f.velocity.y < 0.0:
 		_hold(InputFrame.JUMP)

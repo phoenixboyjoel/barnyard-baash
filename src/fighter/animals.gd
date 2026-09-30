@@ -609,7 +609,7 @@ static func _donkey() -> AnimalDef:
 	d.tagline = "THE DONKEY"
 	d.blurb = "Will not move. Cannot be moved. Will kick."
 	d.body_size = Vector2(21, 19)
-	d.weight = 1.2
+	d.weight = 1.15
 	d.run_speed = 104.0
 	d.jump_v = -300.0
 	d.air_jump_v = -262.0

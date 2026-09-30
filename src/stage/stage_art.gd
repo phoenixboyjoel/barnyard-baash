@@ -45,6 +45,9 @@ static func _tile(canvas: CanvasItem, style: String, part: String, pos: Vector2,
 
 
 static func draw_block(canvas: CanvasItem, r: Rect2, style: String, one_way: bool) -> void:
+	# "none": the stage draws this block itself (the Pumpkin Patch's giant pumpkins)
+	if style == "none":
+		return
 	_load()
 	if _tiles != null and _index.has("%s_top" % style):
 		if one_way:

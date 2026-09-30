@@ -31,3 +31,5 @@ signal donkey_buck(donkey_slot: int, absorbed: int)
 ## Barnyard Happenings: phase is &"warn", &"start" or &"end"; data varies per event.
 signal happening(id: StringName, phase: StringName, data: Dictionary)
 signal final_ko(slot: int)
+signal perk_picked(slot: int, perk: StringName)
+signal perk_phase

@@ -151,6 +151,12 @@ func _draw() -> void:
 		TextDraw.centered(self, font, base.x, base.y + 24.0, Game.slot_name(s), 8, Game.slot_color(s).lightened(0.3))
 		var st: Dictionary = Game.stats[s]
 		TextDraw.centered(self, font, base.x, base.y + 33.0, "%d KO  %d FALL" % [int(st["kos"]), int(st["falls"])], 8, Color(Const.CREAM, 0.85))
+		# the perk cards this animal collected over the match
+		var owned: Array = Game.perks[s]
+		var per_row := 4
+		for k in mini(owned.size(), 8):
+			var ix := base.x - (mini(owned.size(), per_row) * 11.0) * 0.5 + (k % per_row) * 11.0
+			PerkPicker.draw_small_icon(self, owned[k], Vector2(ix, base.y + 38.0 + int(k / per_row) * 11.0))
 		if _is_winner(s):
 			var cy := base.y - (80.0 if i == 0 else 40.0) - absf(sin(_t * 5.0)) * 6.0
 			_crown(Vector2(base.x, cy))
