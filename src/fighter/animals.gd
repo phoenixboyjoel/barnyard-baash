@@ -677,6 +677,8 @@ static func _hedgehog() -> AnimalDef:
 ## through an animal, at a wall or at a ledge, then a back kick (kick_kb at
 ## kick_angle) on the way out. Kicking an animal that faces away is a SNEAK
 ## ATTACK (sneak_mult). The air version runs once per jump.
+# TODO(joel): name, tagline, blurb, heavy word, tips and announcer lines
+# (data/announcer.json) are drafts from 2026-09-29; approve or rewrite.
 static func _fox() -> AnimalDef:
 	var d := AnimalDef.new()
 	d.heavy_word = "YIP!"
@@ -719,6 +721,8 @@ static func _fox() -> AnimalDef:
 ## holds (the raccoon ends up holding it, and the victim only gets a shove:
 ## snatch_kb times the knockback). Loose or flying junk in reach is grabbed
 ## too. An empty-handed victim just gets swiped.
+# TODO(joel): name, tagline, blurb, heavy word, tips and announcer lines
+# (data/announcer.json) are drafts from 2026-09-29; approve or rewrite.
 static func _raccoon() -> AnimalDef:
 	var d := AnimalDef.new()
 	d.heavy_word = "GIMME!"
