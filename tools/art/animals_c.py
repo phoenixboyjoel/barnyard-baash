@@ -5,11 +5,12 @@ ink outline, top highlight and bottom shadow. Heads are placed only by
 bx/by/hx/hy and the head variant, so hat_point() always lands on the drawn head.
 Grounded legs shorten when the body squats (by > 0) so feet stay on y=35.
 
-Skin notes. The in-engine palette swap (fighter.gdshader) takes at most 14
-colours per skin and matches with a tolerance of 0.02 in RGB (about 5 units),
-first match wins. So every drawn colour here sits more than 5 units from every
-other one, "pattern" materials sit a few units off their base instead of one,
-and no skin overrides more than four materials (12 colours).
+Skin notes. The in-engine palette swap (fighter.gdshader) has 24 slots (22 for
+skins, 2 for the scarf) and matches colours exactly, first match wins. These
+animals were first written for a 14-slot, 5-unit-tolerance shader, which is why
+"pattern" materials sit a few units off their base instead of sharing it.
+Keep that: two materials on one colour can't be recoloured separately.
+Run tools/check_sprites.py after any change.
 """
 
 from __future__ import annotations
@@ -97,6 +98,7 @@ def _overlay(cv: Canvas, region: np.ndarray, part: np.ndarray, mat, top: int = 1
         cv.px[m & ~_inner(part, top, 0)] = mat.hi
     if bottom:
         cv.px[m & ~_inner(part, 0, bottom)] = mat.sh
+    cv.retag(m, mat, top, bottom)
 
 
 def _up(deg: float) -> tuple[float, float]:

@@ -100,6 +100,7 @@ def _overlay(cv: Canvas, region: np.ndarray, part: np.ndarray, mat, top: int = 1
         cv.px[m & ~_inner(part, top, 0)] = mat.hi
     if bottom:
         cv.px[m & ~_inner(part, 0, bottom)] = mat.sh
+    cv.retag(m, mat, top, bottom)
 
 
 def _up(deg: float) -> tuple[float, float]:
@@ -359,6 +360,7 @@ class Dog(_Base):
         arr = np.roll(np.roll(tmp.px[:, ::-1], ty, axis=0), tx, axis=1)
         sel = arr[:, :, 3] > 0
         cv.px[sel] = arr[sel]
+        cv.untag(sel)
 
     def hat_point(self, pose: dict) -> tuple[float, float]:
         if pose.get("chase"):
@@ -875,7 +877,7 @@ class Hedgehog(_Base):
         cv.put(_ell(nx, ny, 1.0, 1.0), self.m["nose"], shade_top=0, shade_bottom=0)
         b = math.radians(fa + 38)
         sx, sy = cx + math.cos(b) * (R - 1.2), cy - math.sin(b) * (R - 1.2) + dy
-        cv.put(_ell(sx, sy, 1.3, 1.3), self.m["scarf"], shade_top=0, shade_bottom=1)
+        cv.put(_ell(sx, sy, 1.3, 1.3), self.m["scarf"], shade_top=0, shade_bottom=1, hard=True)
         c = math.radians(fa - 34)
         fx, fy = cx + math.cos(c) * (R - 0.4), cy - math.sin(c) * (R - 0.4) + dy
         cv.put(_ell(fx, fy, 1.0, 0.9), self.m["feet"], shade_top=0, shade_bottom=0)

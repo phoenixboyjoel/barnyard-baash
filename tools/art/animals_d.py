@@ -94,6 +94,7 @@ def _overlay(cv: Canvas, region: np.ndarray, part: np.ndarray, mat, top: int = 1
         cv.px[m & ~_inner(part, top, 0)] = mat.hi
     if bottom:
         cv.px[m & ~_inner(part, 0, bottom)] = mat.sh
+    cv.retag(m, mat, top, bottom)
 
 
 def _up(deg: float) -> tuple[float, float]:
@@ -310,8 +311,8 @@ class Sheep(_Base):
                  | _ell(cx + 4.5, cy - 3.2, 1.5, 1.2))
         _overlay(cv, spots, fleece, self.m["spot"], 1, 2)
         # curls: the lower rims of inner lumps, in the fleece's own shadow colour
-        cv.px[curls & ~spots] = self.m["wool"].sh
-        cv.px[curls & spots] = self.m["spot"].sh
+        cv.put_flat(curls & ~spots, self.m["wool"].sh)
+        cv.put_flat(curls & spots, self.m["spot"].sh)
         # scarf at the throat, then the head poking out of the fleece
         self.scarf(cv, 29 + bx, 21 + by, 31 + bx, 27 + by, knot=(29 + bx, 24 + by), flap=1 if p.get("run") else 0)
         self._head(cv, p, ox, oy)
@@ -569,7 +570,7 @@ class Skunk(_Base):
             fx, fy = int(math.floor(self.HEAD_C[0] + ox)), int(round(self.HEAD_C[1] + oy))
             band = _px([(x, y) for x in range(fx - 3, fx + 4) for y in (fy + 4, fy + 5)])
             band |= _px([(fx - 4, fy + 5), (fx - 5, fy + 6), (fx - 4, fy + 6)])
-            cv.put(band, self.m["scarf"], shade_top=0, shade_bottom=1)
+            cv.put(band, self.m["scarf"], shade_top=0, shade_bottom=1, hard=True)
         else:
             # the head sits right on the shoulders, so the scarf is a collar round
             # the back of the head and under the chin, drawn over the head's edge
@@ -580,9 +581,9 @@ class Skunk(_Base):
             collar += [(x, y) for x in range(sx + 2, sx + 6) for y in (hy0 + 3, hy0 + 4)]
             flap = 1 if p.get("run") else 0
             collar += [(sx - 1, sy + 3), (sx - 1, sy + 4), (sx - 2 - flap, sy + 5)]
-            cv.put(_px(collar), self.m["scarf"], shade_top=0, shade_bottom=1)
+            cv.put(_px(collar), self.m["scarf"], shade_top=0, shade_bottom=1, hard=True)
         if p.get("turn"):
-            cv.px = np.ascontiguousarray(cv.px[:, ::-1])
+            cv.flip_h()
 
     def hat_point(self, pose: dict):
         x, y = super().hat_point(pose)
@@ -749,9 +750,9 @@ class Possum(_Base):
             cv.put(head, face, shade_top=1, shade_bottom=1)
             cv.put(jaw, face, shade_top=0, shade_bottom=1)
             mm = maw & ~head & ~jaw
-            cv.px[mm] = self.m["tongue"].sh
+            cv.put_flat(mm, self.m["tongue"].sh)
             teeth = [P(4.6, 1.9 + (0.5 if gape == 1 else 0.9)), P(6.4, 1.6 + (0.5 if gape == 1 else 0.9))]
-            cv.px[mm & _px(teeth)] = WHITE
+            cv.put_flat(mm & _px(teeth), WHITE)
         else:
             cv.put(head, face, shade_top=1, shade_bottom=1)
             m0, m1 = P(3.6, 2.9), P(6.0, 2.4)

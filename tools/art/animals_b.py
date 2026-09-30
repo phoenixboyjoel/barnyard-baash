@@ -60,6 +60,7 @@ def recolor(cv: Canvas, mask: np.ndarray, src: Material, dst: Material):
     for a, b in zip(src.colors(), dst.colors()):
         sel = mask & np.all(cv.px == np.array(a, dtype=np.uint8), axis=-1)
         cv.px[sel] = b
+        cv.retag(sel, dst)
 
 
 def dark_of(mat: Material) -> Material:
@@ -172,7 +173,7 @@ class Goose(_Rig):
         beak = self.m["beak"]
         if kind == "wide":
             inner = P([(34, 9), (37, 5), (39, 6), (40, 15), (38, 17), (34, 13)])
-            cv.px[inner] = INK
+            cv.put_flat(inner, INK)
             up = P([(34, 9), (36, 5), (38, 4), (39, 5), (35, 10)])
             lo = P([(34, 12), (35, 12), (39, 16), (38, 17), (34, 14)])
             cv.put(up, beak, shade_top=1, shade_bottom=0)
@@ -182,7 +183,7 @@ class Goose(_Rig):
             base = P([(34, 8), (36, 7), (36, 10), (34, 10)]) & up
         elif kind == "open":
             inner = P([(34, 9), (38, 9), (38, 13), (34, 13)])
-            cv.px[inner] = INK
+            cv.put_flat(inner, INK)
             up = P([(34, 8), (36, 7), (39, 8), (38, 10), (34, 10)])
             lo = P([(34, 12), (37, 13), (36, 14), (34, 14)])
             cv.put(up, beak, shade_top=1, shade_bottom=0)
@@ -396,7 +397,7 @@ class Llama(_Rig):
         self.scarf(cv, sx - 3, sy - 1, sx + 2, sy, knot=None)
         if p.get("run"):
             tail = cv.poly([(sx - 3, sy - 1), (sx - 6, sy + 1), (sx - 5, sy + 2), (sx - 3, sy + 1)])
-            cv.put(tail, self.m["scarf"], shade_top=0, shade_bottom=1)
+            cv.put(tail, self.m["scarf"], shade_top=0, shade_bottom=1, hard=True)
 
     def _ear(self, cv: Canvas, ox: int, oy: int, mat: Material, inner: Material | None):
         pts = bez((29 + ox, 10 + oy), (27.5 + ox, 7.5 + oy), (28 + ox, 5.5 + oy), (30 + ox, 4.5 + oy), 10)

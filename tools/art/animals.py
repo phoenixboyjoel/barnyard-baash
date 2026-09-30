@@ -40,8 +40,36 @@ class Animal:
         self.m["scarf"] = scarf_mat()
 
     # ------------------------------------------------------------ shared bits
+    def _luma(self, cv: Canvas, pts) -> float:
+        """Darkest mean luma (0..1), over every skin, of the opaque non-ink pixels at
+        pts, read before the eye is drawn over them. Skins recolour in the shader, so
+        an eye has to read on the darkest skin, not just the default one."""
+        cols = [tuple(int(c) for c in cv.px[y, x, :3]) for x, y in pts
+                if 0 <= x < cv.w and 0 <= y < cv.h and cv.px[y, x, 3] and tuple(cv.px[y, x, :3]) != INK[:3]]
+        if not cols:
+            return 0.5
+        worst = 1.0
+        for _name, over in self.skins or [("", {})]:
+            remap = {}
+            for key, hx in (over or {}).items():
+                for a_, b_ in zip(Material(self.materials[key]).colors(), Material(hx).colors()):
+                    remap.setdefault(tuple(a_[:3]), tuple(b_[:3]))
+            ls = [(0.299 * r + 0.587 * g + 0.114 * b) / 255.0 for r, g, b in (remap.get(c, c) for c in cols)]
+            worst = min(worst, sum(ls) / len(ls))
+        return worst
+
     def eye(self, cv: Canvas, x: int, y: int, kind: str, pupil: tuple = INK):
-        if kind == "x":
+        # Eyes must read at 1x on every face and every skin. If the pupil's front
+        # edge touches a dark face on any skin it would merge with the fur, so the
+        # white goes 3 wide with the pupil in the middle, enclosed on both sides.
+        # (On a white face that reads exactly like the old 2x2: the pupil is a dot.)
+        if kind in ("open", "angry", "wide") and pupil == INK and self._luma(cv, [(x + 1, y), (x + 1, y + 1)]) < 0.35:
+            rows = (y - 1, y, y + 1) if kind == "wide" else (y, y + 1)
+            cv.put_flat(cv.pixels([(xx, yy) for xx in (x - 1, x, x + 1) for yy in rows]), WHITE)
+            cv.put_flat(cv.pixels([(x, y), (x, y + 1)]), pupil)
+            if kind == "angry":
+                cv.put_flat(cv.pixels([(x - 2, y - 2), (x - 1, y - 1), (x, y - 1), (x + 1, y - 1)]), INK)
+        elif kind == "x":
             cv.put_flat(cv.pixels([(x - 1, y - 1), (x + 1, y - 1), (x, y), (x - 1, y + 1), (x + 1, y + 1)]), INK)
         elif kind == "closed":
             cv.put_flat(cv.pixels([(x - 1, y), (x, y), (x + 1, y)]), INK)
@@ -73,7 +101,7 @@ class Animal:
         if knot:
             tip = cv.poly([(x0, y1 - 3), (x1 + 2, y1 - 3), (x1 + 1 - flap, y1 + 2)])
             band = band | tip
-        cv.put(band, self.m["scarf"], shade_top=0, shade_bottom=1)
+        cv.put(band, self.m["scarf"], shade_top=0, shade_bottom=1, hard=True)
 
     # Head offsets per head variant; subclasses match the shifts their draw() uses.
     HEAD_SHIFTS: dict[str, tuple[int, int]] = {"down": (2, 4), "up": (-1, -3), "fwd": (3, 1)}
@@ -91,8 +119,9 @@ class Animal:
 
     def render_with_hat(self, pose: dict) -> tuple[Image.Image, list[float]]:
         """Returns the frame and [hat_x, hat_y, hat_angle_degrees] in cell pixels."""
-        cv = Canvas(W, H)
+        cv = Canvas(W, H, tidy=True)
         self.draw(cv, pose)
+        cv.resolve()  # ink only on the silhouette, one light, no orphans (see pixel.py)
         img = cv.image()
         hx, hy = self.hat_point(pose)
         angle = 0.0
@@ -356,7 +385,7 @@ class Ram(Animal):
         horn = cv.circles([(33 + ox, 17 + oy, 4)]) & ~cv.circles([(33 + ox, 17 + oy, 1)])
         cv.put(horn, self.m["horn"], shade_top=1, shade_bottom=1)
         cv.put_flat(cv.pixels([(31 + ox, 15 + oy), (35 + ox, 19 + oy), (31 + ox, 19 + oy)]), self.m["horn"].sh)
-        self.eye(cv, 38 + ox, 16 + oy, p.get("eye", "open"))
+        self.eye(cv, 39 + ox, 16 + oy, p.get("eye", "open"))  # was 38: half on the horn, unreadable
         if p.get("mouth"):
             cv.put_flat(cv.rect(39 + ox, 23 + oy, 41 + ox, 23 + oy), INK)
         self.scarf(cv, 30 + bx, 20 + by, 32 + bx, 27 + by, knot=(30 + bx, 23 + by), flap=1 if p.get("run") else 0)
@@ -650,7 +679,8 @@ class Pig(Animal):
         snout = cv.rrect(40 + ox, 21 + oy, 45 + ox, 26 + oy, 2)
         cv.put(snout, self.m["snout"], shade_top=1, shade_bottom=1)
         cv.put_flat(cv.pixels([(42 + ox, 23 + oy), (44 + ox, 23 + oy)]), self.m["hoof"].base)
-        cv.put_flat(cv.pixels([(36 + ox, 24 + oy), (37 + ox, 24 + oy)]), (255, 150, 170, 255))
+        # cheek blush: a ramp colour (it used to be a loose #ff96aa that no skin could recolour)
+        cv.put_flat(cv.pixels([(36 + ox, 24 + oy), (37 + ox, 24 + oy)]), self.m["snout"].base)
         self.eye(cv, 37 + ox, 20 + oy, p.get("eye", "open"))
         if p.get("mouth"):
             cv.put_flat(cv.rect(40 + ox, 27 + oy, 43 + ox, 27 + oy), INK)
