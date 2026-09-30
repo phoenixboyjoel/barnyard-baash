@@ -668,7 +668,8 @@ func _tick_rake() -> void:
 		return
 	var tines := Rect2(global_position.x, global_position.y - 7.0, 11.0, 10.0)
 	for f in arena.fighters:
-		if not f.is_on_floor() or not f.hittable_by(-1) or f.st == Fighter.St.SPAWN:
+		# the fox tiptoes right over it
+		if not f.is_on_floor() or not f.hittable_by(-1) or f.st == Fighter.St.SPAWN or f.def.light_footed:
 			continue
 		var feet := Rect2(f.global_position.x - f.body_w() * 0.4, f.global_position.y - 3.0, f.body_w() * 0.8, 4.0)
 		if not feet.intersects(tines):
@@ -696,7 +697,7 @@ func _tick_rake() -> void:
 func _banana_trap() -> void:
 	var r := Rect2(global_position.x - 6.0, global_position.y - 4.0, 12.0, 8.0)
 	for f in arena.fighters:
-		if not f.is_on_floor() or not f.hittable_by(-1) or absf(f.velocity.x) < 25.0:
+		if not f.is_on_floor() or not f.hittable_by(-1) or absf(f.velocity.x) < 25.0 or f.def.light_footed:
 			continue
 		var feet := Rect2(f.global_position.x - f.body_w() * 0.4, f.global_position.y - 3.0, f.body_w() * 0.8, 4.0)
 		if feet.intersects(r):

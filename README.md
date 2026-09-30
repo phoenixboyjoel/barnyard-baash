@@ -2,7 +2,7 @@
 
 Barnyard Baash is a local-couch party brawler for 1 to 4 players plus CPUs, in the spirit of Stick Fight and Duck Game rather than Smash.
 
-- **The fight.** Eighteen dumb barnyard animals knock each other off eight farms using four buttons: jump, grab/throw, light attack, heavy attack. There are no health bars, no combos and no shields. Every hit shoves; fly past the edge of the screen and you fall.
+- **The fight.** Twenty dumb barnyard animals knock each other off eight farms using four buttons: jump, grab/throw, light attack, heavy attack. There are no health bars, no combos and no shields. Every hit shoves; fly past the edge of the screen and you fall.
 - **Short rounds.** Rounds are one life each, first to five wins.
 - **A new farm every round.** Every round is a different farm (14 of them). Most rounds also roll a wild rule (moon gravity, butter floors, one-hit wonders, junk fight...), and some are classic.
 - **Perk cards, ROUNDS style.** After each round the losers each pick one of three perk cards (Big Bones, Second Wind, Gassy, Porcupine, Hard Hat, Egg Layer, and cursed ones like Glass Cannon). Perks stack for the rest of the match.
@@ -14,7 +14,9 @@ Barnyard Baash is a local-couch party brawler for 1 to 4 players plus CPUs, in t
   - the sheep sings everyone to sleep;
   - the skunk gasses the room;
   - the possum plays dead until you poke her;
-  - the donkey plants his hooves and bucks everything that touches him.
+  - the donkey plants his hooves and bucks everything that touches him;
+  - the fox slips right through you and kicks you from behind;
+  - the raccoon swipes whatever you're holding, and now it's his.
 - **The chaos around the fight:**
   - Farm junk flies everywhere.
   - The farms fight back.
@@ -30,6 +32,7 @@ It is deliberately not a competitive platform fighter.
 
 **Status (2026-09-29): v0.14.0, "Front Yard".** The front end is now playable, Duck Game / Ultimate Chicken Horse style: a walkable title yard and a barn lobby with stalls, a wardrobe, headbutt signs, a training dummy and a hay wagon that starts the match. The animal sprites got a research-backed cleanup (`docs/art-process.md`) and the farm backdrops are muted so animals read. v0.13 added Mud Wallow, Animal Shuffle, the lasso and rake, and escalating sudden death.
 - The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded several times on 2026-09-29.
+- The fox and the raccoon joined on 2026-09-29, for an even 20-animal select grid.
 - Everything below exists and runs.
 - It has not yet been played by humans with real gamepads; see "Verified, and how".
 
@@ -86,7 +89,7 @@ Other inputs:
 
 | | |
 |---|---|
-| Animals (18) | Cow, Ram, Horse, Chicken, Pig, Goat, Goose, Llama, Bunny, Frog, Turkey, Cat, Sheep, Skunk, Possum, Dog, Donkey, Hedgehog. Each has its own weight, movement and four moves, mostly with a dumb signature: honk, spit, burrow, tongue grapple, puff up, zoomies, lullaby (sleep), stink cloud and fart jet, play dead then SURPRISE, dig up junk, plant and buck, spiky spin ball. 5 skins each. |
+| Animals (20) | Cow, Ram, Horse, Chicken, Pig, Goat, Goose, Llama, Bunny, Frog, Turkey, Cat, Sheep, Skunk, Possum, Dog, Donkey, Hedgehog, Fox, Raccoon. Each has its own weight, movement and four moves, mostly with a dumb signature: honk, spit, burrow, tongue grapple, puff up, zoomies, lullaby (sleep), stink cloud and fart jet, play dead then SURPRISE, dig up junk, plant and buck, spiky spin ball, slip through and kick from behind, snatch your stuff. 5 skins each. |
 | Barnyard Happenings (9) | Mid-round events with a warning beat:<br>- **FARMER'S COMING!**: freeze or get bagged. Knock others into moving.<br>- **Barn Shuffle**: everyone swaps places.<br>- **Dinner Time**: the bell drags everyone into one pile.<br>- **King of the Hay**: hold the golden hay for an extra life and a crown.<br>- **Chicken Curse**: everyone is a chicken.<br>- Farm-specific: Lights Out, It's Raining Cows, Flood, Chicken Stampede.<br>Set to Off / Some / Lots in House Rules. |
 | Modes (8) | Free-for-all, Party Mix (a different mode every round), Teams, Barnyard Chaos (a modifier every round and more Happenings), Golden Egg (keep-away), Barn Ball (soccer, Red Barn vs Blue Barn), Hot Potato (a ticking egg you pass by hitting), Mud Wallow (king of the hill in a puddle that keeps moving; pigs wallow faster) |
 | Perk cards (21) | After each round the non-winners (the losing team, everyone on a draw) each pick one of three cards at the same time on their own controller. They stack for the match: Big Bones, Shrimpy, Springy Hooves, Beefcake, Second Wind, Hard Hat, Glider, Quarterback, Gassy, Porcupine, Chill Pill, Egg Layer, Speed Demon, Unbothered, Heavy Lander, Jetpack Hooves, Junk Magnet, Last Laugh, Lucky Clover, and two cursed cards (Glass Cannon, Bulldozer). House Rule: Off / Losers pick. |
@@ -96,24 +99,24 @@ Other inputs:
 | Farms (14 + 1) | The Barnyard (tractor), The Hayloft (droppable lantern, pits), The Pig Pen (mud, hose), Windmill Hill (sails, wind), The Duck Pond (swimming, lily pads, a catfish), The County Fair (trampolines, a prize wheel of bad ideas), Tornado Alley (a twister), Crop Circles (UFO abductions), The Chicken Coop (tight perches, hens lay eggs), The Silo (vertical catwalks over pits, pouring grain), The Orchard (tree branches, a ditch, a beehive), The Hay Wagon (a moving wagon: duck branches, jump signs), The Frozen Pond (all ice, falling icicles), The Pumpkin Patch (giant pumpkins, swooping crows), plus the Barn Ball pitch |
 | Hats (18) | Cowboy, top hat, tiny hat, party hat, crown, flower crown, beanie, propeller cap, chef, viking, pirate, bucket hat, big bow, traffic cone, halo, straw hat, sombrero, pool float. Big hits knock them off. |
 | Junk (21) | Haybale, pitchfork, milk pail, egg, pumpkin, beehive, horseshoe, rubber chicken (confuses), banana peel (trap), watermelon (seed burst), bowling ball (STRIKE), balloon (float), air horn (usable), firework, hot egg (timed bomb), golden egg, barn ball |
-| Systems | Knockback plus rattle (hits taken make you fly further; a full meter makes you dizzy and grabbable), catches, team slaps, slime, confusion, sleep, stink, swimming, bounce pads, escalating sudden death, KO credit, awards, lifetime Barn Records, Animal Shuffle (house rule: a random new animal every round after the first), 32 between-round tips |
+| Systems | Knockback plus rattle (hits taken make you fly further; a full meter makes you dizzy and grabbable), catches, team slaps, slime, confusion, sleep, stink, swimming, bounce pads, escalating sudden death, KO credit, awards, lifetime Barn Records, Animal Shuffle (house rule: a random new animal every round after the first), 34 between-round tips |
 | CPUs | Three skill levels. They play every mode, use every animal's signature move, recover, grab dizzy and sleeping animals, and dodge the tractor, hose, twister, UFO, falling cows and stampedes. They freeze for the farmer (sometimes they panic) and go for the golden hay. |
-| MC Hayseed | 296 lines across 101 situations, typed out with procedural babble |
+| MC Hayseed | 308 lines across 105 situations, typed out with procedural babble |
 | Presentation | 480x270 pixel art with integer scaling, palette-swap skins, hats, player-colour scarves and outlines, hitstop, screen shake, a slow-motion zoom on the match-winning knockout, controller rumble, KO blasts, impact words, victory dances, barn-door transitions, attract-mode demo |
-| Audio | 235 sound effects and voices (eighteen animal voice sets), 17 looping music tracks |
+| Audio | 242 sound effects and voices (twenty animal voice sets), 17 looping music tracks |
 | Menus | A walkable title yard and a playable barn lobby (stalls with join doors, wardrobe mirrors, +CPU plaques, headbutt signs, a House Rules chalkboard with 13 settings, a training dummy, a hay wagon to start), pause (auto-pauses on controller disconnect), results, Barn Records, settings (volumes, fullscreen, shake, babble, outlines, rumble), 9-page How to Play |
 
 Size on 2026-09-29:
-- 70 GDScript files (about 15,000 lines).
-- Python generators for all art, audio and fonts (about 21,300 lines).
-- 235 WAV, 17 OGG, 109 PNG, 2 fonts.
+- 77 GDScript files (about 16,500 lines).
+- Python generators for all art, audio and fonts (about 23,100 lines).
+- 242 WAV, 17 OGG, 138 PNG, 2 fonts.
 
 ## Verified, and how
 
 Checked on 2026-09-28 and 2026-09-29 by running the game, not by reading code:
 
 - **Every system in real matches.**
-  - Headless 4-CPU matches (`--autotest=sim`) ran across all 14 farms, all 8 modes, the modifiers and all 18 animals, with no script errors. `--junk=lasso,rake` forces specific drops, `--shuffle=1` and `--perks=0` set those house rules.
+  - Headless 4-CPU matches (`--autotest=sim`) ran across all 14 farms, all 8 modes, the modifiers and all 18 original animals, with no script errors. The fox and raccoon (added later on 2026-09-29) were run in free-for-all, Golden Egg, Barn Ball, Hot Potato and Party Mix, with forced rakes and banana peels, and in a balance batch. `--junk=lasso,rake` forces specific drops, `--shuffle=1` and `--perks=0` set those house rules.
   - Every signature move was used by CPUs and logged in the sim report.
   - All nine Happenings were forced one at a time (`--event=`) and logged: warnings, starts, catches and crownings.
 - **Balance.** Batches of 96 to 160 CPU matches through `tools/sim_batch.py`, and several tuning passes. Numbers are in `docs/design.md`.
@@ -143,7 +146,7 @@ src/
   main.gd / main.tscn     root; swaps screens; autotest harness
   autoload/               Events, Game (rules, players, settings, stats, records, demo, Party Mix),
                           Controls (devices, rumble), Audio, Juice, Art (sprites, hats, fonts), Announcer
-  fighter/                Fighter (controller), FighterVisual, Animals (all eighteen kits),
+  fighter/                Fighter (controller), FighterVisual, Animals (all twenty kits),
                           AiBrain (CPU), fighter.gdshader (palette swap, flash, outline)
   props/, combat/         Prop, Shockwave, EggBomb, BeeSwarm, Spit, Tongue, StinkCloud
   stage/                  Stage base, the eight farms plus the pitch, StageArt, hazards
@@ -168,7 +171,7 @@ archive/prototype-2026-05 the frozen May prototype (ignored by Godot)
 | `python tools/check_sprites.py` | Checks every animal sheet against the skin shader's rules (every colour recolourable, 22 slots). Run it after regenerating animals |
 | `python tools/touchup_kit.py OUT cow chicken` | Exports key frames (1x and 8x) and each animal's exact palette for touch-ups in Aseprite or PixelLab |
 | `python tools/touchup_apply.py cow idle_0 edited.png --preview DIR` | Brings a touched-up frame back: shrinks to 1x, snaps to the palette, checks the silhouette, and saves it as an override the generator uses (`tools/art/touchup/`) |
-| `python tools/sim_batch.py --matches 96 --jobs 8` | Runs CPU matches in parallel and prints win rate per animal and round length per farm |
+| `python tools/sim_batch.py --matches 96 --jobs 8` | Runs CPU matches in parallel and prints win rate per animal and round length per farm. `--with fox` puts one animal in every match |
 | `godot --headless --path . --fixed-fps 60 -- --autotest=sim --cpus=4 --seconds=120` | One simulated match with a stats report, the signature moves used and every Happening |
 
 Autotest flags for the sim command:

@@ -138,7 +138,7 @@ def all_animals() -> list:
     """Base six plus any extra animal modules (animals_b.py, animals_c.py, ...)."""
     import importlib
     out = list(A.ALL)
-    for mod in ("animals_b", "animals_c", "animals_d", "animals_e"):
+    for mod in ("animals_b", "animals_c", "animals_d", "animals_e", "animals_f"):
         try:
             m = importlib.import_module(f"art.{mod}")
         except ImportError:

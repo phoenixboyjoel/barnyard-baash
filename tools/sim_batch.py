@@ -1,6 +1,6 @@
 """Runs many headless CPU-only matches in parallel and summarises balance.
 
-    python tools/sim_batch.py --matches 40 --jobs 8 [--level 1] [--mode ffa]
+    python tools/sim_batch.py --matches 40 --jobs 8 [--level 1] [--mode ffa] [--with fox]
 
 Reports win rate per animal (rounds won / rounds played in), average round
 length per stage, KOs per animal, and any script errors seen.
@@ -18,12 +18,14 @@ from pathlib import Path
 
 GODOT = r"C:\Users\phoen\Downloads\Godot_v4.6.2-stable_win64.exe\Godot_v4.6.2-stable_win64_console.exe"
 ROOT = Path(__file__).resolve().parent.parent
-ANIMALS = ["cow", "ram", "horse", "chicken", "pig", "goat", "goose", "llama", "bunny", "frog", "turkey", "cat", "sheep", "skunk", "possum", "dog", "donkey", "hedgehog"]
+ANIMALS = ["cow", "ram", "horse", "chicken", "pig", "goat", "goose", "llama", "bunny", "frog", "turkey", "cat", "sheep", "skunk", "possum", "dog", "donkey", "hedgehog", "fox", "raccoon"]
 
 
-def run_one(seed: int, level: int, mode: str, seconds: int, cpus: int) -> str:
+def run_one(seed: int, level: int, mode: str, seconds: int, cpus: int, with_animal: str = "") -> str:
     rng = random.Random(seed)
     animals = [rng.choice(ANIMALS) for _ in range(cpus)]
+    if with_animal:
+        animals[0] = with_animal  # the other slots stay what this seed would have rolled
     args = [GODOT, "--headless", "--path", str(ROOT), "--fixed-fps", "60", "--",
             "--autotest=sim", f"--cpus={cpus}", f"--seconds={seconds}", f"--seed={seed}",
             f"--level={level}", f"--mode={mode}", "--rounds=3", f"--animals={','.join(animals)}"]
@@ -40,10 +42,11 @@ def main():
     ap.add_argument("--seconds", type=int, default=240)
     ap.add_argument("--cpus", type=int, default=4)
     ap.add_argument("--seed", type=int, default=1000)
+    ap.add_argument("--with", dest="with_animal", default="", help="put this animal in every match (slot 0)")
     a = ap.parse_args()
     seeds = [a.seed + i for i in range(a.matches)]
     with ThreadPoolExecutor(a.jobs) as ex:
-        outs = list(ex.map(lambda s: run_one(s, a.level, a.mode, a.seconds, a.cpus), seeds))
+        outs = list(ex.map(lambda s: run_one(s, a.level, a.mode, a.seconds, a.cpus, a.with_animal), seeds))
     played = collections.Counter()
     won = collections.Counter()
     kos = collections.Counter()

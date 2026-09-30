@@ -21,6 +21,8 @@ const LIST := [
 	"Possums play dead. Hit one and get a SURPRISE.",
 	"The donkey soaks up hits, then bucks back harder for each one.",
 	"Grabbing a hedgehog hurts. Hit it instead.",
+	"The fox slips right through you, then kicks. Turn around!",
+	"Holding junk near a raccoon? It's about to be HIS junk.",
 	"Skunk clouds make everyone stinky. Except the skunk.",
 	"Charge the dog's HEAVY longer to dig up rarer junk. Even weapons.",
 	"Mud Wallow: only one animal in the mud scores. Shove them out!",

@@ -11,13 +11,14 @@ func _ready() -> void:
 		var s := HattedSprite.new()
 		add_child(s)
 		s.style(Const.ANIMALS[i], 0, Const.PLAYER_COLORS[i % 4], "")
-		s.position = _cell(i) + Vector2(18, 27)
+		s.position = _cell(i) + Vector2(24, 26)
 		s.z_index = 5
 		_sprites.append(s)
 
 
+## Twenty animals in a 5 x 4 grid.
 func _cell(i: int) -> Vector2:
-	return Vector2(24 + (i % 6) * 74, 42 + int(i / 6) * 48)
+	return Vector2(22 + (i % 5) * 88, 32 + int(i / 5) * 40)
 
 
 func _process(delta: float) -> void:
@@ -40,16 +41,16 @@ func _draw() -> void:
 	for i in Const.ANIMALS.size():
 		var id := str(Const.ANIMALS[i])
 		var c := _cell(i)
-		var r := Rect2(c, Vector2(68, 44))
+		var r := Rect2(c, Vector2(84, 37))
 		TextDraw.panel(self, r, Color(Const.INK, 0.6), Color(Const.CREAM, 0.5))
 		var w := int(wins.get(id, 0))
 		var pl := int(plays.get(id, 0))
 		if w > best_w:
 			best_w = w
 			best_id = id
-		TextDraw.draw(self, Art.font_small, c + Vector2(34, 13), "%d W" % w, 8, Const.GOLD)
-		TextDraw.draw(self, Art.font_small, c + Vector2(34, 23), "%d P" % pl, 8, Const.CREAM)
-		TextDraw.draw(self, Art.font_small, c + Vector2(4, 41), Animals.get_def(Const.ANIMALS[i]).display_name, 8, Color(Const.CREAM, 0.8))
+		TextDraw.draw(self, Art.font_small, c + Vector2(52, 12), "%d W" % w, 8, Const.GOLD)
+		TextDraw.draw(self, Art.font_small, c + Vector2(52, 22), "%d P" % pl, 8, Const.CREAM)
+		TextDraw.draw(self, Art.font_small, c + Vector2(4, 35), Animals.get_def(Const.ANIMALS[i]).display_name, 8, Color(Const.CREAM, 0.8))
 	var lines := [
 		"MATCHES PLAYED: %d" % int(rec.get("matches", 0)),
 		"ROUNDS PLAYED: %d" % int(rec.get("rounds", 0)),
@@ -61,7 +62,7 @@ func _draw() -> void:
 	for k in lines.size():
 		var col := k % 2
 		var row := int(k / 2)
-		TextDraw.draw(self, Art.font_small, Vector2(28 + col * 224, 196 + row * 12), lines[k], 8, Const.CREAM)
+		TextDraw.draw(self, Art.font_small, Vector2(28 + col * 224, 202 + row * 12), lines[k], 8, Const.CREAM)
 	if best_w > 0:
 		TextDraw.centered(self, Art.font_small, 240.0, 244.0, "FARM FAVORITE: %s" % Animals.get_def(StringName(best_id)).display_name, 8, Const.GOLD)
 	TextDraw.centered(self, Art.font_small, 240.0, 258.0, "B / ESC back", 8, Color(Const.CREAM, 0.7))

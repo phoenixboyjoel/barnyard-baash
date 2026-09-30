@@ -184,6 +184,10 @@ func _animal_lines(id: StringName) -> Array:
 			return ["Hold HEAVY: soak hits, then BUCK", "Standing still: hard to launch"]
 		&"hedgehog":
 			return ["Hold HEAVY: roll. Let go to stop", "Spike bomb in air. Ouch to grab"]
+		&"fox":
+			return ["HEAVY: slip through, kick behind", "Tiptoes over peels and rakes"]
+		&"raccoon":
+			return ["HEAVY: swipe steals held junk", "Grabs loose junk too. Climbs walls"]
 	return []
 
 

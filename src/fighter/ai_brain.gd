@@ -390,6 +390,8 @@ func _pick_target(f: Fighter) -> Fighter:
 		if o.st == Fighter.St.DIZZY:
 			score += 160.0
 		score += o.rattle * 12.0
+		if f.def.id == &"raccoon" and o.held_prop != null:
+			score += 70.0  # the bandit goes where the loot is
 		if o.brain == null:
 			score += 30.0
 		score += rng.randf_range(-40.0, 40.0)
@@ -668,6 +670,24 @@ func _special_play(f: Fighter, dx: float, dy: float, dir: int, aligned: bool, _d
 				_hold(InputFrame.HEAVY)
 				_attack_cool = ATTACK_COOL[level] * 2.5
 				return true
+		&"fox":
+			# slip through a target on the same floor and kick it from behind. Likelier when the
+			# fox is nearer the edge than the target, so the kick sends it the fox's way: outward
+			if f.ability_cool <= 0.0 and aligned and adx > 12.0 and adx < 64.0 and target != null and _ground_ahead(f, dir):
+				var beyond := not _rect_under(f.arena, target.global_position + Vector2(dir * 20.0, -2.0), 60.0).is_empty()
+				var outward := absf(f.global_position.x - 240.0) > absf(target.global_position.x - 240.0)
+				if beyond and rng.randf() < (0.1 if outward else 0.035) * (level + 1):
+					_move.x = dir
+					_tap(InputFrame.HEAVY)
+					_attack_cool = ATTACK_COOL[level] * 2.0
+					return true
+		&"raccoon":
+			# swipe whatever the target is holding: it becomes the raccoon's
+			if target != null and target.held_prop != null and f.held_prop == null and adx < 36.0 and absf(dy) < 22.0 and rng.randf() < 0.3 * (level + 1):
+				_move.x = dir
+				_tap(InputFrame.HEAVY)
+				_attack_cool = ATTACK_COOL[level] * 1.5
+				return true
 		&"bunny":
 			if f.burrowed:
 				_move.x = dir
@@ -784,6 +804,11 @@ func _recover(f: Fighter) -> void:
 		_tap(InputFrame.HEAVY)
 		return
 	if f.def.id == &"ram" and not f.air_special_used and far and absf(pos.y - r.position.y) < 50.0 and f.st == Fighter.St.NORMAL:
+		_move.x = signf(gx - pos.x)
+		_tap(InputFrame.HEAVY)
+		return
+	# the fox slips sideways back to the farm once its air jump is spent
+	if f.def.id == &"fox" and not f.air_special_used and f.air_jumps_left == 0 and far and absf(pos.y - r.position.y) < 50.0 and f.st == Fighter.St.NORMAL:
 		_move.x = signf(gx - pos.x)
 		_tap(InputFrame.HEAVY)
 		return

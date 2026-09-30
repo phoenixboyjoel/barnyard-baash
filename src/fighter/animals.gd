@@ -1,6 +1,6 @@
 class_name Animals
 extends RefCounted
-## All eighteen animals. Every number that decides how an animal feels lives here.
+## All twenty animals. Every number that decides how an animal feels lives here.
 ## Hitbox pos is relative to the feet, x mirrored by facing. angle is degrees
 ## above horizontal in the facing direction (negative spikes downward).
 ## Hitbox t0/t1 are seconds into the active phase. Hits in the same group
@@ -32,6 +32,8 @@ static func get_def(id: StringName) -> AnimalDef:
 		&"dog": d = _dog()
 		&"donkey": d = _donkey()
 		&"hedgehog": d = _hedgehog()
+		&"fox": d = _fox()
+		&"raccoon": d = _raccoon()
 		_: d = _cow()
 	_cache[id] = d
 	return d
@@ -666,5 +668,85 @@ static func _hedgehog() -> AnimalDef:
 			{"special": "spin_ball", "sfx": "spin_roll", "heavy": true, "hit_sfx": "spike_poke"}),
 		"heavy_air": mv("heavy_air", 0.08, 0.8, 0.18, [hb(0.0, 0.8, Vector2(0, -4), Vector2(16, 14), 380.0, -55.0, 2)],
 			{"special": "spike_bomb", "sfx": "spin_roll", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.12, "hit_sfx": "spike_poke"}),
+	}
+	return d
+
+
+## The fox's heavy is a slip: an untouchable dash (dash_speed px/s for dash_time
+## s, plus dash_charge s at full charge) that stops as soon as it has passed
+## through an animal, at a wall or at a ledge, then a back kick (kick_kb at
+## kick_angle) on the way out. Kicking an animal that faces away is a SNEAK
+## ATTACK (sneak_mult). The air version runs once per jump.
+static func _fox() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "YIP!"
+	d.id = &"fox"
+	d.display_name = "ROXY"
+	d.tagline = "THE FOX"
+	d.blurb = "Henhouse raider. Slips right through you, then kicks you from behind."
+	d.body_size = Vector2(16, 14)
+	d.weight = 0.84
+	d.run_speed = 134.0
+	d.ground_accel = 1150.0
+	d.jump_v = -312.0
+	d.air_jump_v = -274.0
+	d.air_jumps = 1
+	d.light_footed = true
+	d.hold_height = 18.0
+	d.mouth = Vector2(16, -16)
+	d.voice_attack = "fox_yip"
+	d.voice_attack_count = 2
+	d.voice_ko = "fox_scream"
+	d.voice_select = "fox_yip_2"
+	d.particle_color = Color("dc6a2b")
+	d.rating = {"power": 3, "speed": 5, "weight": 1, "air": 4}
+	var slip := {"dash_speed": 380.0, "dash_time": 0.2, "dash_charge": 0.12, "kick_kb": 430.0, "kick_angle": 38.0, "sneak_mult": 1.2}
+	var heavy := {"charge": true, "special": "slip", "sfx": "fox_slip", "heavy": true, "hit_sfx": "kick"}
+	heavy.merge(slip)
+	var heavy_air := {"special": "slip_air", "sfx": "fox_slip", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.12, "hit_sfx": "kick"}
+	heavy_air.merge(slip)
+	heavy_air["dash_time"] = 0.22
+	d.moves = {
+		"light": mv("light", 0.04, 0.06, 0.1, [hb(0.0, 0.06, Vector2(12, -9), Vector2(13, 9), 170.0, 28.0, 1)], {"hit_sfx": "peck"}),
+		"light_air": mv("light_air", 0.05, 0.12, 0.11, [hb(0.0, 0.12, Vector2(0, -7), Vector2(26, 16), 160.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.1, 0.4, 0.24, [], heavy),
+		"heavy_air": mv("heavy_air", 0.06, 0.4, 0.2, [], heavy_air),
+	}
+	return d
+
+
+## The raccoon's heavy is a snatch: a swipe whose hit takes whatever the victim
+## holds (the raccoon ends up holding it, and the victim only gets a shove:
+## snatch_kb times the knockback). Loose or flying junk in reach is grabbed
+## too. An empty-handed victim just gets swiped.
+static func _raccoon() -> AnimalDef:
+	var d := AnimalDef.new()
+	d.heavy_word = "GIMME!"
+	d.id = &"raccoon"
+	d.display_name = "RINGO"
+	d.tagline = "THE RACCOON"
+	d.blurb = "Masked bandit. Swipes the junk right out of your hands. It's his junk now."
+	d.body_size = Vector2(18, 14)
+	d.weight = 1.0
+	d.run_speed = 114.0
+	d.jump_v = -300.0
+	d.air_jump_v = -266.0
+	d.air_jumps = 1
+	d.wall_cling = true
+	d.hold_height = 17.0
+	d.mouth = Vector2(15, -14)
+	d.voice_attack = "raccoon_chitter"
+	d.voice_attack_count = 2
+	d.voice_ko = "raccoon_screech"
+	d.voice_select = "raccoon_chitter_2"
+	d.particle_color = Color("8f877e")
+	d.rating = {"power": 3, "speed": 3, "weight": 3, "air": 3}
+	d.moves = {
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -8), Vector2(14, 10), 185.0, 28.0, 1)]),
+		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -7), Vector2(26, 16), 165.0, 50.0, 1)], {"air": true, "lock_x": false}),
+		"heavy": mv("heavy", 0.14, 0.1, 0.3, [hb(0.0, 0.1, Vector2(16, -9), Vector2(22, 16), 400.0, 34.0, 2)],
+			{"charge": true, "special": "snatch", "lunge": Vector2(150, 0), "sfx": "swing_heavy", "heavy": true, "hit_sfx": "hit_heavy", "snatch_kb": 0.5}),
+		"heavy_air": mv("heavy_air", 0.08, 0.14, 0.2, [hb(0.0, 0.14, Vector2(11, -3), Vector2(22, 16), 360.0, 40.0, 2)],
+			{"special": "snatch", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "hit_sfx": "hit_heavy", "snatch_kb": 0.5}),
 	}
 	return d

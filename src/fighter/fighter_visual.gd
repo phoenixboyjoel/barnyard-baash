@@ -131,7 +131,7 @@ func _move_frame(anim: StringName) -> void:
 			idx = int(p * wind)
 		Fighter.Ph.ACTIVE:
 			var p2 := clampf(f.move_t / maxf(0.001, f.active_len), 0.0, 0.999)
-			if f.move["special"] == "flurry" or f.move["special"] == "ram_charge":
+			if f.move["special"] == "flurry" or f.move["special"] == "ram_charge" or f.slipping:
 				p2 = fmod(f.move_t * 8.0, 1.0)
 			idx = wind + int(p2 * act)
 		Fighter.Ph.RECOVERY:
@@ -230,9 +230,12 @@ func tick(delta: float) -> void:
 		modulate.a = 0.45 if int(_time * 20.0) % 2 == 0 else 1.0
 	elif f.st == Fighter.St.SPAWN:
 		modulate.a = 0.6 if int(_time * 12.0) % 2 == 0 else 1.0
+	elif f.slipping:
+		# the fox's slip: see-through while nothing can touch her
+		modulate.a = 0.55
 	else:
 		modulate.a = 1.0
-	if f.launched and (f.st == Fighter.St.HITSTUN or f.st == Fighter.St.THROWN):
+	if (f.launched and (f.st == Fighter.St.HITSTUN or f.st == Fighter.St.THROWN)) or f.slipping:
 		_ghost_t -= delta
 		if _ghost_t <= 0.0:
 			_ghost_t = 0.035
