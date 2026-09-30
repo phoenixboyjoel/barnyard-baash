@@ -1,4 +1,4 @@
-"""Three more animals: Sheep (Woolbert), Skunk (Stanley) and Possum (Opal).
+"""Three more animals: Sheep (Woolbert), Skunk (Stanley) and Possum (Ophelia).
 
 Same conventions as animals.py / animals_c.py: 48x40 cell, facing right, the
 lowest fill row is y=35 (ink outline on 36), a 1-px ink outline, top highlight
@@ -638,7 +638,7 @@ class Skunk(_Base):
 
 # =========================================================================== POSSUM
 class Possum(_Base):
-    """OPAL. Plays dead. Is not dead.
+    """OPHELIA. Plays dead. Is not dead.
 
     The head is built along its snout direction, so it can tilt, gape and lie
     upside down; the hat point and hat angle come from the same geometry.

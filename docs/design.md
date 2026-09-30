@@ -153,7 +153,7 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | Air heavy | Goose dive, spiking | Spit downward | Stomp, spiking, with a small shockwave | Tongue (aim up or down with the stick) | Ground pound | Pounce, kb 420 |
 | Passive | Steals held props; swims | Tall; spits from range | 2 air jumps, highest jump | Swims; tongue is its recovery | Puffed turkeys are hard to launch | Bats junk 1.5x as hard; wall jump |
 
-| | Sheep "Woolbert" | Skunk "Stanley" | Possum "Opal" | Dog "Biscuit" | Donkey "Doug" | Hedgehog "Prickles" |
+| | Sheep "Woolbert" | Skunk "Stanley" | Possum "Ophelia" | Dog "Biscuit" | Donkey "Doug" | Hedgehog "Prickles" |
 |---|---|---|---|---|---|---|
 | Personality | Sleepy, secretly ruthless | Polite, lethal to stand near | Drama queen | Good boy, bad ideas | Will not move | A bowling ball with opinions |
 | Hurtbox (px) | 20x17 | 19x13 | 21x14 | 18x15 | 21x19 | 14x11 |

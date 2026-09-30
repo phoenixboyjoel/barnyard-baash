@@ -541,7 +541,7 @@ static func _possum() -> AnimalDef:
 	var d := AnimalDef.new()
 	d.heavy_word = "X_X"
 	d.id = &"possum"
-	d.display_name = "OPAL"
+	d.display_name = "OPHELIA"
 	d.tagline = "THE POSSUM"
 	d.blurb = "Plays dead. Is not dead. Do NOT poke her."
 	d.body_size = Vector2(21, 14)
