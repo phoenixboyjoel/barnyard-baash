@@ -36,3 +36,5 @@ signal perk_phase
 signal ghost_rise(slot: int)
 signal revenge(ghost_slot: int, victim_slot: int)
 signal fighter_pied(thrower_slot: int, victim_slot: int)
+signal lassoed(victim_slot: int, by_slot: int)
+signal raked(victim_slot: int)

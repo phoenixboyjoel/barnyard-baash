@@ -12,6 +12,7 @@ const MASH_RATE := [0.25, 0.5, 0.8]
 ## Chance per FREEZE that the CPU panics and keeps moving.
 const FREEZE_SLIP := [0.3, 0.1, 0.03]
 const HAY_WANT := [0.4, 0.7, 0.9]
+const MUD_WANT := [0.55, 0.8, 0.95]
 
 var level := 1
 var rng := RandomNumberGenerator.new()
@@ -39,6 +40,8 @@ var _in_freeze := false
 var _freeze_slip := false
 var _hay_seen := false
 var _hay_want := false
+var _mud_zone := Rect2()
+var _mud_want := false
 
 
 func _init(p_level: int, seed_value: int) -> void:
@@ -247,6 +250,8 @@ func _mode_play(f: Fighter, delta: float) -> bool:
 		return _play_ball(f, mode as ModeBarnBall)
 	if mode is ModeGoldenEgg:
 		return _play_egg(f, mode as ModeGoldenEgg, delta)
+	if mode is ModeMudWallow:
+		return _play_mud(f, mode as ModeMudWallow, delta)
 	if mode is ModeHotPotato:
 		var hp := mode as ModeHotPotato
 		if hp.holder == f:
@@ -302,6 +307,40 @@ func _play_ball(f: Fighter, mode: ModeBarnBall) -> bool:
 		_jump_hold -= 1.0 / 60.0
 	if f.is_on_floor() and _move.x != 0.0 and not _ground_ahead(f, int(_move.x)) and bp.y >= f.global_position.y - 10.0:
 		_move.x = 0.0
+	return true
+
+
+func _play_mud(f: Fighter, mode: ModeMudWallow, delta: float) -> bool:
+	var z := mode.zone
+	if z.size.x <= 0.0:
+		return false
+	if _mud_zone != z:
+		_mud_zone = z
+		_mud_want = rng.randf() < MUD_WANT[level]
+	if not _mud_want:
+		return false
+	var in_mud := f.is_on_floor() and z.grow_individual(0.0, 10.0, 0.0, 3.0).has_point(f.global_position)
+	var rival: Fighter = null
+	for o in mode.scorers:
+		if o != f and not Game.same_team(f.slot, o.slot):
+			rival = o
+			break
+	if rival != null and rival.global_position.distance_to(f.global_position) < 70.0:
+		target = rival
+		_engage(f, delta)
+		return true
+	if in_mud:
+		if target != null and target.global_position.distance_to(f.global_position) < 36.0:
+			_engage(f, delta)
+		else:
+			var dx := z.get_center().x - f.global_position.x
+			_move.x = signf(dx) * 0.3 if absf(dx) > 12.0 else 0.0
+		return true
+	# hard CPUs head for the next puddle as soon as it shows
+	var goal := z
+	if level == 2 and mode.next_zone.size.x > 0.0:
+		goal = mode.next_zone
+	_seek(f, Vector2(goal.get_center().x, goal.position.y), 10.0)
 	return true
 
 
@@ -392,6 +431,14 @@ func _danger(f: Fighter) -> int:
 			if f.is_on_floor() and not _ground_ahead(f, run):
 				run = -run
 			return run
+	# hard CPUs hop over armed rakes; everyone else finds them with their face
+	if level == 2 and f.is_on_floor() and absf(f.velocity.x) > 20.0:
+		for p in f.arena.props:
+			if is_instance_valid(p) and p.kind == &"rake" and p.is_armed():
+				var dx := p.global_position.x - f.global_position.x
+				if signf(dx) == signf(f.velocity.x) and absf(dx) < 28.0 and absf(p.global_position.y - f.global_position.y) < 10.0:
+					_tap(InputFrame.JUMP)
+					break
 	return 0
 
 
@@ -683,7 +730,7 @@ func _carry_prop(f: Fighter, delta: float) -> void:
 	if f.held_prop != null and f.held_prop.usable():
 		var k: StringName = f.held_prop.kind
 		var ranged := k == &"slingshot" or k == &"corn_cannon"
-		var reach := 220.0 if ranged else 72.0
+		var reach := 220.0 if ranged else (130.0 if k == &"lasso" else 72.0)
 		_move.x = dir
 		if absf(d.x) < reach and absf(d.y) < 26.0 and f.facing == dir:
 			if k == &"leaf_blower":

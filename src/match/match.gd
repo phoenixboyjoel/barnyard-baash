@@ -76,6 +76,8 @@ var round_time := 0.0
 var sudden := false
 var modifier: Dictionary = {}
 var mode: ModeRules
+## True when Animal Shuffle handed out new animals this round.
+var shuffled := false
 var happenings: Happenings
 var _time_up_done := false
 var round_winner := -1
@@ -178,6 +180,7 @@ func start_round() -> void:
 	first_blood = false
 	_pending_end = false
 	Juice.reset()
+	shuffled = false
 	_apply_modifier(_pick_modifier())
 	var sid := _pick_stage()
 	stage = (STAGES[sid] as GDScript).new() as Stage
@@ -194,6 +197,8 @@ func start_round() -> void:
 		for b in stage.blocks:
 			var r2: Rect2 = b["rect"]
 			stage.add_bounce(Rect2(r2.position.x, r2.position.y - 2.0, r2.size.x, 3.0), 250.0)
+	if int(Game.rules.get("shuffle", 0)) > 0 and Game.round_number > 1:
+		_shuffle_animals()
 	_spawn_fighters()
 	var pi := int(Game.rules.get("props", 1))
 	prop_interval = float(modifier.get("prop_interval", PROP_INTERVALS[clampi(pi, 0, 3)]))
@@ -263,6 +268,8 @@ func _pick_modifier() -> Dictionary:
 			continue
 		if not props_ok and (m.has("prop_only") or m.has("prop_interval") or m.has("egg_rain")):
 			continue
+		if mode != null and not mode.allow_modifier(m):
+			continue
 		pool.append(m)
 	if pool.is_empty():
 		return {}
@@ -281,6 +288,28 @@ func _apply_modifier(m: Dictionary) -> void:
 	prop_kb_mult = float(m.get("prop_kb", 1.0))
 	speed_mult = 1.0
 	Juice.base_time_scale = float(m.get("time_scale", 1.0))
+
+
+## House rule: from round 2 on, everybody gets a different random animal.
+func _shuffle_animals() -> void:
+	Game.backup_picks()
+	var pool: Array = Const.ANIMALS.duplicate()
+	for i in range(pool.size() - 1, 0, -1):
+		var j := rng.randi() % (i + 1)
+		var tmp = pool[i]
+		pool[i] = pool[j]
+		pool[j] = tmp
+	for s in Game.active_slots():
+		var p: Dictionary = Game.players[s]
+		var pick: StringName = pool[0]
+		for a in pool:
+			if a != p["animal"]:
+				pick = a
+				break
+		pool.erase(pick)
+		p["animal"] = pick
+		p["skin"] = rng.randi() % maxi(1, Art.skin_count(pick))
+	shuffled = true
 
 
 func _spawn_fighters() -> void:
@@ -414,12 +443,40 @@ func _tick_fight(delta: float) -> void:
 	if limit > 0 and not _time_up_done and round_time >= limit:
 		_time_up_done = true
 		mode.on_time_up()
+	if sudden:
+		_tick_sudden(delta)
 	if _pending_end:
 		_check_round_end()
 
 
+## Sudden death escalates so a cautious standoff can't drag on: every few
+## seconds everything hits harder again.
+const SUDDEN_STEP := 8.0
+const SUDDEN_STEPS := 5
+const SUDDEN_GROWTH := 1.15
+var _sudden_t := 0.0
+var _sudden_steps := 0
+
+
+func _tick_sudden(delta: float) -> void:
+	if _sudden_steps >= SUDDEN_STEPS:
+		return
+	_sudden_t += delta
+	if _sudden_t < SUDDEN_STEP:
+		return
+	_sudden_t = 0.0
+	_sudden_steps += 1
+	kb_mult *= SUDDEN_GROWTH
+	var pct := int(roundf((pow(SUDDEN_GROWTH, _sudden_steps) - 1.0) * 100.0))
+	fx.text_pop(Vector2(240, 70), "HARDER! +%d%%" % pct, Color("ff5a3a"), true)
+	Audio.sfx("sudden_death", -8.0)
+	Juice.shake(0.25)
+
+
 func start_sudden_death() -> void:
 	sudden = true
+	_sudden_t = 0.0
+	_sudden_steps = 0
 	kb_mult *= 1.5
 	prop_interval = 1.8
 	prop_max = maxi(prop_max, 8)
@@ -643,6 +700,7 @@ func _after_round() -> void:
 		Game.go(&"results")
 		return
 	fighting = false
+	hud.tip = Tips.next(rng)
 	var pickers := _perk_pickers()
 	if int(Game.rules.get("perks", 1)) > 0 and not pickers.is_empty():
 		phase = Phase.PERKS

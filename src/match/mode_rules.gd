@@ -17,6 +17,8 @@ static func create(mode: String) -> ModeRules:
 			return ModeBarnBall.new()
 		"hot_potato":
 			return ModeHotPotato.new()
+		"mud_wallow":
+			return ModeMudWallow.new()
 	return ModeRules.new()
 
 
@@ -37,6 +39,11 @@ func stocks_for_round() -> int:
 
 
 func allow_props() -> bool:
+	return true
+
+
+## Lets a mode veto round modifiers that break it.
+func allow_modifier(_mod: Dictionary) -> bool:
 	return true
 
 

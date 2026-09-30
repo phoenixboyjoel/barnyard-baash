@@ -209,7 +209,7 @@ func _pick() -> StringName:
 	for e: StringName in STAGE_EXTRA.get(m.stage.id, []):
 		pool.append(e)
 		pool.append(e)
-	if m.stage.id == &"pitch":
+	if m.stage.id == &"pitch" or m.mode.id == &"mud_wallow":
 		pool.erase(&"hay_king")
 	var choices := pool.filter(func(e: StringName) -> bool: return e != _last)
 	if choices.is_empty():

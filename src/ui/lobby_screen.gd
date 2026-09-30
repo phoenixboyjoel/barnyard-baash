@@ -283,7 +283,7 @@ func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("3a2848"), Color("7a3a5a"))
 	var font := Art.font_small
 	var r := Game.rules
-	var mode_name: String = {"ffa": "FREE-FOR-ALL", "teams": "TEAMS", "chaos": "BARNYARD CHAOS", "golden_egg": "GOLDEN EGG", "barn_ball": "BARN BALL", "hot_potato": "HOT POTATO"}.get(str(r["mode"]), "")
+	var mode_name: String = {"ffa": "FREE-FOR-ALL", "teams": "TEAMS", "chaos": "BARNYARD CHAOS", "golden_egg": "GOLDEN EGG", "barn_ball": "BARN BALL", "hot_potato": "HOT POTATO", "mud_wallow": "MUD WALLOW"}.get(str(r["mode"]), "")
 	var summary := "%s  -  FIRST TO %d" % [mode_name, int(r["rounds_to_win"])]
 	TextDraw.centered(self, Art.font_big, 240.0, 14.0, "PICK YOUR ANIMAL", 8, Const.GOLD)
 	TextDraw.centered(self, font, 240.0, 23.0, summary, 8, Color(Const.CREAM, 0.8))

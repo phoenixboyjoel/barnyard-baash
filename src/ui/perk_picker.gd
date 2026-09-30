@@ -17,6 +17,7 @@ var _t := 0.0
 var _done_t := -1.0
 var _c: Node2D
 var _icons: Texture2D
+var _tip_drawn := false
 
 
 func setup(p_m: Match, pickers: Array[int]) -> void:
@@ -112,6 +113,7 @@ func _draw_all() -> void:
 	var left := maxf(0.0, TIME - _t)
 	TextDraw.draw(_c, Art.font_big, Vector2(452, 18), "%d" % ceili(left), 16, Color("ff5a3a") if left < 3.0 else Const.CREAM, Const.INK)
 	var y0 := 38.0 + (4 - rows.size()) * ROW_H * 0.5
+	_tip_drawn = false
 	for k in rows.size():
 		_draw_row(rows[k], y0 + k * ROW_H)
 
@@ -130,7 +132,14 @@ func _draw_row(r: Dictionary, y: float) -> void:
 	if not r["picks"]:
 		var box := Rect2(64, y, 3 * CARD.x + 2 * 8.0, CARD.y)
 		TextDraw.panel(_c, box, Color(Const.INK, 0.45), Color(col, 0.6))
-		TextDraw.centered(_c, Art.font_big, box.get_center().x, box.get_center().y + 4.0, "WON THE ROUND", 8, Color(col, 0.9), Const.INK)
+		var tip := m.hud.tip if m != null and m.hud != null and not _tip_drawn else ""
+		if tip == "":
+			TextDraw.centered(_c, Art.font_big, box.get_center().x, box.get_center().y + 4.0, "WON THE ROUND", 8, Color(col, 0.9), Const.INK)
+			return
+		# the winner has nothing to pick, so their row carries the tip
+		_tip_drawn = true
+		TextDraw.centered(_c, Art.font_big, box.get_center().x, box.get_center().y - 4.0, "WON THE ROUND", 8, Color(col, 0.9), Const.INK)
+		TextDraw.centered(_c, Art.font_small, box.get_center().x, box.get_center().y + 13.0, "TIP: " + tip, 8, Color("9fe8ff"), Const.INK)
 		return
 	var hand: Array = r["hand"]
 	var picked := int(r["picked"])

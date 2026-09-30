@@ -64,6 +64,10 @@ func _setup_autotest() -> void:
 	Game.rules["time_limit"] = int(at.get("time_limit", "60"))
 	if at.has("stage"):
 		Game.rules["stage"] = str(at["stage"])
+	if at.has("shuffle"):
+		Game.rules["shuffle"] = int(at["shuffle"])
+	if at.has("perks"):
+		Game.rules["perks"] = int(at["perks"])
 	if mode == "screen":
 		Game.new_match_stats()
 		for i in n:

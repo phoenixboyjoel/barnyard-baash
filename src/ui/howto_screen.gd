@@ -196,10 +196,11 @@ func _page_modes() -> void:
 		["GOLDEN EGG", "Hold the golden egg to score. First to 20. Nobody's out."],
 		["BARN BALL", "Soccer with animals. Bonk the ball in. First to 3 goals."],
 		["HOT POTATO", "One life. A ticking egg sticks to someone. Hit to pass it."],
+		["MUD WALLOW", "Sit in the mud alone to score. It moves! Pigs wallow faster."],
 	]
 	for i in modes.size():
 		var m: Array = modes[i]
-		var y := 58.0 + i * 25.0
+		var y := 56.0 + i * 23.0
 		TextDraw.draw(self, Art.font_big, Vector2(30, y), m[0], 8, Const.GOLD)
 		TextDraw.draw(self, Art.font_small, Vector2(30, y + 11.0), m[1], 8, Const.CREAM)
 
@@ -233,13 +234,14 @@ func _page_junk() -> void:
 		["hot_egg", "HOT EGG", "Ticking bomb"], ["golden_egg", "GOLDEN EGG", "Golden Egg mode"],
 		["slingshot", "SLINGSHOT", "LIGHT: 6 pebbles"], ["corn_cannon", "CORN CANNON", "LIGHT: popcorn boom"],
 		["leaf_blower", "LEAF BLOWER", "Hold LIGHT: whoosh"], ["cream_pie", "CREAM PIE", "Splat. Confused."],
+		["lasso", "LASSO", "LIGHT: YOINK!"], ["rake", "RAKE", "Don't step on it"],
 	]
 	for i in items.size():
 		var it: Array = items[i]
 		var col := i % 2
 		var row := int(i / 2)
 		var x := 30.0 + col * 220.0
-		var y := 60.0 + row * 17.0
+		var y := 58.0 + row * 16.0
 		var t := Art.prop_tex(StringName(it[0]))
 		if t != null:
 			draw_texture(t, Vector2(x + 8.0 - t.get_width() * 0.5, y - 4.0 - t.get_height() * 0.5))

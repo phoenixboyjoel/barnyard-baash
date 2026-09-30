@@ -71,6 +71,8 @@ func _ready() -> void:
 	Events.ghost_rise.connect(func(s: int) -> void: _say_cat("ghost", 2, {"victim": _name(s)}, 6.0))
 	Events.revenge.connect(func(g: int, v: int) -> void: _say_cat("revenge", 5, {"killer": _name(g), "victim": _name(v)}, 0.0))
 	Events.fighter_pied.connect(func(_a: int, b: int) -> void: _say_cat("pied", 2, {"victim": _name(b)}, 6.0))
+	Events.lassoed.connect(func(v: int, by: int) -> void: _say_cat("lassoed", 2, {"victim": _name(v), "killer": _name(by)}, 6.0))
+	Events.raked.connect(func(v: int) -> void: _say_cat("raked", 3, {"victim": _name(v)}, 6.0))
 	Events.perk_picked.connect(func(s: int, id: StringName) -> void: _say_cat("perk_pick", 2, {"killer": _name(s), "perk": Perks.card_name(id)}, 2.5))
 
 
@@ -244,6 +246,12 @@ func _on_mode_event(ev: StringName, data: Dictionary) -> void:
 			_say_cat("hot_pass", 2, {"killer": _name(int(data.get("slot", -1)))}, 4.0)
 		&"hot_boom":
 			_say_cat("hot_boom", 5, {"victim": _name(int(data.get("slot", -1)))}, 0.0)
+		&"mud_close":
+			_say_cat("mud_close", 3, {"killer": _name(int(data.get("slot", -1)))}, 10.0)
+		&"animal_shuffle":
+			_say_cat("animal_shuffle", 4, {}, 0.0)
+		&"mud_moving":
+			_say_cat("mud_moving", 1, {}, 9.0)
 
 
 func _on_happening(ev: StringName, ph: StringName, data: Dictionary) -> void:

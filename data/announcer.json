@@ -467,5 +467,34 @@
 		"{victim} got PIED!",
 		"Cream pie, right in the kisser! {victim}!",
 		"Splat! {victim} can't see a thing!"
+	],
+	"mode_mud_wallow": [
+		"Mud Wallow! Get in the puddle and stay in it!",
+		"Pigs, this is your moment. Everybody else, get muddy!",
+		"It's wallowing time! One animal per puddle!"
+	],
+	"mud_close": [
+		"{killer} is five from the win! Get 'em out of the mud!",
+		"{killer} is living their best mud life! Stop 'em!"
+	],
+	"mud_moving": [
+		"The puddle's moving! Follow the mud!",
+		"Here comes the slurp! New puddle!",
+		"Mud's on the move!"
+	],
+	"animal_shuffle": [
+		"Animal shuffle! Nobody is who they were!",
+		"Shake the barn! Everybody's a new critter!",
+		"New round, new body! Figure it out, folks!"
+	],
+	"lassoed": [
+		"YEEHAW! {killer} ropes {victim}!",
+		"{victim} got lassoed! Git along now!",
+		"Yoink! {killer} reels in {victim}!"
+	],
+	"raked": [
+		"THWACK! {victim} stepped on the rake!",
+		"Oldest trick in the book, {victim}!",
+		"{victim} found the rake. With their face."
 	]
 }

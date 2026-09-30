@@ -1,16 +1,17 @@
 extends Node2D
 ## Match rules. Any controller can drive it. Remembered between sessions.
 
-const MODES := ["ffa", "party", "teams", "chaos", "golden_egg", "barn_ball", "hot_potato"]
-const MODE_NAMES := ["FREE-FOR-ALL", "PARTY MIX", "TEAMS", "BARNYARD CHAOS", "GOLDEN EGG", "BARN BALL", "HOT POTATO"]
+const MODES := ["ffa", "party", "teams", "chaos", "golden_egg", "barn_ball", "hot_potato", "mud_wallow"]
+const MODE_NAMES := ["FREE-FOR-ALL", "PARTY MIX", "TEAMS", "BARNYARD CHAOS", "GOLDEN EGG", "BARN BALL", "HOT POTATO", "MUD WALLOW"]
 const MODE_DESC := [
 	"Every animal for itself. Last one standing takes the round.",
-	"A different party mode every round: brawl, chaos, golden egg, hot potato.",
+	"A different party mode every round: brawl, chaos, egg, potato, mud.",
 	"Red Barn versus Blue Barn. Your own attacks never hit your team.",
 	"Every round a wild rule, and the farm's surprises come twice as often.",
 	"Keep-away. Hold the golden egg to score. Nobody is ever out.",
 	"Barnyard soccer, Red Barn vs Blue Barn. Bonk the ball into the goal.",
 	"One life. A ticking egg sticks to someone. Hit to pass it on.",
+	"King of the hill in a mud puddle that keeps moving. Nobody is ever out.",
 ]
 const STAGES := ["random", "barnyard", "hayloft", "pigpen", "windmill", "duckpond", "fair", "tornado", "cropcircle", "coop", "silo", "orchard", "wagon", "frozen", "pumpkins"]
 const STAGE_NAMES := ["RANDOM ROTATION", "THE BARNYARD", "THE HAYLOFT", "THE PIG PEN", "WINDMILL HILL", "THE DUCK POND", "THE COUNTY FAIR", "TORNADO ALLEY", "CROP CIRCLES",
@@ -38,7 +39,7 @@ const CPU := ["EASY", "NORMAL", "HARD"]
 const EVENTS := ["OFF", "SOME", "LOTS"]
 const MODIFIERS := ["OFF", "SOME", "EVERY ROUND"]
 const PERKS := ["OFF", "LOSERS PICK"]
-const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "modifiers", "perks", "events", "ghosts", "props", "hazards", "cpu", "go"]
+const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "modifiers", "perks", "events", "ghosts", "shuffle", "props", "hazards", "cpu", "go"]
 
 var _sel := 0
 var _t := 0.0
@@ -77,6 +78,8 @@ func _row_value(key: String) -> String:
 			return PERKS[clampi(int(r.get("perks", 1)), 0, 1)]
 		"ghosts":
 			return "ON" if int(r.get("ghosts", 1)) > 0 else "OFF"
+		"shuffle":
+			return "ON" if int(r.get("shuffle", 0)) > 0 else "OFF"
 		"cpu":
 			return CPU[clampi(int(r["cpu_level"]), 0, 2)]
 	return ""
@@ -84,7 +87,7 @@ func _row_value(key: String) -> String:
 
 func _row_label(key: String) -> String:
 	return {"mode": "MODE", "stage": "STAGE", "rounds": "ROUNDS TO WIN", "stocks": "LIVES PER ROUND", "timer": "ROUND TIMER",
-		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "ghosts": "REVENGE GHOSTS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
+		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "ghosts": "REVENGE GHOSTS", "shuffle": "ANIMAL SHUFFLE", "cpu": "CPU SKILL", "go": ""}.get(key, key)
 
 
 func _row_desc(key: String) -> String:
@@ -97,7 +100,7 @@ func _row_desc(key: String) -> String:
 		"rounds":
 			return "First animal to win this many rounds wins the match."
 		"stocks":
-			if str(r["mode"]) in ["golden_egg", "barn_ball"]:
+			if str(r["mode"]) in ["golden_egg", "barn_ball", "mud_wallow"]:
 				return "Not used in this mode: you always come back."
 			if str(r["mode"]) == "hot_potato":
 				return "Hot Potato is always one life."
@@ -118,6 +121,8 @@ func _row_desc(key: String) -> String:
 			return "After each round the losers pick a perk card. Perks stack all match."
 		"ghosts":
 			return "Knocked out? Float back as a ghost and drop eggs on the living."
+		"shuffle":
+			return "After round 1, everyone gets a random new animal every round."
 		"cpu":
 			return "How hard the computer animals try."
 		"go":
@@ -151,6 +156,8 @@ func _change(key: String, d: int) -> void:
 			r["perks"] = 1 - clampi(int(r.get("perks", 1)), 0, 1)
 		"ghosts":
 			r["ghosts"] = 1 - clampi(int(r.get("ghosts", 1)), 0, 1)
+		"shuffle":
+			r["shuffle"] = 1 - clampi(int(r.get("shuffle", 0)), 0, 1)
 		"cpu":
 			r["cpu_level"] = (int(r["cpu_level"]) + d + 3) % 3
 	Audio.sfx("ui_move")
@@ -194,7 +201,7 @@ func _draw() -> void:
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
-		var y := 56.0 + i * 13.0
+		var y := 55.0 + i * 12.0
 		if key == "go":
 			var sel := i == _sel
 			var bw := 120.0

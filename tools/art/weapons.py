@@ -250,6 +250,53 @@ def popcorn() -> Canvas:
     return cv
 
 
+# ---- v0.13: lasso and rake ------------------------------------------------------
+
+ROPE = _mat("#d9b36a", hi="#f4dc9a", sh="#a07a3a")
+TINE = _mat("#9aa3ad", hi="#d0d6de", sh="#626a76")
+
+
+def lasso() -> Canvas:
+    # a coiled rope loop with the honda knot top-right and the tail hanging
+    # out of the bottom-right, where the hand holds it
+    cv = Canvas(14, 12)
+    rows = [
+        "..............",
+        "....rrrrr.....",
+        "...rr...rrk...",
+        "..rr.....kk...",
+        "..r.......r...",
+        "..r.......r...",
+        "..rr.....rr...",
+        "...rr...rr.t..",
+        "....rrrrr..t..",
+        "...........t..",
+        "..........tt..",
+        "..............",
+    ]
+    _paint(cv, rows, {"r": (ROPE, 1, 1), "k": (LEATHER, 0, 0), "t": (ROPE, 0, 1)})
+    cv.outline_all()
+    return cv
+
+
+def rake() -> Canvas:
+    # lying on the ground, tines UP: step on them and the handle swings up
+    # into your face. Handle runs left, iron head on the right end.
+    cv = Canvas(22, 7)
+    rows = [
+        "......................",
+        "...............t.t.t..",
+        "...............t.t.t..",
+        "..............mmmmmmm.",
+        ".wwwwwwwwwwwwwwmmmmm..",
+        ".wwwwwwwwwwwwww.......",
+        "......................",
+    ]
+    _paint(cv, rows, {"w": (WOOD, 1, 1), "m": (TINE, 1, 0), "t": (TINE, 0, 0)})
+    cv.outline_all()
+    return cv
+
+
 SPRITES = (
     ("slingshot", slingshot, (14, 12)),
     ("leaf_blower", leaf_blower, (20, 12)),
@@ -259,9 +306,11 @@ SPRITES = (
     ("corn_shot", corn_shot, (9, 5)),
     ("pie_splat", pie_splat, (16, 10)),
     ("popcorn", popcorn, (12, 4)),
+    ("lasso", lasso, (14, 12)),
+    ("rake", rake, (22, 7)),
 )
 
-HELD = ("slingshot", "leaf_blower", "corn_cannon", "cream_pie")
+HELD = ("slingshot", "leaf_blower", "corn_cannon", "cream_pie", "lasso")
 
 
 def build(out: Path, preview: Path | None):

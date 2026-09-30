@@ -42,6 +42,10 @@ func on_round_start() -> void:
 	if m.mode.id != &"brawl" and (Game.round_number == 1 or str(Game.rules.get("mode", "")) == "party"):
 		_queue.append([at, m.mode.display_name, m.mode.description, Const.GOLD, 1.1, ""])
 		at += 1.1
+	if m.shuffled:
+		_queue.append([at, "ANIMAL SHUFFLE!", "Everybody is somebody new.", Color("7ad7ff"), 1.1, "shuffle"])
+		Events.mode_event.emit(&"animal_shuffle", {})
+		at += 1.1
 	if not m.modifier.is_empty():
 		_queue.append([at, str(m.modifier["name"]), str(m.modifier["desc"]), Color("ff8ad8"), 1.5, "modifier_reveal"])
 		Events.modifier_announced.emit(m.modifier["id"])
@@ -79,6 +83,10 @@ func round_over() -> void:
 		var f := m.fighter_for_slot(m.round_winner)
 		var who := Game.slot_name(m.round_winner)
 		banner("%s WINS!" % who, "%s takes the round" % (f.def.display_name if f else ""), Game.slot_color(m.round_winner), 2.4)
+
+
+## Tip for the downtime between rounds; the perk picker shows it too.
+var tip := ""
 
 
 func scoreboard() -> void:
@@ -275,12 +283,22 @@ func _draw_count() -> void:
 	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, txt, s, Color(col, a), Color(Const.INK, a), 2)
 
 
+static func draw_tip(c: CanvasItem, text: String, y: float) -> void:
+	if text == "":
+		return
+	var full := "TIP: " + text
+	var w := TextDraw.width(Art.font_small, full, 8) + 12.0
+	c.draw_rect(Rect2(240.0 - w * 0.5, y - 10.0, w, 13.0), Color(Const.INK, 0.8))
+	TextDraw.centered(c, Art.font_small, 240.0, y, full, 8, Color("9fe8ff"))
+
+
 func _draw_board() -> void:
 	var slots := Game.active_slots()
 	var need := int(Game.rules.get("rounds_to_win", 3))
 	var h := 26.0 + slots.size() * 22.0
 	var r := Rect2(120, 135 - h * 0.5, 240, h)
 	TextDraw.panel(_c, r, Color(Const.INK, 0.85), Const.CREAM)
+	draw_tip(_c, tip, r.end.y + 16.0)
 	TextDraw.centered(_c, Art.font_big, 240.0, r.position.y + 13.0, "FIRST TO %d" % need, 8, Const.GOLD)
 	for i in slots.size():
 		var s := slots[i]

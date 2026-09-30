@@ -28,11 +28,12 @@ const DEFAULT_RULES := {
 	"modifiers": 1,
 	"perks": 1,
 	"ghosts": 1,
+	"shuffle": 0,
 }
 
-const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events", "modifiers", "perks", "ghosts"]
+const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events", "modifiers", "perks", "ghosts", "shuffle"]
 ## Party Mix picks one of these per round.
-const PARTY_MODES := ["ffa", "chaos", "golden_egg", "hot_potato"]
+const PARTY_MODES := ["ffa", "chaos", "golden_egg", "hot_potato", "mud_wallow"]
 
 var settings: Dictionary = {}
 var rules: Dictionary = {}
@@ -243,10 +244,11 @@ func start_demo() -> void:
 		var ids := Art.hat_ids()
 		p["hat"] = ids[session_rng.randi() % ids.size()]
 		p["team"] = 0 if i < 2 else 1
-	var modes := ["ffa", "chaos", "golden_egg", "hot_potato", "barn_ball", "teams", "party", "party"]
+	var modes := ["ffa", "chaos", "golden_egg", "hot_potato", "mud_wallow", "barn_ball", "teams", "party", "party"]
 	rules["mode"] = modes[session_rng.randi() % modes.size()]
 	rules["rounds_to_win"] = 2
 	rules["stocks"] = 1
+	rules["shuffle"] = 0
 	rules["stage"] = "random"
 	rules["cpu_level"] = 2
 	go(&"match")
@@ -256,11 +258,34 @@ func end_demo() -> void:
 	if not demo:
 		return
 	demo = false
+	# the demo's shuffled animals must not leak into the real lobby picks
+	_picks_backup.clear()
 	players = _demo_backup.get("players", players)
 	rules = _demo_backup.get("rules", rules)
 	go(&"title")
 
 
+## Animal Shuffle swaps everyone's animal between rounds. The lobby picks are
+## kept here and put back as soon as the match is over.
+var _picks_backup: Array = []
+
+
+func backup_picks() -> void:
+	if not _picks_backup.is_empty():
+		return
+	for p in players:
+		_picks_backup.append([p["animal"], p["skin"]])
+
+
+func restore_picks() -> void:
+	for i in mini(_picks_backup.size(), players.size()):
+		players[i]["animal"] = _picks_backup[i][0]
+		players[i]["skin"] = _picks_backup[i][1]
+	_picks_backup.clear()
+
+
 func go(screen: StringName, params: Dictionary = {}) -> void:
+	if screen != &"match":
+		restore_picks()
 	if main != null:
 		main.show_screen(screen, params)

@@ -177,8 +177,8 @@ var _shoved: Dictionary = {}
 ## Hit by a cream pie: splat on the face (and confused).
 var pied_t := 0.0
 
-const DIG_COMMON := {&"cream_pie": 2, &"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1}
-const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1, &"slingshot": 2, &"corn_cannon": 2}
+const DIG_COMMON := {&"cream_pie": 2, &"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1, &"rake": 2}
+const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1, &"slingshot": 2, &"corn_cannon": 2, &"lasso": 2}
 
 var visual: FighterVisual
 var _shape: CollisionShape2D
@@ -1375,7 +1375,7 @@ func _lullaby() -> void:
 	var rad := 64.0 + 26.0 * charge_pct
 	var dur := 1.5 + 0.9 * charge_pct
 	arena.fx.sleep_wave(center(), rad)
-	ability_cool = 3.5
+	ability_cool = 3.0
 	for o in arena.fighters:
 		if o == self or not o.hittable_by(slot):
 			continue

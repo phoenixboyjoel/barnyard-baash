@@ -23,6 +23,8 @@ const KINDS := {
 	&"leaf_blower": {"size": Vector2(20, 12), "mass": 1.6, "bounce": 0.15, "kb": 300.0, "angle": 30.0, "rattle": 1, "throw_mult": 0.9, "hits": 2, "hit_sfx": "metal_clang", "break_sfx": "metal_clang", "color": Color("f08a24"), "circle": false, "uses": 1},
 	&"corn_cannon": {"size": Vector2(20, 11), "mass": 2.0, "bounce": 0.15, "kb": 320.0, "angle": 30.0, "rattle": 2, "throw_mult": 0.85, "hits": 2, "hit_sfx": "hit_heavy", "break_sfx": "hay_break", "color": Color("ffd23a"), "circle": false, "uses": 2},
 	&"cream_pie": {"size": Vector2(12, 8), "mass": 0.5, "bounce": 0.0, "kb": 150.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.15, "hits": 1, "hit_sfx": "pie_splat", "break_sfx": "pie_splat", "color": Color("fff5de"), "circle": false},
+	&"lasso": {"size": Vector2(14, 12), "mass": 0.5, "bounce": 0.2, "kb": 180.0, "angle": 30.0, "rattle": 1, "throw_mult": 1.0, "hits": 2, "hit_sfx": "hit_light", "break_sfx": "hit_light", "color": Color("d9b36a"), "circle": false, "uses": 3},
+	&"rake": {"size": Vector2(20, 5), "mass": 1.3, "bounce": 0.05, "kb": 360.0, "angle": 28.0, "rattle": 2, "throw_mult": 1.0, "hits": 2, "hit_sfx": "sign_thunk", "break_sfx": "sign_thunk", "color": Color("b07a44"), "circle": false},
 	&"air_horn": {"size": Vector2(12, 11), "mass": 0.8, "bounce": 0.2, "kb": 250.0, "angle": 30.0, "rattle": 1, "throw_mult": 1.0, "hits": 2, "hit_sfx": "metal_clang", "break_sfx": "airhorn", "color": Color("e8413c"), "circle": false, "uses": 3},
 	&"firework": {"size": Vector2(14, 6), "mass": 0.6, "bounce": 0.1, "kb": 470.0, "angle": 40.0, "rattle": 2, "throw_mult": 0.9, "hits": 1, "hit_sfx": "firework_boom", "break_sfx": "firework_boom", "color": Color("e8413c"), "circle": false},
 	&"hot_egg": {"size": Vector2(8, 10), "mass": 0.5, "bounce": 0.2, "kb": 200.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.1, "hits": 999, "hit_sfx": "egg_crack", "break_sfx": "hot_egg_boom", "color": Color("ff8a3a"), "circle": true},
@@ -61,7 +63,12 @@ var _kick_cool: Dictionary = {}
 ## Set while a frog's tongue is reeling this prop in; the tongue positions it.
 var tongue_hold := false
 ## Farm weapons are held at hand height, pointing the way the holder faces.
-const WEAPONS: Array[StringName] = [&"slingshot", &"leaf_blower", &"corn_cannon", &"air_horn"]
+const WEAPONS: Array[StringName] = [&"slingshot", &"leaf_blower", &"corn_cannon", &"air_horn", &"lasso"]
+## Rakes lying still are armed: step on one and the handle smacks you.
+const RAKE_SMACKS := 2
+var _armed := false
+var _rake_smacks := RAKE_SMACKS
+var _loop: LassoLoop = null
 var fuel := 3.0
 var _blow_t := -1.0
 
@@ -120,6 +127,8 @@ func rect() -> Rect2:
 func usable() -> bool:
 	if kind == &"leaf_blower":
 		return fuel > 0.0
+	if kind == &"lasso":
+		return uses_left > 0 and (_loop == null or not is_instance_valid(_loop))
 	return uses_left > 0
 
 
@@ -185,6 +194,19 @@ func use(f: Fighter) -> void:
 			f.held_prop = null
 			throw(f, Vector2(-dir, -0.6).normalized(), 200.0)
 		return
+	if kind == &"lasso" and usable():
+		uses_left -= 1
+		arena.note_special(f.slot, kind)
+		var d := Vector2(float(f.facing), 0.0)
+		if f.inp.move.y < -0.5:
+			d = Vector2(float(f.facing), -1.0).normalized()
+		elif f.inp.move.y > 0.5 and not f.is_on_floor():
+			d = Vector2(float(f.facing), 1.0).normalized()
+		_loop = LassoLoop.new()
+		arena.world.add_child(_loop)
+		_loop.setup(f, arena, self, d)
+		Audio.sfx("whiff", -3.0)
+		return
 	if kind == &"air_horn" and uses_left > 0:
 		uses_left -= 1
 		var dir := float(f.facing)
@@ -216,6 +238,7 @@ func can_be_batted() -> bool:
 
 
 func pick_up(f: Fighter) -> void:
+	_armed = false
 	holder = f
 	pst = PSt.HELD
 	set_deferred("freeze", true)
@@ -268,6 +291,7 @@ func batted(f: Fighter, dir: Vector2, kb: float) -> void:
 		return
 	if kind == &"firework":
 		_lit = true
+	_armed = false
 	thrower = f
 	thrower_slot = f.slot
 	pst = PSt.THROWN
@@ -301,6 +325,9 @@ func _physics_process(delta: float) -> void:
 		&"banana_peel":
 			if pst == PSt.FREE and _age > 0.5 and linear_velocity.length() < 20.0:
 				_banana_trap()
+		&"rake":
+			if pst == PSt.FREE:
+				_tick_rake()
 		&"barn_ball":
 			_ball_contacts(delta)
 			pst = PSt.FREE
@@ -321,6 +348,11 @@ func _physics_process(delta: float) -> void:
 			else:
 				global_position = holder.global_position + Vector2(0.0, -holder.body_h() - float(cfg["size"].y) * 0.5 - 1.0)
 			rotation = 0.0
+			if kind == &"lasso" and uses_left <= 0 and (_loop == null or not is_instance_valid(_loop)):
+				var h := holder
+				h.held_prop = null
+				throw(h, Vector2(-h.facing, -0.6).normalized(), 200.0)
+				return
 			if _blow_t >= 0.0:
 				_blow_t += delta
 				if _blow_t > 0.1:
@@ -616,6 +648,49 @@ func _tick_firework(delta: float) -> void:
 		arena.fx.sparkle(global_position - dir * 8.0, Color("ffcc33"))
 	if _lit_t > 1.3:
 		_explode(30.0, 470.0)
+
+
+## A rake lying still arms itself, always tines up (of course it does).
+## Anyone who steps on the tines gets the handle in the face, the thrower
+## included. It flips up, lands, and re-arms, twice.
+func is_armed() -> bool:
+	return _armed
+
+
+func _tick_rake() -> void:
+	if not _armed:
+		if _age > 0.5 and _free_age > 0.3 and linear_velocity.length() < 20.0 and absf(angular_velocity) < 2.0:
+			_armed = true
+			set_deferred("freeze", true)
+			rotation = 0.0
+		return
+	if arena.phase != Match.Phase.FIGHT:
+		return
+	var tines := Rect2(global_position.x, global_position.y - 7.0, 11.0, 10.0)
+	for f in arena.fighters:
+		if not f.is_on_floor() or not f.hittable_by(-1) or f.st == Fighter.St.SPAWN:
+			continue
+		var feet := Rect2(f.global_position.x - f.body_w() * 0.4, f.global_position.y - 3.0, f.body_w() * 0.8, 4.0)
+		if not feet.intersects(tines):
+			continue
+		var away := signf(f.global_position.x - global_position.x)
+		if away == 0.0:
+			away = -float(f.facing)
+		f.receive_hit(thrower_slot, 360.0, Vector2(away, -1.1).normalized(), 2, true, f.center() + Vector2(0, -6), "sign_thunk", 0.06, &"hazard")
+		arena.fx.text_pop(f.center() + Vector2(0, -18), "THWACK!", Color("f4dc9a"), true)
+		arena.fx.chunks(global_position, Color("b07a44"), 3)
+		Juice.shake(0.2)
+		Events.raked.emit(f.slot)
+		arena.note_special(f.slot, &"stepped_on_rake")
+		if Game.autotest.has("autotest"):
+			arena.event_log.append("WEAPON t=%.2f shot=%d rake slot%d" % [arena.time, arena._shot_n, f.slot])
+		_armed = false
+		_rake_smacks -= 1
+		freeze = false
+		linear_velocity = Vector2(-away * 40.0, -200.0)
+		angular_velocity = 24.0 * -away
+		_free_age = 0.0 if _rake_smacks > 0 else FREE_LIFETIME
+		return
 
 
 func _banana_trap() -> void:

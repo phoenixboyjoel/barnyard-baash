@@ -493,10 +493,10 @@ static func _sheep() -> AnimalDef:
 	d.particle_color = Color("f3ecdc")
 	d.rating = {"power": 2, "speed": 2, "weight": 3, "air": 3}
 	d.moves = {
-		"light": mv("light", 0.06, 0.08, 0.14, [hb(0.0, 0.08, Vector2(13, -10), Vector2(14, 12), 205.0, 30.0, 1)]),
+		"light": mv("light", 0.06, 0.08, 0.14, [hb(0.0, 0.08, Vector2(13, -10), Vector2(14, 12), 215.0, 30.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.14, 0.13, [hb(0.0, 0.14, Vector2(0, -9), Vector2(28, 22), 170.0, 55.0, 1)], {"air": true, "lock_x": false}),
 		"heavy": mv("heavy", 0.3, 0.12, 0.36, [], {"charge": true, "special": "lullaby", "sfx": "lullaby", "heavy": true}),
-		"heavy_air": mv("heavy_air", 0.12, 0.1, 0.12, [hb(0.0, 0.1, Vector2(0, -8), Vector2(28, 22), 220.0, 60.0, 1)],
+		"heavy_air": mv("heavy_air", 0.12, 0.1, 0.12, [hb(0.0, 0.1, Vector2(0, -8), Vector2(28, 22), 245.0, 60.0, 1)],
 			{"special": "wool_cloud", "sfx": "wool_poof", "heavy": true, "air": true, "lock_x": false}),
 	}
 	return d
@@ -591,11 +591,11 @@ static func _dog() -> AnimalDef:
 	d.particle_color = Color("d9a55a")
 	d.rating = {"power": 3, "speed": 4, "weight": 3, "air": 3}
 	d.moves = {
-		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -8), Vector2(15, 10), 210.0, 30.0, 1)]),
+		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -8), Vector2(15, 10), 220.0, 30.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -7), Vector2(26, 18), 170.0, 50.0, 1)], {"air": true, "lock_x": false}),
 		"heavy": mv("heavy", 0.12, 0.6, 0.36, [hb(0.0, 0.6, Vector2(-15, -5), Vector2(16, 12), 150.0, 35.0, 1, {"back": true})],
 			{"charge": true, "special": "dig", "sfx": "dig_dirt", "heavy": true}),
-		"heavy_air": mv("heavy_air", 0.08, 0.7, 0.2, [hb(0.0, 0.7, Vector2(10, -4), Vector2(18, 12), 410.0, -35.0, 2)],
+		"heavy_air": mv("heavy_air", 0.08, 0.7, 0.2, [hb(0.0, 0.7, Vector2(10, -4), Vector2(18, 12), 440.0, -35.0, 2)],
 			{"special": "fetch_dive", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),
 	}
 	return d

@@ -28,8 +28,8 @@ Reference points:
 
 It is deliberately not a competitive platform fighter.
 
-**Status (2026-09-29): v0.12.0, "Weapons & Ghosts".** On top of v0.11 (14 farms, round modifiers, perk cards) it adds farm weapons, revenge ghosts and 6 more perk cards.
-- The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded twice on 2026-09-29.
+**Status (2026-09-29): v0.13.0, "Mud & Rope".** On top of v0.12 (14 farms, round modifiers, perk cards, farm weapons, revenge ghosts) it adds the Mud Wallow mode, the Animal Shuffle house rule, a lasso and a rake, escalating sudden death, between-round tips and dog and sheep buffs.
+- The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded several times on 2026-09-29.
 - Everything below exists and runs.
 - It has not yet been played by humans with real gamepads; see "Verified, and how".
 
@@ -81,32 +81,32 @@ Other inputs:
 |---|---|
 | Animals (18) | Cow, Ram, Horse, Chicken, Pig, Goat, Goose, Llama, Bunny, Frog, Turkey, Cat, Sheep, Skunk, Possum, Dog, Donkey, Hedgehog. Each has its own weight, movement and four moves, mostly with a dumb signature: honk, spit, burrow, tongue grapple, puff up, zoomies, lullaby (sleep), stink cloud and fart jet, play dead then SURPRISE, dig up junk, plant and buck, spiky spin ball. 5 skins each. |
 | Barnyard Happenings (9) | Mid-round events with a warning beat:<br>- **FARMER'S COMING!**: freeze or get bagged. Knock others into moving.<br>- **Barn Shuffle**: everyone swaps places.<br>- **Dinner Time**: the bell drags everyone into one pile.<br>- **King of the Hay**: hold the golden hay for an extra life and a crown.<br>- **Chicken Curse**: everyone is a chicken.<br>- Farm-specific: Lights Out, It's Raining Cows, Flood, Chicken Stampede.<br>Set to Off / Some / Lots in House Rules. |
-| Modes (7) | Free-for-all, Party Mix (a different mode every round), Teams, Barnyard Chaos (a modifier every round and more Happenings), Golden Egg (keep-away), Barn Ball (soccer, Red Barn vs Blue Barn), Hot Potato (a ticking egg you pass by hitting) |
+| Modes (8) | Free-for-all, Party Mix (a different mode every round), Teams, Barnyard Chaos (a modifier every round and more Happenings), Golden Egg (keep-away), Barn Ball (soccer, Red Barn vs Blue Barn), Hot Potato (a ticking egg you pass by hitting), Mud Wallow (king of the hill in a puddle that keeps moving; pigs wallow faster) |
 | Perk cards (21) | After each round the non-winners (the losing team, everyone on a draw) each pick one of three cards at the same time on their own controller. They stack for the match: Big Bones, Shrimpy, Springy Hooves, Beefcake, Second Wind, Hard Hat, Glider, Quarterback, Gassy, Porcupine, Chill Pill, Egg Layer, Speed Demon, Unbothered, Heavy Lander, Jetpack Hooves, Junk Magnet, Last Laugh, Lucky Clover, and two cursed cards (Glass Cannon, Bulldozer). House Rule: Off / Losers pick. |
-| Farm weapons (4) | Slingshot (LIGHT fires 6 pebbles, aim up to lob), Corn Cannon (2 exploding popcorn shots), Leaf Blower (hold LIGHT: a wind cone that shoves everything, 3 s of gas), Cream Pie (throw it: PIED! and confused). They are about 16% of junk drops on every farm; the dog can dig them up. |
+| Farm weapons (6) | Slingshot (LIGHT fires 6 pebbles, aim up to lob), Corn Cannon (2 exploding popcorn shots), Leaf Blower (hold LIGHT: a wind cone that shoves everything, 3 s of gas), Cream Pie (throw it: PIED! and confused), Lasso (LIGHT throws a loop that YOINKS an animal back past you, 3 throws), Rake (lying still it is a trap: step on the tines and the handle hits you in the face, thrower included). They are about 16% of junk drops on every farm; the dog can dig them up. |
 | Revenge ghosts | A knocked-out animal floats back as a see-through ghost for the rest of the round: LIGHT drops an egg (3.2 s cooldown), HEAVY yells BOO and shoves anyone close. KOs from beyond count ("REVENGE!"). House Rule: On / Off. |
 | Round modifiers (15) | Rolled per round in every mode (House Rule: Off / Some / Every round). On Some, round 1 and about a third of rounds are CLASSIC. The modifiers: Moon Pasture, Butter Floors, Heavy Hitters, One-Hit Wonders, Egg Rain, Tiny Tussle, Big Boys, Prop Storm, Junk Fight, Mirror Match, Hyper Hooves, Reverse Day, Bouncy Floors, Balloon Party, Hot Egg Hunt. |
 | Farms (14 + 1) | The Barnyard (tractor), The Hayloft (droppable lantern, pits), The Pig Pen (mud, hose), Windmill Hill (sails, wind), The Duck Pond (swimming, lily pads, a catfish), The County Fair (trampolines, a prize wheel of bad ideas), Tornado Alley (a twister), Crop Circles (UFO abductions), The Chicken Coop (tight perches, hens lay eggs), The Silo (vertical catwalks over pits, pouring grain), The Orchard (tree branches, a ditch, a beehive), The Hay Wagon (a moving wagon: duck branches, jump signs), The Frozen Pond (all ice, falling icicles), The Pumpkin Patch (giant pumpkins, swooping crows), plus the Barn Ball pitch |
 | Hats (18) | Cowboy, top hat, tiny hat, party hat, crown, flower crown, beanie, propeller cap, chef, viking, pirate, bucket hat, big bow, traffic cone, halo, straw hat, sombrero, pool float. Big hits knock them off. |
 | Junk (21) | Haybale, pitchfork, milk pail, egg, pumpkin, beehive, horseshoe, rubber chicken (confuses), banana peel (trap), watermelon (seed burst), bowling ball (STRIKE), balloon (float), air horn (usable), firework, hot egg (timed bomb), golden egg, barn ball |
-| Systems | Knockback plus rattle (hits taken make you fly further; a full meter makes you dizzy and grabbable), catches, team slaps, slime, confusion, sleep, stink, swimming, bounce pads, sudden death, KO credit, awards, lifetime Barn Records |
+| Systems | Knockback plus rattle (hits taken make you fly further; a full meter makes you dizzy and grabbable), catches, team slaps, slime, confusion, sleep, stink, swimming, bounce pads, escalating sudden death, KO credit, awards, lifetime Barn Records, Animal Shuffle (house rule: a random new animal every round after the first), 32 between-round tips |
 | CPUs | Three skill levels. They play every mode, use every animal's signature move, recover, grab dizzy and sleeping animals, and dodge the tractor, hose, twister, UFO, falling cows and stampedes. They freeze for the farmer (sometimes they panic) and go for the golden hay. |
-| MC Hayseed | 249 lines across 83 situations, typed out with procedural babble |
+| MC Hayseed | 296 lines across 101 situations, typed out with procedural babble |
 | Presentation | 480x270 pixel art with integer scaling, palette-swap skins, hats, player-colour scarves and outlines, hitstop, screen shake, a slow-motion zoom on the match-winning knockout, controller rumble, KO blasts, impact words, victory dances, barn-door transitions, attract-mode demo |
-| Audio | 210 sound effects and voices (eighteen animal voice sets), 13 looping music tracks |
-| Menus | Title, House Rules (9 settings, remembered), 4-slot lobby with join-in from any device, pause (auto-pauses on controller disconnect), results, Barn Records, settings (volumes, fullscreen, shake, babble, outlines, rumble), 9-page How to Play |
+| Audio | 235 sound effects and voices (eighteen animal voice sets), 17 looping music tracks |
+| Menus | Title, House Rules (13 settings, remembered), 4-slot lobby with join-in from any device, pause (auto-pauses on controller disconnect), results, Barn Records, settings (volumes, fullscreen, shake, babble, outlines, rumble), 9-page How to Play |
 
 Size on 2026-09-29:
-- 56 GDScript files (about 12,500 lines).
-- Python generators for all art, audio and fonts (about 16,200 lines).
-- 210 WAV, 13 OGG, 81 PNG, 2 fonts.
+- 70 GDScript files (about 15,000 lines).
+- Python generators for all art, audio and fonts (about 21,300 lines).
+- 235 WAV, 17 OGG, 109 PNG, 2 fonts.
 
 ## Verified, and how
 
 Checked on 2026-09-28 and 2026-09-29 by running the game, not by reading code:
 
 - **Every system in real matches.**
-  - Headless 4-CPU matches (`--autotest=sim`) ran across all 14 farms, all 7 modes, the modifiers and all 18 animals, with no script errors.
+  - Headless 4-CPU matches (`--autotest=sim`) ran across all 14 farms, all 8 modes, the modifiers and all 18 animals, with no script errors. `--junk=lasso,rake` forces specific drops, `--shuffle=1` and `--perks=0` set those house rules.
   - Every signature move was used by CPUs and logged in the sim report.
   - All nine Happenings were forced one at a time (`--event=`) and logged: warnings, starts, catches and crownings.
 - **Balance.** Batches of 96 to 160 CPU matches through `tools/sim_batch.py`, and several tuning passes. Numbers are in `docs/design.md`.

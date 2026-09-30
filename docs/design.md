@@ -1,6 +1,6 @@
 # Barnyard Baash: design
 
-This describes the game as built on 2026-09-29 (v0.12.0, "Weapons & Ghosts", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
+This describes the game as built on 2026-09-29 (v0.13.0, "Mud & Rope", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
 
 Every number that decides feel lives in these places:
 - `src/fighter/animals.gd`
@@ -158,9 +158,9 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | Weight | 1.18 | 0.95 | 0.90 | 1.08 | 1.15 | 0.74 |
 | Run speed | 104 | 116 | 114 | 126 | 104 | 120 |
 | Jump speed / air jumps | 296 / 1 | 300 / 1 | 300 / 1 | 306 / 1 | 300 / 1 | 318 / 1 |
-| Light (kb) | 205 | 180 | 185 | 210 | 200 | 175 |
-| Heavy | Lullaby: everyone within 64 px (90 charged) falls asleep for 1.5 to 2.4 s; 3.5 s cooldown | Stink bomb: a puff (kb 170) and a green cloud (30 to 46 px, 4 to 5.5 s); 3 s cooldown | Hold to play dead (up to 2.2 s); poked = SURPRISE (kb 460); 2.5 s cooldown after a surprise | Dig for 0.4 to 0.7 s (dirt kicks behind, kb 150), then a random prop comes up in the dog's mouth, ready to throw (or pops out if its mouth is full); charged digs find rarer junk (bowling ball, firework, air horn, hot egg); at most 2 dug props alive | Hold to plant: armored for up to 1.3 s, then a double buck both ways (kb 400 + 55 per hit absorbed, up to 3) | Hold to roll: a spiky ball at 340 px/s for up to 1.6 s (at least 0.25 s); let go to uncurl. Bounces off walls, happily rolls off ledges, jump to hop (kb 400) |
-| Air heavy | Wool cloud: float down slowly for 1.6 s (once per jump) | Fart jet: rockets up, leaves a small cloud, spikes anyone below (kb 280) | Dead drop: stiff as a plank, spikes (kb 380) | Fetch dive: catches any junk it touches, else spikes (kb 410) | Bucking bronco: kicks front and back (kb 420) | Spike bomb: drops, bounces off whoever it hits (kb 380) |
+| Light (kb) | 215 | 180 | 185 | 220 | 200 | 175 |
+| Heavy | Lullaby: everyone within 64 px (90 charged) falls asleep for 1.5 to 2.4 s; 3.0 s cooldown | Stink bomb: a puff (kb 170) and a green cloud (30 to 46 px, 4 to 5.5 s); 3 s cooldown | Hold to play dead (up to 2.2 s); poked = SURPRISE (kb 460); 2.5 s cooldown after a surprise | Dig for 0.4 to 0.7 s (dirt kicks behind, kb 150), then a random prop comes up in the dog's mouth, ready to throw (or pops out if its mouth is full); charged digs find rarer junk (bowling ball, firework, air horn, hot egg, slingshot, corn cannon, lasso; plain digs can turn up a rake); at most 2 dug props alive | Hold to plant: armored for up to 1.3 s, then a double buck both ways (kb 400 + 55 per hit absorbed, up to 3) | Hold to roll: a spiky ball at 340 px/s for up to 1.6 s (at least 0.25 s); let go to uncurl. Bounces off walls, happily rolls off ledges, jump to hop (kb 400) |
+| Air heavy | Wool cloud: a puff (kb 245), then float down slowly for 1.6 s (once per jump) | Fart jet: rockets up, leaves a small cloud, spikes anyone below (kb 280) | Dead drop: stiff as a plank, spikes (kb 380) | Fetch dive: catches any junk it touches, else spikes (kb 440) | Bucking bronco: kicks front and back (kb 420) | Spike bomb: drops, bounces off whoever it hits (kb 380) |
 | Passive | Thrown junk hits 25% softer | Immune to stink | Throws junk 1.2x harder | Catch window 0.4 s | 12% less knockback while standing still | Spiky: grabbing it hurts |
 
 ## Props
@@ -215,7 +215,7 @@ Fourteen farms plus the Barn Ball pitch. The first eight carry a signature hazar
 ## Modes and rules
 
 - **Free-for-all.** Last animal standing.
-- **Party Mix.** Every round picks one of Free-for-all, Barnyard Chaos, Golden Egg or Hot Potato, never the same twice in a row. The mode banner and MC Hayseed's intro play every round.
+- **Party Mix.** Every round picks one of Free-for-all, Barnyard Chaos, Golden Egg, Hot Potato or Mud Wallow, never the same twice in a row. The mode banner and MC Hayseed's intro play every round.
 - **Teams.** Red Barn vs Blue Barn. Your own attacks never hit teammates, but thrown junk and hazards do.
 - **Barnyard Chaos.** Free-for-all where every round rolls a modifier, and the Happenings come at the Lots rate.
 
@@ -223,7 +223,7 @@ Fourteen farms plus the Barn Ball pitch. The first eight carry a signature hazar
 - They apply in every mode.
 - On Some, round 1 is always CLASSIC and later rounds are classic 35% of the time.
 - On Every round (and in Chaos) every round rolls one.
-- A modifier never repeats back to back, and junk modifiers are skipped in modes without junk (Barn Ball).
+- A modifier never repeats back to back, and junk modifiers are skipped in modes without junk (Barn Ball). A mode can veto modifiers that break it (`ModeRules.allow_modifier`): Mud Wallow vetoes Bouncy Floors, because nobody can stand still in a puddle made of trampoline.
 - The round intro shows the farm, then the party mode when it changes, then the modifier card (or CLASSIC ROUND) with its own sting.
 
 The 15 modifiers:
@@ -245,12 +245,13 @@ The 15 modifiers:
 - **Golden Egg.** Keep-away with no lives and nobody ever out. Holding the golden egg scores a point a second, getting hit drops it, and the first to 20 wins the round.
 - **Barn Ball.** Soccer on the Pitch, Red Barn vs Blue Barn. Hit, kick or bump the ball into the other goal. The first to 3 goals wins the round, and time-up goes to golden goal.
 - **Hot Potato.** One life each. A ticking hot egg (9 to 15 s fuse) is stuck to someone, and landing any hit passes it on. When it goes off, whoever holds it is blasted out. Last one standing wins.
+- **Mud Wallow** (v0.13). King of the hill with no lives and nobody ever out. A 60 px mud puddle sits on a flat stretch of floor; standing in it alone scores a point a second (pigs score 1.25x). Two or more rival animals in the mud stop the clock (CONTESTED!). Every 10 s the puddle slurps to a new spot at least 110 px away; its next spot shows a dashed outline and a countdown 2.2 s ahead, and hard CPUs head there early. First to 12 wins the round; at time-up the most points wins, and a tie is a draw. The Happening King of the Hay is skipped in this mode (two golden zones would be confusing).
 
 **House Rules** (saved with the settings):
 
 | Rule | Options | Default |
 |---|---|---|
-| Mode | the seven above | Free-for-all |
+| Mode | the eight above | Free-for-all |
 | Farm | random rotation without repeats, or fixed | random |
 | Rounds to win | 1-9 | 5 |
 | Lives per round | 1-5 | 1 |
@@ -260,6 +261,7 @@ The 15 modifiers:
 | Round modifiers | off / some / every round | some |
 | Perk cards | off / losers pick | losers pick |
 | Revenge ghosts | on / off | on |
+| Animal Shuffle | on / off: from round 2 on, everyone gets a different random animal each round (and a random skin); the lobby picks come back after the match | off |
 | Party events (Barnyard Happenings) | off / some / lots | some |
 | CPU skill | easy / normal / hard | |
 
@@ -310,7 +312,7 @@ Cursed cards have a purple header, a description that starts with CURSED, and th
 
 ## Farm weapons
 
-Weapons are held at hand height, pointing the way you face. LIGHT uses them; they are thrown like any junk when empty, or by pressing HEAVY or GRAB. Stage.pick_prop_kind swaps 16% of drops for a weapon (weights: slingshot 3, cream pie 3, leaf blower 2, corn cannon 2). The dog's dig tables include them too.
+Weapons are held at hand height, pointing the way you face. LIGHT uses them; they are thrown like any junk when empty, or by pressing HEAVY or GRAB. Stage.pick_prop_kind swaps 16% of drops for a weapon (weights: slingshot 3, cream pie 3, leaf blower 2, corn cannon 2, lasso 2, rake 2). The dog's dig tables include them too.
 
 | Weapon | Use | Numbers |
 |---|---|---|
@@ -318,6 +320,8 @@ Weapons are held at hand height, pointing the way you face. LIGHT uses them; the
 | Corn Cannon | LIGHT fires an arcing cob that bursts into popcorn | 2 shots, blast radius 34 px, kb 380, recoil |
 | Leaf Blower | hold LIGHT: a 68x36 wind cone shoves animals (1500 px/s^2 scaled by weight) and junk; recoil | 3 s of gas, then "OUT OF GAS!" and it is thrown away |
 | Cream Pie | throw it | kb 150; the victim is PIED: a cream splat on the face and 2.6 s confused (not if Unbothered) |
+| Lasso (v0.13) | LIGHT throws the loop (hold up to throw it high, down in the air to throw it low); the first animal it touches is YOINKED back toward and past the thrower | 3 throws, reach 150 px at 520 px/s, yoink kb 390 (a heavy hit, so it rattles); one loop out at a time |
+| Rake (v0.13) | not held as a weapon: throw it like junk (kb 360). A rake lying still arms itself tines up, and anyone who steps on the tines gets the handle in the face, the thrower included | kb 360 up and away, rattle 2; the rake flips, lands and re-arms, twice, then fades. It only triggers during the fight, not the round intro |
 
 ## Revenge ghosts
 
@@ -332,7 +336,9 @@ Weapons are held at hand height, pointing the way you face. LIGHT uses them; the
 - The round-over beat lasts 2.1 s.
 - The scoreboard lasts 2.8 s, and can be skipped after 0.7 s.
 
-**Sudden death** starts when the timer runs out. Knockback goes to 1.5x, junk drops every 1.8 s, and everyone's rattle is set to half. Golden Egg and Barn Ball use their own tie-breaks instead.
+**Sudden death** starts when the timer runs out. Knockback goes to 1.5x, junk drops every 1.8 s, and everyone's rattle is set to half. Since v0.13 it escalates: every 8 s knockback rises another 15% ("HARDER! +15%", up to five steps, about 3x in total), because the v0.12 batch had sudden deaths lasting over 90 s. Golden Egg, Barn Ball and Mud Wallow use their own tie-breaks instead.
+
+**Tips.** Between rounds a one-line tip is dealt from a shuffled deck of 32 (`src/core/tips.gd`): under the scoreboard, or inside the round winner's row of the perk picker (the winner has nothing to pick, so the space is free).
 
 **Results** shows a podium ordered by round wins, then KO difference. It also hands out up to three awards: Heavy Hitter, Gravity's Favorite, Quarterback, Space Program, Seeing Stars, Butter Hooves, Best Friends, Forklift, Junk Dealer. The winners dance.
 
@@ -401,7 +407,7 @@ Lines queue by priority: big moments interrupt small ones, and small ones are dr
   - On normal and hard it stops fighting 0.7 s before FREEZE. At every level it holds still once its reaction time passes. Per freeze it panics and keeps moving 30% (easy), 10% (normal) or 3% (hard) of the time.
   - It runs out from under cow shadows and jumps stampedes.
   - It heads for the golden hay (40%, 70% or 90% of the time) and fights on it.
-- **Grabs and props.** It grabs dizzy and sleeping animals and carries them to the nearest edge. It fetches and throws props, and blasts the air horn at close range.
+- **Grabs and props.** It grabs dizzy and sleeping animals and carries them to the nearest edge. It fetches and throws props, and blasts the air horn at close range. It fires the slingshot and corn cannon from up to 220 px, throws the lasso from up to 130 px, and holds LIGHT with the leaf blower. Easy and normal CPUs walk straight onto armed rakes; hard CPUs hop over them.
 - **Navigation.** It climbs and drops between platforms, refuses bottomless drops, and jumps gaps. Water is handled by the recovery logic, not deliberate swimming.
 - **Attacks.** It attacks from each animal's real light-hitbox reach.
 - **Signature moves.** Each animal has its own rule for when to use its heavy:
@@ -422,6 +428,7 @@ Lines queue by priority: big moments interrupt small ones, and small ones are dr
   - In Golden Egg it chases the egg or the holder, and flees while holding it.
   - In Barn Ball it lines up behind the ball toward the enemy goal.
   - In Hot Potato it passes the egg by chasing when holding and flees otherwise.
+  - In Mud Wallow it goes for each new puddle (55%, 80% or 95% of the time, rolled per puddle), shoves any rival standing in it, and holds the middle once it is in. Hard CPUs start walking to the next puddle as soon as its outline appears.
 
 Easy, normal and hard differ in reaction time (0.34, 0.2, 0.09 s), attack cooldown, prop use, recovery and mashing.
 
@@ -429,7 +436,7 @@ Easy, normal and hard differ in reaction time (0.34, 0.2, 0.09 s), attack cooldo
 
 These are CPU-vs-CPU numbers at normal skill. The fair share in a 4-animal round is 25%, and batch noise is about ±6 points per animal.
 
-Current conditions (v0.11, 2026-09-29):
+Conditions (v0.11 to v0.13, 2026-09-29):
 - 160 matches, 4 random animals from 18;
 - free-for-all with default rules: 1 life, first to 5, a 60 s timer;
 - round modifiers and Happenings on Some, perk cards on;
@@ -438,11 +445,15 @@ Current conditions (v0.11, 2026-09-29):
 | Round win rate | Cow | Ram | Horse | Chicken | Pig | Goat | Goose | Llama | Bunny | Frog | Turkey | Cat | Sheep | Skunk | Possum | Dog | Donkey | Hedgehog |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | v0.11, with perk cards (seed 10200, 899 rounds) | 26% | 24% | 32% | 21% | 27% | 24% | 25% | 17% | 22% | 20% | 27% | 23% | 20% | 26% | 28% | 19% | 34% | 26% |
+| v0.12, weapons and ghosts (seed 10300, 926 rounds) | 24% | 30% | 23% | 24% | 28% | 22% | 22% | 25% | 24% | 26% | 28% | 26% | 19% | 27% | 24% | 19% | 27% | 22% |
+| v0.13, lasso, rake, dog/sheep buffs (seed 10300, 913 rounds) | 22% | 29% | 18% | 29% | 23% | 25% | 23% | 22% | 28% | 24% | 31% | 28% | 25% | 28% | 27% | 14% | 22% | 22% |
 
-- **The donkey is the one to watch.** It swings the most between batches: 33.5% at v0.11 without perks, 23% with perks (seed 10100), 34% here. It is the first candidate for a nerf if humans agree.
-- **Low end.** The dog and the llama sit at 17 to 19% across batches.
+- **The dog is the outlier now.** It sat at 19% in v0.11 and v0.12, was buffed in v0.13 (light 220, fetch dive 440), and then scored 14% in the same seeded matchups, with the fewest KOs per round (69 in 152). A buff that makes it worse points at how the CPU plays it (time spent digging), not at its numbers. Look at the CPU's dig logic before touching the kit again.
+- **The donkey** swung the most in earlier batches (23% to 34%) and settled at 22 to 27% in v0.12 and v0.13.
+- **The sheep buff worked:** 19% to 25%.
 - **Perk cards lengthen rounds.** They make the losers tankier, so rounds average about 33 s against 27 s without them. Second Wind was made one-time after the first perk batch (34 s average) for this reason.
-- **Average round length by farm:** Tornado 24 s, Windmill 24 s, Barnyard 27 s, Hayloft 28 s, Pig Pen 31 s, Fair 32 s, Crop Circles 34 s, Hay Wagon 34 s, Frozen Pond 35 s, Chicken Coop 36 s, Silo 36 s, Orchard 37 s, Duck Pond 38 s, Pumpkin Patch 45 s. The Pumpkin Patch is the slowest farm in every batch, even after its floor was narrowed.
+- **Average round length by farm (v0.13):** Barnyard 19 s, Windmill 19 s, Hayloft 22 s, Tornado 23 s, Silo 24 s, Hay Wagon 25 s, Chicken Coop 25 s, Crop Circles 26 s, Fair 27 s, Pig Pen 28 s, Orchard 28 s, Frozen Pond 31 s, Duck Pond 31 s, Pumpkin Patch 36 s. The Pumpkin Patch is the slowest farm in every batch. (v0.11: 24 s to 45 s.)
+- **Escalating sudden death** (v0.13) cut the longest rounds: the longest in the batch fell from 157 s (v0.12, Pumpkin Patch) to 90 s.
 - **History.**
   - In v0.10 (8 farms, no modifiers, no perks) the spread was 17% to 32%.
   - In v0.9 (12 animals, 2 lives, first to 3) it was 14% to 35%.
@@ -565,6 +576,12 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Revenge ghosts for eliminated players | Sitting out the rest of a 1-life round |
 | 2026-09-29 | Usable farm weapons alongside the junk | Junk only, plus the air horn |
 | 2026-09-29 | Cursed (double-edged) perk cards | All-upside perks |
+| 2026-09-29 | v0.13: Mud Wallow, a king-of-the-hill mode with a moving puddle | A "King of the Hay" mode, dropped because the Happening of that name already exists |
+| 2026-09-29 | Mud Wallow target 12 points, puddle moves every 10 s | 15 points every 11 s: in CPU sims only round 1s reached the target; the rest timed out |
+| 2026-09-29 | Animal Shuffle house rule, off by default, round 1 keeps your pick | Shuffling round 1 too, which would make the lobby pick meaningless |
+| 2026-09-29 | Lasso and rake as farm weapons (Duck Game's pull and trap roles) | |
+| 2026-09-29 | Escalating sudden death | Flat 1.5x sudden death |
+| 2026-09-29 | Dog and sheep buffs (dog light 220, fetch dive 440; sheep light 215, wool cloud 245, lullaby cooldown 3.0 s) | The dog under 20% in two batches running, the sheep at 18.6% at v0.12 |
 
 ## Not built, or next
 
@@ -576,6 +593,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - `2026-09-29-gameplay\clip_fair.mp4` (v0.9, County Fair, the new animals in hats, 43 s);
   - `2026-09-29-happenings\clip_freeze.mp4` (v0.10, 17 s: lullaby, buck, FREEZE, a catch, the final zoom) and `clip_happenings.mp4` (58 s, Tornado Alley with events on Lots).
 - **More Happenings.** Candidates: a hailstorm, a haunted scarecrow, a mole whack-a-mole floor, the farmer's dog chasing whoever leads.
-- **More perk cards,** and rare "cursed" cards that are good and bad at once.
+- **More perk cards.** Cursed cards exist since v0.12; more of them would be cheap.
+- **More weapons.** Candidates in the Duck Game spirit: a hose (a wet stream that shoves and slimes), a fly swatter (melee, reflects shots), a net.
 - **Input.** Controller glyphs for PlayStation and Switch pads (the prompts show Xbox letters), and remappable keys.
 - **Out of scope:** online play, unlocks and replays.
