@@ -28,6 +28,28 @@ def hexstr(c) -> str:
     return "#%02x%02x%02x" % (c[0], c[1], c[2])
 
 
+TOUCHUP = Path(__file__).resolve().parent / "art" / "touchup" / "animals"
+
+
+def _apply_touchups(key: str, meta: dict, frames: list) -> None:
+    """Hand or AI touch-ups (tools/touchup_apply.py) replace generated frames.
+    Named <anim>_<n>.png so they follow the animation if frames are added."""
+    d = TOUCHUP / key
+    if not d.is_dir():
+        return
+    for f in sorted(d.glob("*.png")):
+        anim, _, n = f.stem.rpartition("_")
+        if anim not in meta or not n.isdigit() or int(n) >= len(meta[anim]["frames"]):
+            print(f"  touchup {key}/{f.name}: no such frame, skipped")
+            continue
+        img = Image.open(f).convert("RGBA")
+        if img.size != (A.W, A.H):
+            print(f"  touchup {key}/{f.name}: {img.size} is not {A.W}x{A.H}, skipped")
+            continue
+        frames[meta[anim]["frames"][int(n)]] = img
+        print(f"  touchup {key}/{f.name}")
+
+
 def build_animal(cls, preview: Path | None):
     base = cls()
     anims = base.anims()
@@ -47,6 +69,7 @@ def build_animal(cls, preview: Path | None):
             entry["wind"] = spec[3]
             entry["act"] = spec[4]
         meta[name] = entry
+    _apply_touchups(cls.key, meta, frames)
     cols = 8
     rows = (len(frames) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * A.W, rows * A.H), (0, 0, 0, 0))

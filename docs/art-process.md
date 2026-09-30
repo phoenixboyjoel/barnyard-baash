@@ -40,6 +40,17 @@ Our animals are about the same size, so the same recipe applies.
 - **Contact sheets.** Look at every animal before and after, idle, run and attack frames, at 4x and at 1x-then-3x, over a bright farm (Barnyard) and a dark one (Hayloft). Also look at every skin. The v0.14 sheets were built with a scratch script; rebuild them for any art change.
 - **In engine.** Windowed `--autotest=sim` screenshots with `--skins=` and `--hats`, on a bright farm and a dark one.
 
+## Touch-ups (Aseprite, PixelLab, anything)
+
+Joel chose PixelLab for touch-ups on 2026-09-29, with Aseprite as the hand tool. The rule is: keep the style, only make it cleaner. The pipeline keeps generated art and touch-ups together:
+1. `python tools/touchup_kit.py OUT_DIR cow chicken` exports each animal's key frames at 1x and 8x, and its exact palette as `palette.png`. Give the palette to the tool as its colour or palette input.
+2. Touch the frame up. Keep it at 48x40, or an exact integer upscale of it, keep the head where it was (hats anchor to it) and keep the outline style.
+3. `python tools/touchup_apply.py cow idle_0 edited.png --preview DIR` shrinks upscales back to 1x, snaps every pixel to the palette in OKLab, reports how much snapped and any silhouette drift over 2 px, and writes `tools/art/touchup/animals/cow/idle_0.png`. Look at the compare image first.
+4. `python tools/gen_art.py animals:cow` puts the touch-up over the generated frame. Touch-ups are named by animation and frame number, so they follow the animation if frames are added.
+5. `python tools/check_sprites.py`, then look at it in game. Delete the touch-up file to go back to the generated frame.
+
+A touch-up is fixed pixel art: if the generator later changes that animal, redo or delete its touch-ups.
+
 ## Decided against
 
 - **Snapping everything to a master palette (Resurrect 64).** Tested on the cow, horse and frog:
