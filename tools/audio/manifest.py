@@ -70,7 +70,8 @@ def write_manifest(path: Path, sfx_rows, voice_f0, music_rows, total_bytes, coun
     for label, key in (("Original set (2026-09-28)", "original"), ("Expansion set (2026-09-29)", "expansion"),
                        ("Expansion 2 (2026-09-29, `voices3.py`, `sfx3.py`)", "expansion 2"),
                        ("Expansion 3 (2026-09-29, `music3.py`, `sfx4.py`)", "expansion 3"),
-                       ("Expansion 4 (2026-09-29, `sfx5.py`)", "expansion 4")):
+                       ("Expansion 4 (2026-09-29, `sfx5.py`)", "expansion 4"),
+                       ("Expansion 5 (2026-09-29, fox and raccoon, `voices4.py`)", "expansion 5")):
         L.append(f"## {label}\n")
         L.append("### Sound effects and voices\n")
         _sfx_table(L, [r for r in sfx_rows if r.get("set", "original") == key])
@@ -79,7 +80,7 @@ def write_manifest(path: Path, sfx_rows, voice_f0, music_rows, total_bytes, coun
             L.append("### Measured pitch of the voices\n")
             _pitch_table(L, pitch)
         songs = [r for r in music_rows if r.get("set", "original") == key]
-        if songs or key not in ("expansion 2", "expansion 4"):
+        if songs or key not in ("expansion 2", "expansion 4", "expansion 5"):
             L.append("### Music\n")
             _music_table(L, songs)
     L.append("## Reading the music seam columns\n")

@@ -8,7 +8,7 @@ Regenerate everything from the project root with:
 python tools/gen_audio.py
 ```
 
-Last run: 235 WAV + 17 OGG, 30.61 MB total, 15 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
+Last run: 242 WAV + 17 OGG, 30.98 MB total, 8 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
 
 ## Conventions
 
@@ -402,6 +402,31 @@ Last run: 235 WAV + 17 OGG, 30.61 MB total, 15 s. Output is deterministic (fixed
 | `sfx/cursed_card.wav` | 0.794 | Haunted-organ C minor 6 stab with gong shimmer | Cursed perk card picked | no | -4 | -1.00 | -14.4 | 0.9 | -121 |
 | `sfx/lucky.wav` | 0.398 | Sparkly ti-TING chime with glints | Lucky clover makes a hit miss | no | -6 | -1.00 | -13.6 | 0.1 | -88 |
 | `sfx/jetpack_loop.wav` | 0.800 | Small rocket hiss and pulsing rumble (loop) | Jetpack thrusting | yes (seam step 73 pct local) | -12 | -1.00 | -15.7 | 0.0 | -154 |
+
+## Expansion 5 (2026-09-29, fox and raccoon, `voices4.py`)
+
+### Sound effects and voices
+
+| file | dur s | description | trigger | loop | vol dB | peak dBFS | RMS dBFS | onset ms | DC dBFS |
+|---|---|---|---|---|---|---|---|---|---|
+| `sfx/fox_yip.wav` | 0.405 | Two hoarse fox barks, 'wow-WOW!' | Fox attack/taunt | no | -4 | -1.00 | -8.2 | 0.3 | -108 |
+| `sfx/fox_yip_2.wav` | 0.433 | Stuttering gekker chatter speeding into 'EKK' | Fox hurt / select | no | -4 | -1.00 | -9.0 | 0.1 | -107 |
+| `sfx/fox_scream.wav` | 1.151 | Vixen scream: a long harsh cry that cracks and falls | Fox knocked out | no | -4 | -1.00 | -6.2 | 1.4 | -142 |
+| `sfx/raccoon_chitter.wav` | 0.468 | Quick 'chk-chk-chk' chitter into a pleased purr | Raccoon attack/taunt | no | -4 | -1.00 | -8.4 | 0.1 | -102 |
+| `sfx/raccoon_chitter_2.wav` | 0.364 | Growl-churr snapping into a squeal, 'hrrr-EEK!' | Raccoon hurt / select | no | -4 | -1.00 | -6.4 | 1.0 | -98 |
+| `sfx/raccoon_screech.wav` | 1.052 | Snarl ripping into a screech that breaks into chitters | Raccoon knocked out | no | -4 | -1.00 | -5.9 | 0.6 | -129 |
+| `sfx/fox_slip.wav` | 0.272 | Two tiptoe taps and a thin fast 'fwip' | Fox slips through (heavy dash) | no | -5 | -1.00 | -16.6 | 0.2 | -121 |
+
+### Measured pitch of the voices
+
+| file | measured f0 |
+|---|---|
+| `fox_yip` | 785 > 849 > 595 Hz (range 530-887) |
+| `fox_yip_2` | 665 > 752 > 800 Hz (range 657-852) |
+| `fox_scream` | 995 > 1190 > 919 Hz (range 571-1201) |
+| `raccoon_chitter` | 994 > 435 > 425 Hz (range 406-1265) |
+| `raccoon_chitter_2` | 309 > 1311 > 1041 Hz (range 309-1364) |
+| `raccoon_screech` | 1146 > 1068 > 669 Hz (range 282-1242) |
 
 ## Reading the music seam columns
 
