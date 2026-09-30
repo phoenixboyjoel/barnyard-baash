@@ -1,9 +1,11 @@
 extends Node2D
-## How to play: controls, the rules of hitting, eighteen animals, the party
-## modes, the junk and the farms.
+## How to play: controls, the rules of hitting, every animal (six to a HERD
+## page, as many pages as the roster needs), the party modes, the junk and
+## the farms.
 
-const PAGES := ["CONTROLS", "WINNING", "HERD 1", "HERD 2", "HERD 3", "MODES", "EVENTS", "JUNK", "FARMS"]
+const PER_HERD := 6
 
+var _pages: Array[String] = []
 var _page := 0
 var _t := 0.0
 var _sprites: Array[HattedSprite] = []
@@ -11,12 +13,16 @@ var _sprites: Array[HattedSprite] = []
 
 func _ready() -> void:
 	Audio.music("music_lobby")
+	_pages = ["CONTROLS", "WINNING"]
+	for k in ceili(float(Const.ANIMALS.size()) / PER_HERD):
+		_pages.append("HERD %d" % (k + 1))
+	_pages.append_array(["MODES", "EVENTS", "JUNK", "FARMS"])
 	for i in Const.ANIMALS.size():
 		var a: StringName = Const.ANIMALS[i]
 		var s := HattedSprite.new()
 		add_child(s)
 		s.style(a, 0, Const.PLAYER_COLORS[i % 4], "")
-		var k := i % 6
+		var k := i % PER_HERD
 		s.position = Vector2(36 + (k % 2) * 224, 86 + int(k / 2) * 54)
 		s.z_index = 5
 		_sprites.append(s)
@@ -25,21 +31,21 @@ func _ready() -> void:
 
 func _show_sprites() -> void:
 	for i in _sprites.size():
-		_sprites[i].visible = _page >= 2 and _page <= 4 and int(i / 6) == _page - 2
+		_sprites[i].visible = _pages[_page].begins_with("HERD") and int(i / PER_HERD) == _page - 2
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	if Controls.menu_any(Controls.M.LEFT):
-		_page = (_page + PAGES.size() - 1) % PAGES.size()
+		_page = (_page + _pages.size() - 1) % _pages.size()
 		Audio.sfx("ui_move")
 		_show_sprites()
 	if Controls.menu_any(Controls.M.RIGHT) or Controls.menu_any(Controls.M.CONFIRM):
-		if Controls.menu_any(Controls.M.CONFIRM) and _page == PAGES.size() - 1:
+		if Controls.menu_any(Controls.M.CONFIRM) and _page == _pages.size() - 1:
 			Audio.sfx("ui_back")
 			Game.go(&"title")
 			return
-		_page = (_page + 1) % PAGES.size()
+		_page = (_page + 1) % _pages.size()
 		Audio.sfx("ui_move")
 		_show_sprites()
 	if Controls.menu_any(Controls.M.BACK):
@@ -56,34 +62,38 @@ func _line(y: float, text: String, col: Color = Const.CREAM, x: float = 24.0) ->
 func _draw() -> void:
 	UiKit.sky_backdrop(self, Color("2a3a2a"), Color("4a6a3a"))
 	TextDraw.centered(self, Art.font_big, 240.0, 20.0, "HOW TO BAASH", 16, Const.GOLD)
-	var w := 50.0
-	var x0 := 240.0 - (PAGES.size() * (w + 3.0) - 3.0) * 0.5
-	for i in PAGES.size():
-		var r := Rect2(x0 + i * (w + 3.0), 28, w, 12)
+	# each tab as wide as its label, so any number of pages fits the row
+	var gap := 3.0
+	var widths: Array[float] = []
+	var total := -gap
+	for label in _pages:
+		widths.append(TextDraw.width(Art.font_small, label, 8) + 8.0)
+		total += widths[-1] + gap
+	var x := roundf(240.0 - total * 0.5)
+	for i in _pages.size():
+		var r := Rect2(x, 28, widths[i], 12)
+		x += widths[i] + gap
 		var sel := i == _page
 		draw_rect(r.grow(1.0), Const.INK)
 		draw_rect(r, Color("c0392f") if sel else Color(Const.INK, 0.6))
-		TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 10.0, PAGES[i], 8, Color.WHITE if sel else Color(Const.CREAM, 0.6))
+		TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 10.0, _pages[i], 8, Color.WHITE if sel else Color(Const.CREAM, 0.6))
 	var body := Rect2(16, 46, 448, 194)
 	TextDraw.panel(self, body, Color(Const.INK, 0.72), Const.CREAM)
-	match _page:
-		0:
+	var page := _pages[_page]
+	if page.begins_with("HERD"):
+		_page_animals((_page - 2) * PER_HERD)
+	match page:
+		"CONTROLS":
 			_page_controls()
-		1:
+		"WINNING":
 			_page_rules()
-		2:
-			_page_animals(0)
-		3:
-			_page_animals(6)
-		4:
-			_page_animals(12)
-		5:
+		"MODES":
 			_page_modes()
-		6:
+		"EVENTS":
 			_page_happenings()
-		7:
+		"JUNK":
 			_page_junk()
-		8:
+		"FARMS":
 			_page_farms()
 	TextDraw.centered(self, Art.font_small, 240.0, 256.0, "< > turn the page    B / ESC back", 8, Color(Const.CREAM, 0.8))
 
@@ -135,7 +145,7 @@ func _page_rules() -> void:
 
 
 func _page_animals(start: int) -> void:
-	for i in 6:
+	for i in mini(PER_HERD, Const.ANIMALS.size() - start):
 		var def := Animals.get_def(Const.ANIMALS[start + i])
 		var x := 64.0 + (i % 2) * 224.0
 		var y := 62.0 + int(i / 2) * 54.0
