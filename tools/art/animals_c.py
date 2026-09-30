@@ -439,7 +439,9 @@ class Frog(_Base):
         shin = _seg(kx, ky, ax, ay, 1.2)
         foot = _seg(ax, ay, tx, ty, 0.8, 1.3)
         cv.put(foot | shin, m, shade_top=1, shade_bottom=1)
-        cv.put(_seg(hx, hy, kx, ky, 2.8 if near else 2.2, 2.0), m, shade_top=1, shade_bottom=1)
+        # the near thigh is the same green as the body it folds over: keep its ink
+        # outline (hard) or it melts into one blob (v0.14 PixelLab pilot)
+        cv.put(_seg(hx, hy, kx, ky, 2.8 if near else 2.2, 2.0), m, shade_top=1, shade_bottom=1, hard=near)
 
     def _arm(self, cv, sx, sy, a, L, mat):
         fx, fy = leg_end(sx, sy, L, a * 0.8)

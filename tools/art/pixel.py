@@ -16,6 +16,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 INK = (28, 18, 35, 255)
+# the player-scarf key colours (animals.py SCARF / SCARF_D); the shader swaps them
+SCARF_KEYS = ((255, 0, 255), (170, 0, 170))
 
 
 def hexc(h: str, a: int = 255) -> tuple[int, int, int, int]:
@@ -250,7 +252,7 @@ class Canvas:
         """Transparent pixels, padded so the canvas border counts as outside."""
         return np.pad(self.px[:, :, 3] == 0, 1, constant_values=True)
 
-    def resolve(self, edge: str = "darker", light: bool = True, orphans: bool = True, corners: bool = True):
+    def resolve(self, edge: str = "darker", light: bool = True, orphans: bool = True, corners: bool = True, specks: bool = True):
         """Finish a tidy canvas. Every colour written is INK or a ramp colour of a
         material already on the canvas, so skins still recolour everything.
 
@@ -266,7 +268,11 @@ class Canvas:
                  shade_top / shade_bottom still switch this on or off per part.
         orphans  a fill pixel with no same-colour 8-neighbour takes the colour most
                  of its fill neighbours have (flat features are never touched).
-        corners  remove the elbow pixel of an L on the outer outline."""
+        corners  remove the elbow pixel of an L on the outer outline.
+        specks   highlight or shadow fragments of 1-2 px (4-connected) go back to
+                 their material's base colour: the one-light rule leaves broken
+                 bits of rim light at corners, which read as noise (PixelLab's
+                 lint flagged them as orphan clusters, v0.14 pilot)."""
         ring, fill = self._valid_roles()
         out = self._outside()
         near_out = out[:-2, 1:-1] | out[2:, 1:-1] | out[1:-1, :-2] | out[1:-1, 2:]
@@ -311,6 +317,9 @@ class Canvas:
         # 4. L-corners on the outer outline
         if corners:
             self._corners(outer)
+        # 5. broken rim-light / shadow specks
+        if specks:
+            self._specks()
 
     def _orphans(self, cand: np.ndarray, fillish: np.ndarray):
         """Recolour lone fill pixels (no same-colour 8-neighbour) to the colour most
@@ -343,6 +352,40 @@ class Canvas:
             changes.append((y, x, best[0]))
         for y, x, k in changes:
             px[y, x, :3] = ((k >> 16) & 255, (k >> 8) & 255, k & 255)
+
+    def _specks(self, max_px: int = 2):
+        """Highlight / shadow clusters of at most max_px same-colour pixels
+        (4-connected) inside one material's fill become that material's base.
+        Skips materials whose ramp is the scarf key (the player colour)."""
+        _ring, fill = self._valid_roles()
+        px = self.px
+        scarf = {tuple(SCARF_KEYS[0]), tuple(SCARF_KEYS[1])}
+        for i, mat in enumerate(self.mats):
+            if tuple(mat.hi[:3]) in scarf or tuple(mat.sh[:3]) in scarf:
+                continue
+            mine = fill & (self.mat_i == i)
+            for shade_c in (mat.hi, mat.sh):
+                if tuple(shade_c[:3]) == tuple(mat.base[:3]):
+                    continue
+                m = mine & np.all(px[:, :, :3] == np.array(shade_c[:3], dtype=np.uint8), axis=-1)
+                seen = np.zeros_like(m)
+                for y, x in zip(*np.nonzero(m)):
+                    if seen[y, x]:
+                        continue
+                    comp = [(y, x)]
+                    seen[y, x] = True
+                    k = 0
+                    while k < len(comp) and len(comp) <= max_px:
+                        cy, cx = comp[k]
+                        k += 1
+                        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < self.h and 0 <= nx < self.w and m[ny, nx] and not seen[ny, nx]:
+                                seen[ny, nx] = True
+                                comp.append((ny, nx))
+                    if len(comp) <= max_px:
+                        for cy, cx in comp:
+                            px[cy, cx] = mat.base
 
     def _corners(self, outer: np.ndarray):
         """An outer-outline pixel whose only opaque 4-neighbours are two ink pixels

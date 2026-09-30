@@ -97,6 +97,19 @@ Pitfalls:
 
 The pilot should cost well under 200 of the month's 5,000 generations.
 
+**Pilot results (2026-09-29, 22 of 5,000 generations):**
+- **`correct_pixelart` at 0.1** (cow idle, run, heavy): it looks almost identical, but each frame came back with about 630 colours of speckle noise in the white body and legs. It made the sprite noisier, not cleaner.
+- **Pixflux img2img** (cow idle, our palette forced, low detail, flat shading, black outline):
+  - at "keep 300" the cow drifted: grey legs, stray pixels, a reshaped scarf;
+  - at "keep 500" it was close to the original but mottled (pink snout, stray blue in the scarf).
+- **`inpaint_image`** on the frog's folded leg: worse. It cut a hole where the scarf meets the leg and drew a stripy, gappy leg.
+- **The free workbench was the useful part:**
+  - `score` gave our cow 86.9/100. The biggest penalty (−10.5) is near-duplicate colours, which are our deliberate skin keys.
+  - `lint` found 0 errors and 0 warnings, only 15 tiny 1–2 px clusters.
+  - Mapping those clusters showed broken rim-light and shadow specks at corners. The generator now merges highlight and shadow fragments of 2 px or less into the base colour (`Canvas._specks` in `pixel.py`). Tiny clusters dropped from 43 to 34 per frame on average, with the cat, goose, hedgehog, skunk and sheep improving most.
+  - The frog's near thigh keeps its ink outline (`hard=True`), so the folded leg reads again.
+- **Decision:** for our existing sprites, PixelLab's AI tools add noise rather than remove it. Use them for new art (a new animal or prop, UI images, icons), always through `touchup_apply.py`. Use the free workbench (`score`, `lint`) as a quality check on anything, and put fixes into the generator.
+
 **Aseprite:** the PixelLab extension needs paid Aseprite 1.3.7 or later. It adds inpainting with hand-drawn masks, and Force Colors and Target palette options. It's the better tool for hand-picked spots; the MCP plus `touchup_apply.py` is better for anything repeatable.
 
 Sources: api.pixellab.ai/mcp/docs, api.pixellab.ai/v2/llms.txt, pixellab.ai/pricing, pixellab.ai/docs (tools and options pages).
