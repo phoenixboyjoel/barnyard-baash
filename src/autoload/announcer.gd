@@ -8,6 +8,8 @@ const LINES_PATH := "res://data/announcer.json"
 const CHARS_PER_SEC := 38.0
 const HOLD := 1.5
 const MAX_QUEUE := 2
+## MC Hayseed's name on the wooden speech sign: the sign's own barn red
+const SIGN_NAME := Color("8c2428")
 
 var lines: Dictionary = {}
 var _match: Node = null
@@ -362,8 +364,15 @@ func _draw_box() -> void:
 	var full_lines := _wrap(font, _text, text_w).size() if _text != "" else 1
 	var h := maxf(28.0, 13.0 + full_lines * 10.0)
 	var r := Rect2(x + 28.0, y, text_w + 10.0, h)
-	TextDraw.panel(_c, r, Color("2a1f33"), Const.INK, Color(1, 1, 1, 0.12))
-	_c.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.0), Const.GOLD)
+	# PixelLab wooden speech sign, its tail leaning toward the portrait
+	var sign := Art.draw_nine(_c, "speech_sign", r)
+	if sign:
+		var tail := Art.pl("speech_tail")
+		if tail != null:
+			_c.draw_texture(tail, Vector2(roundf(r.position.x) + 5.0, roundf(r.end.y) - 2.0))
+	else:
+		TextDraw.panel(_c, r, Color("2a1f33"), Const.INK, Color(1, 1, 1, 0.12))
+		_c.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.0), Const.GOLD)
 	var pr := Rect2(x, y, 26.0, 26.0)
 	TextDraw.panel(_c, pr, Color("f2c230"), Const.INK)
 	if _portrait != null:
@@ -376,9 +385,13 @@ func _draw_box() -> void:
 		_c.draw_circle(pr.get_center() + Vector2(7, -5), 4.0, Color("9a9aa8"))
 		_c.draw_rect(Rect2(pr.get_center() + Vector2(-5, 0), Vector2(10, 2)), Const.INK)
 		_c.draw_rect(Rect2(pr.get_center() + Vector2(-1, 5), Vector2(2, 2 if not _mouth else 3)), Color("f28aa0"))
-	TextDraw.draw(_c, font, Vector2(r.position.x + 5.0, r.position.y + 9.0), "MC HAYSEED", 8, Const.GOLD)
+	# dark lettering on the light sign, the old gold and cream on the flat box
+	var name_col := SIGN_NAME if sign else Const.GOLD
+	var text_col := Const.INK if sign else Const.CREAM
+	var no_line := Color(0, 0, 0, 0)
+	TextDraw.draw(_c, font, Vector2(r.position.x + 5.0, r.position.y + 9.0), "MC HAYSEED", 8, name_col, no_line if sign else Const.INK)
 	for i in wrapped.size():
-		TextDraw.draw(_c, font, Vector2(r.position.x + 5.0, r.position.y + 19.0 + i * 10.0), wrapped[i], 8, Const.CREAM)
+		TextDraw.draw(_c, font, Vector2(r.position.x + 5.0, r.position.y + 19.0 + i * 10.0), wrapped[i], 8, text_col, no_line if sign else Const.INK)
 
 
 func _wrap(font: Font, text: String, width: float) -> Array[String]:

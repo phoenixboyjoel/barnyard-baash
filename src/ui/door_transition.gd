@@ -47,6 +47,16 @@ func _draw_doors() -> void:
 		return
 	var half := Const.VIEW.x * 0.5
 	var w := ceilf(half * _amount)
+	# PixelLab barn-door leaf (assets/art/pixellab/barn_leaf.png): both leaves
+	# slide in from the sides; the right one is the left one mirrored
+	var leaf := Art.pl("barn_leaf")
+	if leaf != null:
+		var lw := float(leaf.get_width())
+		_c.draw_texture(leaf, Vector2(w - lw, 0))
+		_c.draw_set_transform(Vector2(Const.VIEW.x - w + lw, 0), 0.0, Vector2(-1, 1))
+		_c.draw_texture(leaf, Vector2.ZERO)
+		_c.draw_set_transform(Vector2.ZERO)
+		return
 	_door(Rect2(0, 0, w, Const.VIEW.y), false)
 	_door(Rect2(Const.VIEW.x - w, 0, w, Const.VIEW.y), true)
 

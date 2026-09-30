@@ -87,6 +87,9 @@ func _setup_autotest() -> void:
 		if at.has("human"):
 			Game.players[0]["ready"] = at.has("ready")
 		show_screen(StringName(str(at.get("screen", "title"))), {}, true)
+		if at.has("door"):
+			# freeze the transition doors part-way shut for a screenshot
+			_door._set_amount(float(at["door"]))
 	else:
 		show_screen(&"match", {}, true)
 

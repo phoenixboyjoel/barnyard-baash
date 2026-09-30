@@ -88,6 +88,12 @@ func _slice_meta() -> Dictionary:
 	return _slices
 
 
+## The grey level (0..1) of a tintable sprite's face, so a tint colour c shows
+## as c * face there. 0.0 when the sprite has no tint data.
+func tint_face(sprite_name: String) -> float:
+	return float(_slice_meta().get("tint_face", {}).get(sprite_name, 0.0))
+
+
 ## Draws a plank sprite stretched to r.size.x: both caps as drawn, the middle
 ## tiled (never scaled, so pixels stay square). Height is the sprite's own.
 ## Returns false when the sprite is missing (callers fall back to code).

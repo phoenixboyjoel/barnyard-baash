@@ -25,7 +25,21 @@ static func centered(canvas: CanvasItem, font: Font, center_x: float, baseline_y
 	draw(canvas, font, Vector2(center_x - w * 0.5, baseline_y), text, size, color, outline, thick)
 
 
+## Panels big enough to carry it get the PixelLab barn-wood frame
+## (assets/art/pixellab/panel_thin.png), drawn just outside r so contents keep
+## their room; a 1-px line in the border colour stays inside so player-coloured
+## panels still read as theirs. Small panels keep the flat look.
+const FRAME_MIN := Vector2(80, 40)
+const FRAME_OUT := 6.0
+
+
 static func panel(canvas: CanvasItem, r: Rect2, fill: Color, border: Color = Const.INK, light: Color = Color(1, 1, 1, 0.18)) -> void:
+	if r.size.x >= FRAME_MIN.x and r.size.y >= FRAME_MIN.y:
+		canvas.draw_rect(r, fill)
+		if Art.draw_nine(canvas, "panel_thin", r.grow(FRAME_OUT), Color.WHITE, false):
+			if border != Const.INK and border != Const.CREAM:
+				canvas.draw_rect(r.grow(-1.0), Color(border, 0.9), false, 1.0)
+			return
 	canvas.draw_rect(r.grow(1.0), border)
 	canvas.draw_rect(r, fill)
 	canvas.draw_rect(Rect2(r.position, Vector2(r.size.x, 1.0)), light)

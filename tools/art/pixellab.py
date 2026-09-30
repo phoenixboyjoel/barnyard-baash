@@ -35,9 +35,18 @@ SPRITES = {
     "sign_plank": ("hanging_sign.png", (8, 25, 54, 50)),
     "nameplate": ("nameplate.png", None),
     "panel_frame": ("panel_frame.png", None),
+    "panel_thin": ("panel_thin.png", None),
     "scarecrow": ("scarecrow_small.png", None),
     "plaque_blue": ("plaque_blue.png", None),
     "plaque_red": ("plaque_red.png", None),
+    "plaque_wood": ("plaque_wood.png", None),
+    # MC Hayseed's box: the sign body; its tail is cut out as speech_tail
+    "speech_sign": ("speech_sign.png", None),
+    "ribbon": ("ribbon.png", None),
+    "podium": ("podium_tall.png", None),
+    "wood_frame": ("wood_frame.png", None),
+    # the screen-transition door, full size (right leaf is this mirrored)
+    "barn_leaf": ("barn_leaf.png", (0, 0, 239, 269)),
 }
 
 # horizontal 3-slice: left cap and right cap widths (the middle tiles)
@@ -46,11 +55,30 @@ HSLICE = {
     "nameplate": (6, 6),
     "plaque_blue": (5, 5),
     "plaque_red": (5, 5),
+    "plaque_wood": (5, 5),
 }
 # 9-slice margins (left, top, right, bottom); edges and centre tile
 NINE = {
     "panel_frame": (20, 20, 20, 20),
+    "panel_thin": (12, 12, 12, 12),
+    # speech sign: the plank marks sit in the corners, the middle is plain
+    "speech_sign": (10, 7, 8, 7),
+    # ribbon: forked ends in the side caps; one row of the ends repeats to
+    # make it taller
+    "ribbon": (11, 5, 11, 10),
+    # podium: lintel on top, cream posts at the sides, red planks tiled
+    "podium": (7, 8, 7, 1),
+    # thin dark wood frame, 5 px border with a nail in each corner
+    "wood_frame": (5, 5, 5, 5),
 }
+# frames whose flat centre is cut out (flood fill from the middle), so the
+# game draws each panel's own fill colour inside
+HOLLOW = {"panel_frame", "panel_thin"}
+# sprites made grey (brightest = white) so the game can tint them with a
+# player's or event's colour; their hollow middle is filled with FACE grey
+TINT = {"ribbon"}
+# the speech sign's tail: rows from 23 down, columns 23..33 (sign coords)
+SPEECH_TAIL = (23, 23, 33)
 
 
 def _crop(img: Image.Image, box) -> Image.Image:
@@ -62,9 +90,71 @@ def _crop(img: Image.Image, box) -> Image.Image:
     return img.crop((x0, y0, x1 + 1, y1 + 1))
 
 
+def _hollow(img: Image.Image, tol: int = 24) -> Image.Image:
+    a = np.array(img)
+    h, w = a.shape[:2]
+    seed = a[h // 2, w // 2, :3].astype(int)
+    near = (np.abs(a[:, :, :3].astype(int) - seed).sum(axis=2) <= tol) & (a[:, :, 3] > 0)
+    seen = np.zeros((h, w), bool)
+    stack = [(h // 2, w // 2)]
+    while stack:
+        y, x = stack.pop()
+        if not (0 <= y < h and 0 <= x < w) or seen[y, x] or not near[y, x]:
+            continue
+        seen[y, x] = True
+        stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    a[seen, 3] = 0
+    return Image.fromarray(a, "RGBA")
+
+
+def _tint(img: Image.Image) -> tuple[Image.Image, float]:
+    a = np.array(img).astype(float)
+    lum = a[:, :, 0] * 0.299 + a[:, :, 1] * 0.587 + a[:, :, 2] * 0.114
+    solid = a[:, :, 3] > 0
+    g = np.clip(lum / lum[solid].max() * 255.0, 0, 255)
+    # the ribbon's face is its main red; match that grey for the filled middle
+    vals, counts = np.unique(np.round(g[solid]), return_counts=True)
+    bright = vals >= 0.6 * 255
+    face = float(vals[bright][np.argmax(counts[bright])])
+    out = a.copy()
+    out[:, :, 0] = out[:, :, 1] = out[:, :, 2] = np.round(g)
+    im = Image.fromarray(out.astype(np.uint8), "RGBA")
+    im = _fill_middle(im, (int(face),) * 3)
+    return im, face / 255.0
+
+
+def _fill_middle(img: Image.Image, rgb) -> Image.Image:
+    a = np.array(img)
+    h, w = a.shape[:2]
+    seen = np.zeros((h, w), bool)
+    stack = [(h // 2 - 2, w // 2)]
+    while stack:
+        y, x = stack.pop()
+        if not (0 <= y < h and 0 <= x < w) or seen[y, x] or a[y, x, 3] > 0:
+            continue
+        seen[y, x] = True
+        stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    if seen[0].any() or seen[-1].any() or seen[:, 0].any() or seen[:, -1].any():
+        raise SystemExit("pixellab: middle fill leaked to the edge")
+    a[seen, :3] = rgb
+    a[seen, 3] = 255
+    return Image.fromarray(a, "RGBA")
+
+
+def _speech(spr: Image.Image) -> tuple[Image.Image, Image.Image]:
+    a = np.array(spr)
+    top, x0, x1 = SPEECH_TAIL
+    # the tail, mirrored so it leans left toward MC Hayseed's portrait
+    tail = Image.fromarray(a[top:, x0 : x1 + 1].copy(), "RGBA").transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    body = a[: top + 2].copy()
+    # close the bottom edge where the tail joined, copying a plain run of it
+    body[top : top + 2, x0 - 1 : x1 - 1] = body[top : top + 2, 10 : 10 + x1 - x0]
+    return Image.fromarray(body, "RGBA"), tail
+
+
 def build(out: Path, preview: Path | None):
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"hslice": {}, "nine": {}}
+    meta = {"hslice": {}, "nine": {}, "tint_face": {}}
     for name, (raw, box) in SPRITES.items():
         img = Image.open(RAW / raw).convert("RGBA")
         a = np.array(img)
@@ -75,12 +165,20 @@ def build(out: Path, preview: Path | None):
             img = Image.fromarray(a, "RGBA")
             print(f"  pixellab {name}: {semi} semi-transparent px made binary")
         spr = _crop(img, box)
+        if name in HOLLOW:
+            spr = _hollow(spr)
+        if name in TINT:
+            spr, face = _tint(spr)
+            meta["tint_face"][name] = round(face, 3)
+        if name == "speech_sign":
+            spr, tail = _speech(spr)
+            tail.save(out / "speech_tail.png")
         spr.save(out / f"{name}.png")
         if name in HSLICE:
             meta["hslice"][name] = list(HSLICE[name])
         if name in NINE:
             meta["nine"][name] = list(NINE[name])
-    (out / "slices.json").write_text(json.dumps(meta, indent=1))
+    (out / "slices.json").write_text(json.dumps(meta, indent=1) + "\n", newline="\n")
     print(f"pixellab: {len(SPRITES)}")
     if preview:
         preview.mkdir(parents=True, exist_ok=True)

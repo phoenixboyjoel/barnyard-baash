@@ -160,12 +160,15 @@ func _draw_card(rect: Rect2, id: StringName, player_col: Color, sel: bool, chose
 		_c.draw_rect(rect.grow(2.0), Color(player_col, alpha))
 	_c.draw_rect(rect.grow(1.0), Color(Const.INK, alpha))
 	_c.draw_rect(rect, Color(0.16, 0.12, 0.2, alpha))
-	_c.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 3.0)), Color(cc, alpha))
-	_icon_big(id, rect.position + Vector2(4, 6), alpha)
+	# PixelLab wood frame as the card's edge; the title carries the card colour
+	var framed := Art.draw_nine(_c, "wood_frame", rect, Color(1, 1, 1, alpha), false)
+	if not framed:
+		_c.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 3.0)), Color(cc, alpha))
+	_icon_big(id, rect.position + Vector2(6 if framed else 4, 9 if framed else 6), alpha)
 	var title := Perks.card_name(id)
 	var tf: Font = Art.font_big if Art.font_big.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x <= rect.size.x - 36.0 else Art.font_small
-	TextDraw.draw(_c, tf, rect.position + Vector2(32, 13), title, 8, Color(cc.lightened(0.35), alpha), Color(Const.INK, alpha))
-	var lines := _wrap(Perks.card_desc(id), rect.size.x - 36.0)
+	TextDraw.draw(_c, tf, rect.position + Vector2(32, 14 if framed else 13), title, 8, Color(cc.lightened(0.35), alpha), Color(Const.INK, alpha))
+	var lines := _wrap(Perks.card_desc(id), rect.size.x - (40.0 if framed else 36.0))
 	for k in mini(lines.size(), 3):
 		TextDraw.draw(_c, Art.font_small, rect.position + Vector2(32, 24 + k * 9), lines[k], 8, Color(Const.CREAM, 0.9 * alpha))
 	if chosen:

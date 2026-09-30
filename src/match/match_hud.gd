@@ -3,6 +3,9 @@ extends CanvasLayer
 ## Player cards, countdown, banners, off-screen bubbles and the between-round
 ## scoreboard, all drawn by hand so every pixel lines up.
 
+## the prize ribbon's own red, for banners with no colour of their own
+const RIBBON_RED := Color("b22c29")
+
 var m: Match
 var _c: Control
 var _banner := ""
@@ -262,6 +265,8 @@ func _draw_banner() -> void:
 	var out := clampf((_banner_len - t) / 0.2, 0.0, 1.0)
 	var a := minf(pop, out)
 	var y := 108.0 + (1.0 - pop) * -10.0
+	if _draw_ribbon(y, a):
+		return
 	var bw := Const.VIEW.x
 	_c.draw_rect(Rect2(0, y - 18.0, bw, 30.0 if _banner_sub != "" else 22.0), Color(Const.INK, 0.72 * a))
 	_c.draw_rect(Rect2(0, y - 18.0, bw, 1.0), Color(_banner_col, 0.9 * a))
@@ -270,6 +275,32 @@ func _draw_banner() -> void:
 	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, _banner, size, Color(_banner_col, a), Color(Const.INK, a), 1)
 	if _banner_sub != "":
 		TextDraw.centered(_c, Art.font_small, Const.VIEW.x * 0.5, y + 9.0, _banner_sub, 8, Color(Const.CREAM, a), Color(Const.INK, a))
+
+
+## The banner on a PixelLab prize ribbon (assets/art/pixellab/ribbon.png, made
+## grey at import) tinted with the banner's colour. Plain cream banners get the
+## ribbon's own red. Returns false when the sprite is missing.
+func _draw_ribbon(y: float, a: float) -> bool:
+	var face := Art.tint_face("ribbon")
+	if face <= 0.0:
+		return false
+	var tint := _banner_col
+	if tint.s < 0.25:
+		tint = RIBBON_RED / face
+	# the title (19 px tall above its baseline, outline included) sits inside
+	# the ribbon; the subtitle hangs under it on a dark tag
+	var w := maxf(140.0, roundf(TextDraw.width(Art.font_big, _banner, 16)) + 48.0)
+	var r := Rect2(roundf((Const.VIEW.x - w) * 0.5), roundf(y) - 23.0, w, 30.0)
+	if not Art.draw_nine(_c, "ribbon", r, Color(tint, a)):
+		return false
+	var dark_text := (tint * face).get_luminance() > 0.6
+	var ink := Color(Const.INK, a)
+	TextDraw.centered(_c, Art.font_big, Const.VIEW.x * 0.5, y, _banner, 16, ink if dark_text else Color(Const.CREAM, a), Color(0, 0, 0, 0) if dark_text else ink, 1)
+	if _banner_sub != "":
+		var sw := TextDraw.width(Art.font_small, _banner_sub, 8) + 10.0
+		_c.draw_rect(Rect2(roundf((Const.VIEW.x - sw) * 0.5), roundf(y) + 8.0, roundf(sw), 11.0), Color(Const.INK, 0.72 * a))
+		TextDraw.centered(_c, Art.font_small, Const.VIEW.x * 0.5, y + 16.0, _banner_sub, 8, Color(Const.CREAM, a), ink)
+	return true
 
 
 func _draw_count() -> void:

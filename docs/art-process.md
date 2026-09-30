@@ -110,6 +110,33 @@ The pilot should cost well under 200 of the month's 5,000 generations.
   - The frog's near thigh keeps its ink outline (`hard=True`), so the folded leg reads again.
 - **Decision:** for our existing sprites, PixelLab's AI tools add noise rather than remove it. Use them for new art (a new animal or prop, UI images, icons), always through `touchup_apply.py`. Use the free workbench (`score`, `lint`) as a quality check on anything, and put fixes into the generator.
 
+**Code-drawn visuals moved to PixelLab (Joel, 2026-09-29: "the stuff that is drawn by code instead of images, we should source into PixelLab instead"):**
+- **Recipe that matched our style:**
+  - `create_1_direction_object`, view `sidescroller`, with our own generated props as `style_images` padded to the target canvas: 64 px gives 16 items per call, 32 px gives 64.
+  - `item_descriptions` asks for up to 16 different objects in one call, all in one style, for 20 generations.
+  - Results come back with a 1-px dark outline, simple shading and binary alpha.
+  - Its UI frames come from `create_ui_asset` (192 px minimum) and are sliced as 9-slices.
+- **Now sprites:**
+  - **Barn:** stall doors (the leaves slide open), sign planks, nameplates, +CPU / -CPU plaques, chalkboard, side door, scarecrow dummy.
+  - **Yard:** notice board, shed, trophy on a bale, gate.
+  - **Menus:** the barn-wood frame on every panel of 80x40 or more.
+  - **Match:** MC Hayseed's wooden speech sign (with a tail toward his portrait), round and event banners on a prize ribbon, perk cards in a thin wood frame.
+  - **Results:** podium blocks, and plaque buttons (red when picked, plain wood otherwise).
+  - **Screen transition:** the barn-door leaves (one `create_image_pro` leaf at 240x270; the right one is it mirrored).
+- **Pipeline:**
+  - Raw outputs go in `tools/art/pixellab/raw/`, with provenance (tool, prompt, job id, licence note) in `tools/art/pixellab/SOURCES.md`.
+  - `python tools/gen_art.py pixellab` crops them, cuts the flat centres out of frames, and writes `assets/art/pixellab/` plus `slices.json`.
+  - Tintable sprites (the ribbon) are made grey at import, their hollow middle filled, and their face grey level stored in `slices.json`. The game then tints them with a player's or event's colour (`Art.tint_face()`), so one ribbon covers every banner colour.
+  - The speech sign is split into a 9-slice body and a separate tail.
+  - In GDScript, `Art.pl(name)`, `Art.draw_hslice()` (planks stretch by tiling their middle, never scaling) and `Art.draw_nine()` (frames).
+  - `tools/.gdignore` keeps Godot from importing the raw sources.
+- **Kept as code, for now:**
+  - The mud puddle: PixelLab's flat puddle had no outline and read blotchy.
+  - The hay wagon, the in-match player cards (16 px tall: a 5 px frame would crowd the hearts and perk icons, and the match HUD should stay quiet), button glyphs, particles and text.
+  - Tiny icons (HUD hearts and stars are 5 to 7 px). PixelLab's star and heart came out at 21 to 23 px; scaling pixel art down ruins it, so they are kept as sources only.
+- **Asked for and not kept:** in the 16-item UI pack, four came out blank or as bare outlines (dark tag, cream card, dark plank, yellow tag).
+- **Gotcha:** long inline base64 gets garbled in tool calls. For style references larger than about 1 KB, pass `*_url` (PixelLab's own hosted outputs work).
+
 **Aseprite:** the PixelLab extension needs paid Aseprite 1.3.7 or later. It adds inpainting with hand-drawn masks, and Force Colors and Target palette options. It's the better tool for hand-picked spots; the MCP plus `touchup_apply.py` is better for anything repeatable.
 
 Sources: api.pixellab.ai/mcp/docs, api.pixellab.ai/v2/llms.txt, pixellab.ai/pricing, pixellab.ai/docs (tools and options pages).

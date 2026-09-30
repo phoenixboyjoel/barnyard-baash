@@ -144,19 +144,21 @@ func _draw() -> void:
 		var h: float = heights[i]
 		var w := 64.0 if i == 0 else 48.0
 		var r := Rect2(base.x - w * 0.5, base.y, w, h + 60.0)
-		draw_rect(r.grow(1.0), Const.INK)
-		draw_rect(r, Color("c0392f") if i == 0 else Color("8e2820"))
-		draw_rect(Rect2(r.position, Vector2(w, 3)), Color("f3e6c8"))
-		TextDraw.centered(self, Art.font_big, base.x, base.y + 14.0, str(i + 1), 8, Const.GOLD)
-		TextDraw.centered(self, font, base.x, base.y + 24.0, Game.slot_name(s), 8, Game.slot_color(s).lightened(0.3))
+		# PixelLab podium block; the lower steps a shade darker
+		if not Art.draw_nine(self, "podium", r, Color.WHITE if i == 0 else Color(0.9, 0.9, 0.9)):
+			draw_rect(r.grow(1.0), Const.INK)
+			draw_rect(r, Color("c0392f") if i == 0 else Color("8e2820"))
+			draw_rect(Rect2(r.position, Vector2(w, 3)), Color("f3e6c8"))
+		TextDraw.centered(self, Art.font_big, base.x, base.y + 16.0, str(i + 1), 8, Const.GOLD)
+		TextDraw.centered(self, font, base.x, base.y + 26.0, Game.slot_name(s), 8, Game.slot_color(s).lightened(0.3))
 		var st: Dictionary = Game.stats[s]
-		TextDraw.centered(self, font, base.x, base.y + 33.0, "%d KO  %d FALL" % [int(st["kos"]), int(st["falls"])], 8, Color(Const.CREAM, 0.85))
+		TextDraw.centered(self, font, base.x, base.y + 35.0, "%d KO  %d FALL" % [int(st["kos"]), int(st["falls"])], 8, Color(Const.CREAM, 0.85))
 		# the perk cards this animal collected over the match
 		var owned: Array = Game.perks[s]
 		var per_row := 4
 		for k in mini(owned.size(), 8):
 			var ix := base.x - (mini(owned.size(), per_row) * 11.0) * 0.5 + (k % per_row) * 11.0
-			PerkPicker.draw_small_icon(self, owned[k], Vector2(ix, base.y + 38.0 + int(k / per_row) * 11.0))
+			PerkPicker.draw_small_icon(self, owned[k], Vector2(ix, base.y + 40.0 + int(k / per_row) * 11.0))
 		if _is_winner(s):
 			var cy := base.y - (80.0 if i == 0 else 40.0) - absf(sin(_t * 5.0)) * 6.0
 			_crown(Vector2(base.x, cy))
@@ -174,9 +176,12 @@ func _draw() -> void:
 		var sel := i == _sel
 		var w := 96.0
 		var br := Rect2(bx + i * (w + 8.0), 246, w, 16)
-		draw_rect(br.grow(1.0), Const.INK)
-		draw_rect(br, Color("c0392f") if sel else Color(Const.INK, 0.7))
-		TextDraw.centered(self, font, br.get_center().x, br.position.y + 12.0, ITEMS[i], 8, Color.WHITE if sel else Color(Const.CREAM, 0.7))
+		# PixelLab plaques, the barn lobby's: red when picked, plain wood when not
+		if not Art.draw_hslice(self, "plaque_red" if sel else "plaque_wood", Rect2(br.position.x, br.position.y + 1.0, w, 14.0)):
+			draw_rect(br.grow(1.0), Const.INK)
+			draw_rect(br, Color("c0392f") if sel else Color(Const.INK, 0.7))
+		# dark lettering on the plain wood plaque reads better than faded cream
+		TextDraw.centered(self, font, br.get_center().x, br.position.y + 12.0, ITEMS[i], 8, Color.WHITE if sel else Const.INK, Const.INK if sel else Color(0, 0, 0, 0))
 
 
 func _crown(c: Vector2) -> void:
