@@ -164,6 +164,8 @@ archive/prototype-2026-05 the frozen May prototype (ignored by Godot)
 | `python tools/gen_audio.py [--only a,b] [--no-music]` | Resynthesizes every sound and music track (about 2.5 minutes for everything) |
 | `python tools/gen_fonts.py` | Rebuilds the two pixel fonts (TTF) |
 | `python tools/check_sprites.py` | Checks every animal sheet against the skin shader's rules (every colour recolourable, 22 slots). Run it after regenerating animals |
+| `python tools/touchup_kit.py OUT cow chicken` | Exports key frames (1x and 8x) and each animal's exact palette for touch-ups in Aseprite or PixelLab |
+| `python tools/touchup_apply.py cow idle_0 edited.png --preview DIR` | Brings a touched-up frame back: shrinks to 1x, snaps to the palette, checks the silhouette, and saves it as an override the generator uses (`tools/art/touchup/`) |
 | `python tools/sim_batch.py --matches 96 --jobs 8` | Runs CPU matches in parallel and prints win rate per animal and round length per farm |
 | `godot --headless --path . --fixed-fps 60 -- --autotest=sim --cpus=4 --seconds=120` | One simulated match with a stats report, the signature moves used and every Happening |
 
