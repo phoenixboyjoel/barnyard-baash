@@ -310,6 +310,22 @@ House Rule "PERK CARDS": Off / Losers pick (default).
 
 Cursed cards have a purple header, a description that starts with CURSED, and their own sting.
 
+## Front end (v0.14)
+
+Duck Game and Ultimate Chicken Horse make choosing and waiting part of the game: the lobby is a room you play in, joining is a physical entrance, choices happen at stations, and you ready up by standing somewhere. Research notes: the Duck Game lobby puts each player in a room with a join door and readies you by walking into a beam; UCH picks characters and cycles modes by walking to things and bonking roof buttons, and votes by standing on a platform.
+
+`src/lobby/front_end.gd` (`FrontEnd extends Match`) runs both rooms on the real fighter physics with `ModeLobby` (nobody is ever out, falls respawn, nothing is scored, no modifiers or Happenings). Stations are rectangles on the stage; UP uses the one you stand at, and a panel locks the animal's input (`Fighter.input_lock`) while it keeps falling and can still be bonked.
+
+- **The yard (title).** Any button joins (up to four) and drops your animal in; the logo hops. Doors: barn = PLAY, notice board = HOW TO PLAY, shed = SETTINGS, trophy = RECORDS, gate = QUIT (UP twice). The backdrop is the Barnyard's, ungraded. Idle for 28 s with nobody joined starts the CPU demo.
+- **The barn (lobby).** A cross-section: four stalls on the ground floor, the hay wagon in the middle in front of big open back doors, a loft above.
+  - Stalls: JUMP on a new device bangs your stall door open and you tumble out. Each stall has a nameplate with a red/green ready lamp, a dresser mirror (UP: the wardrobe panel for animal, look, hat and, in team modes, team; HEAVY spins a random animal) and a +CPU / -CPU plaque you jump into or hit.
+  - Headbutt signs hang from the rafters: MODE, FARM and FIRST TO. Jump into one from below or hit it to cycle it. Golden Egg and Barn Ball drop a preview toy into the barn.
+  - The chalkboard opens every House Rule in one panel (one player at a time).
+  - A scarecrow training dummy wobbles, counts combos and shows the hit's power.
+  - Ready = standing in the wagon. When every human is in (with at least two animals, and two teams in team modes) a 3 s countdown runs; HEAVY starts at once, hopping out cancels. The horse steps into the doorway to hitch up.
+  - CPUs use `LobbyBrain`: they pootle around their stalls, never pick fights, and follow the humans into the wagon.
+  - START leaves; with nobody left, START or GRAB returns to the yard.
+
 ## Farm weapons
 
 Weapons are held at hand height, pointing the way you face. LIGHT uses them; they are thrown like any junk when empty, or by pressing HEAVY or GRAB. Stage.pick_prop_kind swaps 16% of drops for a weapon (weights: slingshot 3, cream pie 3, leaf blower 2, corn cannon 2, lasso 2, rake 2). The dog's dig tables include them too.
@@ -502,7 +518,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 
 ## Architecture
 
-- **Scenes.** `src/main.tscn` is the only scene file. `main.gd` swaps screens (title, rules, lobby, match, results, records, settings, howto) behind a barn-door transition.
+- **Scenes.** `src/main.tscn` is the only scene file. `main.gd` swaps screens (title = the yard, lobby = the barn, match, results, records, settings, howto, and the old rules screen) behind a barn-door transition.
 - **Autoloads:**
   - Events: the signal hub.
   - Game: settings, rules, player slots with animal/skin/hat, stats, records, the demo and saving.
@@ -581,6 +597,11 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Animal Shuffle house rule, off by default, round 1 keeps your pick | Shuffling round 1 too, which would make the lobby pick meaningless |
 | 2026-09-29 | Lasso and rake as farm weapons (Duck Game's pull and trap roles) | |
 | 2026-09-29 | Escalating sudden death | Flat 1.5x sudden death |
+| 2026-09-29 | Joel: "just like Duck Game or Ultimate Chicken Horse, i want the main menu and selection before a match to be super super fun too" | |
+| 2026-09-29 | Playable yard title and barn lobby built on Match (FrontEnd + ModeLobby) | A menu title and a four-panel character select |
+| 2026-09-29 | Ready = everyone in the hay wagon, 3 s countdown, HEAVY to skip | A per-player READY button |
+| 2026-09-29 | Wardrobe as a small panel at a mirror, not 18 animals on shelves to walk to | Walking to each animal (UCH style) would not fit 18 animals on a 480x270 screen |
+| 2026-09-29 | Backdrops graded in a shader (saturation 0.8, contrast 0.78, 8% haze) | Full-strength backdrops that competed with the animals |
 | 2026-09-29 | Dog and sheep buffs (dog light 220, fetch dive 440; sheep light 215, wool cloud 245, lullaby cooldown 3.0 s) | The dog under 20% in two batches running, the sheep at 18.6% at v0.12 |
 
 ## Not built, or next

@@ -17,6 +17,7 @@ func _init() -> void:
 	display_name = "THE FARMYARD"
 	music = "music_title"
 	grade_backdrop = false
+	prop_weights = {&"rubber_chicken": 3, &"balloon": 2, &"haybale": 2, &"egg": 2, &"pumpkin": 1}
 	sky = [Color("7ec8f2"), Color("cdeefa")]
 
 

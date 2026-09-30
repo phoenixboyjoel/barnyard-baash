@@ -112,10 +112,18 @@ func start_round() -> void:
 			_sign_hits.append(h2)
 		spawn_prop(&"rubber_chicken", Vector2(60, 120))
 		spawn_prop(&"haybale", Vector2(420, 120))
+		var dummy := TrainingDummy.new()
+		world.add_child(dummy)
+		dummy.setup(self, Vector2(312, StageBarn.LOFT_Y))
+		hittables.append(dummy)
+		_mode_toy()
 	else:
-		prop_interval = 0.0
-		prop_max = 0
+		prop_interval = 9.0
+		prop_max = 2
 		_make_parade()
+		# toys to fool around with before picking a door
+		spawn_prop(&"rubber_chicken", Vector2(196, 200))
+		spawn_prop(&"haybale", Vector2(344, 200))
 	_prop_t = 4.0 if prop_max > 0 else INF
 	phase = Phase.FIGHT
 	_phase_t = 0.0
@@ -385,6 +393,13 @@ func _panel_input(slot: int, d: String) -> void:
 	var pn: Dictionary = panels[slot]
 	var rows: Array = wardrobe_rows() if pn["kind"] == &"wardrobe" else rules_rows()
 	var row := clampi(int(pn["row"]), 0, rows.size() - 1)
+	if pn["kind"] == &"wardrobe" and Controls.menu(d, Controls.M.ALT2):
+		pn["spin"] = 0.7
+		pn["spin_t"] = 0.0
+		Audio.sfx("prize_wheel_tick", -4.0)
+		return
+	if float(pn.get("spin", 0.0)) > 0.0:
+		return
 	var close := Controls.menu(d, Controls.M.BACK) or Controls.menu(d, Controls.M.START)
 	if Controls.menu(d, Controls.M.CONFIRM):
 		if pn["kind"] == &"wardrobe" and rows[row] != "done":
@@ -457,8 +472,36 @@ func _wardrobe_change(slot: int, what: String, step: int) -> void:
 		Audio.sfx("prop_pickup" if what == "hat" else "ui_move", -4.0)
 
 
+## Wardrobe random picks: flick through animals, slowing down, then land.
+func _tick_spins(delta: float) -> void:
+	for slot in panels.keys():
+		var pn: Dictionary = panels[slot]
+		if float(pn.get("spin", 0.0)) <= 0.0:
+			continue
+		pn["spin"] = float(pn["spin"]) - delta
+		pn["spin_t"] = float(pn["spin_t"]) - delta
+		var p: Dictionary = Game.players[slot]
+		if float(pn["spin_t"]) <= 0.0 or float(pn["spin"]) <= 0.0:
+			pn["spin_t"] = lerpf(0.16, 0.05, clampf(float(pn["spin"]) / 0.7, 0.0, 1.0))
+			var a: StringName = p["animal"]
+			while a == p["animal"]:
+				a = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
+			p["animal"] = a
+			p["skin"] = rng.randi() % maxi(1, Art.skin_count(a))
+			var landed := float(pn["spin"]) <= 0.0
+			_restyle(slot, landed)
+			if landed:
+				pn["spin"] = 0.0
+				var f := fighter_of(slot)
+				if f != null:
+					Audio.voice(f.def.voice_select, -2.0)
+					Audio.sfx("prize_wheel_ding", -4.0)
+			else:
+				Audio.sfx("prize_wheel_tick", -10.0)
+
+
 ## Rebuild a fighter after its animal, look, hat or team changed.
-func _restyle(slot: int) -> void:
+func _restyle(slot: int, poof: bool = true) -> void:
 	var f := fighter_of(slot)
 	if f == null:
 		return
@@ -469,10 +512,29 @@ func _restyle(slot: int) -> void:
 	f.color = Game.slot_color(slot)
 	f.visual.hat_lost = false
 	f._rebuild_body()
-	fx.poof(f.center())
+	if poof:
+		fx.poof(f.center())
+
+
+## A toy that previews the mode: Golden Egg drops a golden egg into the barn,
+## Barn Ball a ball. Swapping modes takes the old toy away.
+var _toy: Prop = null
+
+
+func _mode_toy() -> void:
+	if _toy != null and is_instance_valid(_toy):
+		fx.poof(_toy.global_position)
+		_toy.queue_free()
+	_toy = null
+	var kind: StringName = {"golden_egg": &"golden_egg", "barn_ball": &"barn_ball"}.get(str(Game.rules.get("mode", "")), &"")
+	if kind == &"":
+		return
+	_toy = spawn_prop(kind, Vector2(240, 60))
+	fx.sparkle(Vector2(240, 60), Const.GOLD)
 
 
 func _after_mode_change() -> void:
+	_mode_toy()
 	if Game.is_teams():
 		var t := {}
 		for s in Game.active_slots():
@@ -604,6 +666,9 @@ func headbutt_hint(sid: StringName) -> bool:
 
 func _tick_barn(delta: float) -> void:
 	var sb := stage as StageBarn
+	if (_toy == null or not is_instance_valid(_toy)) and str(Game.rules.get("mode", "")) in ["golden_egg", "barn_ball"]:
+		_mode_toy()
+	_tick_spins(delta)
 	# headbutts: a human's head moving up through a sign or plaque
 	for f in fighters:
 		if f.brain != null or f.velocity.y >= -20.0:

@@ -90,10 +90,11 @@ func _panel_rect(slot: int, h: float) -> Rect2:
 
 func _draw_wardrobe(fe: FrontEnd, slot: int, row: int) -> void:
 	var rows := fe.wardrobe_rows()
-	var r := _panel_rect(slot, 20.0 + rows.size() * 13.0)
+	var r := _panel_rect(slot, 32.0 + rows.size() * 13.0)
 	var col := Game.slot_color(slot)
 	TextDraw.panel(_c, r, Color(Const.INK, 0.9), col)
 	TextDraw.centered(_c, Art.font_small, r.get_center().x, r.position.y + 11.0, "P%d WARDROBE" % (slot + 1), 8, col.lightened(0.3))
+	TextDraw.centered(_c, Art.font_small, r.get_center().x, r.end.y - 4.0, "HEAVY: RANDOM", 8, Color(Const.CREAM, 0.6))
 	var p: Dictionary = Game.players[slot]
 	var def := Animals.get_def(p["animal"])
 	for i in rows.size():

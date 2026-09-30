@@ -3,11 +3,11 @@ shader_type canvas_item;
 // contrast, a little atmospheric haze toward the farm's ambient colour. The
 // gameplay layer (tiles, animals, junk) is drawn without it, so it pops.
 
-uniform float saturation : hint_range(0.0, 1.0) = 0.72;
-uniform float contrast : hint_range(0.0, 1.0) = 0.72;
+uniform float saturation : hint_range(0.0, 1.0) = 0.8;
+uniform float contrast : hint_range(0.0, 1.0) = 0.78;
 uniform float pivot : hint_range(0.0, 1.0) = 0.42;
 uniform vec4 haze : source_color = vec4(0.62, 0.72, 0.80, 1.0);
-uniform float haze_amount : hint_range(0.0, 1.0) = 0.12;
+uniform float haze_amount : hint_range(0.0, 1.0) = 0.08;
 
 void fragment() {
 	vec4 c = COLOR;
