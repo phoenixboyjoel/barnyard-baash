@@ -19,6 +19,10 @@ const KINDS := {
 	&"watermelon": {"size": Vector2(15, 11), "mass": 2.2, "bounce": 0.15, "kb": 380.0, "angle": 34.0, "rattle": 2, "throw_mult": 0.9, "hits": 1, "hit_sfx": "watermelon_splat", "break_sfx": "watermelon_splat", "color": Color("4ea84a"), "circle": false},
 	&"bowling_ball": {"size": Vector2(12, 12), "mass": 5.0, "bounce": 0.1, "kb": 520.0, "angle": 26.0, "rattle": 2, "throw_mult": 0.72, "hits": 999, "hit_sfx": "bowling_strike", "break_sfx": "bowling_strike", "color": Color("2a3a7a"), "circle": true},
 	&"balloon": {"size": Vector2(10, 14), "mass": 0.2, "bounce": 0.4, "kb": 60.0, "angle": 40.0, "rattle": 0, "throw_mult": 0.6, "hits": 1, "hit_sfx": "balloon_pop", "break_sfx": "balloon_pop", "color": Color("e8413c"), "circle": true},
+	&"slingshot": {"size": Vector2(14, 12), "mass": 0.6, "bounce": 0.2, "kb": 200.0, "angle": 30.0, "rattle": 1, "throw_mult": 1.0, "hits": 2, "hit_sfx": "hit_light", "break_sfx": "pebble_hit", "color": Color("b07a44"), "circle": false, "uses": 6},
+	&"leaf_blower": {"size": Vector2(20, 12), "mass": 1.6, "bounce": 0.15, "kb": 300.0, "angle": 30.0, "rattle": 1, "throw_mult": 0.9, "hits": 2, "hit_sfx": "metal_clang", "break_sfx": "metal_clang", "color": Color("f08a24"), "circle": false, "uses": 1},
+	&"corn_cannon": {"size": Vector2(20, 11), "mass": 2.0, "bounce": 0.15, "kb": 320.0, "angle": 30.0, "rattle": 2, "throw_mult": 0.85, "hits": 2, "hit_sfx": "hit_heavy", "break_sfx": "hay_break", "color": Color("ffd23a"), "circle": false, "uses": 2},
+	&"cream_pie": {"size": Vector2(12, 8), "mass": 0.5, "bounce": 0.0, "kb": 150.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.15, "hits": 1, "hit_sfx": "pie_splat", "break_sfx": "pie_splat", "color": Color("fff5de"), "circle": false},
 	&"air_horn": {"size": Vector2(12, 11), "mass": 0.8, "bounce": 0.2, "kb": 250.0, "angle": 30.0, "rattle": 1, "throw_mult": 1.0, "hits": 2, "hit_sfx": "metal_clang", "break_sfx": "airhorn", "color": Color("e8413c"), "circle": false, "uses": 3},
 	&"firework": {"size": Vector2(14, 6), "mass": 0.6, "bounce": 0.1, "kb": 470.0, "angle": 40.0, "rattle": 2, "throw_mult": 0.9, "hits": 1, "hit_sfx": "firework_boom", "break_sfx": "firework_boom", "color": Color("e8413c"), "circle": false},
 	&"hot_egg": {"size": Vector2(8, 10), "mass": 0.5, "bounce": 0.2, "kb": 200.0, "angle": 40.0, "rattle": 1, "throw_mult": 1.1, "hits": 999, "hit_sfx": "egg_crack", "break_sfx": "hot_egg_boom", "color": Color("ff8a3a"), "circle": true},
@@ -56,6 +60,10 @@ var _strike_hits := 0
 var _kick_cool: Dictionary = {}
 ## Set while a frog's tongue is reeling this prop in; the tongue positions it.
 var tongue_hold := false
+## Farm weapons are held at hand height, pointing the way the holder faces.
+const WEAPONS: Array[StringName] = [&"slingshot", &"leaf_blower", &"corn_cannon", &"air_horn"]
+var fuel := 3.0
+var _blow_t := -1.0
 
 
 func setup(p_kind: StringName, p_arena: Match) -> void:
@@ -110,11 +118,73 @@ func rect() -> Rect2:
 
 
 func usable() -> bool:
+	if kind == &"leaf_blower":
+		return fuel > 0.0
 	return uses_left > 0
+
+
+## The leaf blower runs while LIGHT is held: a cone of wind that shoves
+## animals and junk away, with a bit of recoil.
+func use_hold(f: Fighter, delta: float) -> void:
+	if kind != &"leaf_blower" or fuel <= 0.0:
+		return
+	if _blow_t < 0.0:
+		arena.note_special(f.slot, kind)
+		Audio.sfx("leaf_blower_start", -4.0)
+		Audio.loop_start("blower%d" % get_instance_id(), "leaf_blower_loop", -11.0)
+	_blow_t = 0.0
+	fuel -= delta
+	var dir := float(f.facing)
+	var box := Rect2(f.global_position + Vector2(8.0 if dir > 0.0 else -76.0, -34.0), Vector2(68, 36))
+	for o in arena.fighters:
+		if o != f and o.hittable_by(f.slot) and box.intersects(o.hurt_rect()):
+			o.velocity.x += dir * 1500.0 * delta / maxf(0.6, o.weight())
+			o.velocity.y = minf(o.velocity.y, o.velocity.y - 200.0 * delta)
+			o.last_attacker = f.slot
+			o.last_attacker_time = arena.time
+	for q in arena.props:
+		if is_instance_valid(q) and q != self and q.pst == PSt.FREE and box.intersects(q.rect()):
+			q.apply_central_force(Vector2(dir * 900.0 * q.mass, -200.0 * q.mass))
+	f.velocity.x -= dir * 160.0 * delta
+	if int(fuel * 20.0) != int((fuel + delta) * 20.0):
+		arena.fx.honk_waves(f.global_position + Vector2(dir * 20.0, -12.0), int(dir))
+	if fuel <= 0.0:
+		Audio.loop_stop("blower%d" % get_instance_id())
+		arena.fx.text_pop(f.center() + Vector2(0, -18), "OUT OF GAS!", Const.CREAM)
+		f.held_prop = null
+		throw(f, Vector2(-dir, -0.6).normalized(), 180.0)
 
 
 ## Used from the holder's hands with the light button.
 func use(f: Fighter) -> void:
+	if (kind == &"slingshot" or kind == &"corn_cannon") and uses_left > 0:
+		arena.note_special(f.slot, kind)
+		uses_left -= 1
+		var dir := float(f.facing)
+		var aim := f.inp.move.y
+		var muzzle := f.global_position + Vector2(dir * 14.0, -f.body_h() * 0.55)
+		var p := Pellet.new()
+		arena.world.add_child(p)
+		if kind == &"slingshot":
+			var v := Vector2(dir * 520.0, -40.0)
+			if aim < -0.5:
+				v = Vector2(dir * 300.0, -440.0)
+			elif aim > 0.5 and not f.is_on_floor():
+				v = Vector2(dir * 200.0, 440.0)
+			p.setup(f, arena, &"pebble", v, muzzle)
+			Audio.sfx("slingshot_twang", -6.0)
+			f.velocity.x -= dir * 30.0
+		else:
+			var v2 := Vector2(dir * 360.0, -150.0 if aim >= -0.5 else -340.0)
+			p.setup(f, arena, &"corn", v2, muzzle)
+			Audio.sfx("corn_cannon_boom", -3.0)
+			Juice.shake(0.2)
+			arena.fx.dust(muzzle, 5)
+			f.velocity.x -= dir * 150.0
+		if uses_left <= 0:
+			f.held_prop = null
+			throw(f, Vector2(-dir, -0.6).normalized(), 200.0)
+		return
 	if kind == &"air_horn" and uses_left > 0:
 		uses_left -= 1
 		var dir := float(f.facing)
@@ -245,8 +315,17 @@ func _physics_process(delta: float) -> void:
 			if holder == null or not is_instance_valid(holder) or holder.held_prop != self:
 				drop(null)
 				return
-			global_position = holder.global_position + Vector2(0.0, -holder.body_h() - float(cfg["size"].y) * 0.5 - 1.0)
+			if kind in WEAPONS:
+				global_position = holder.global_position + Vector2(holder.facing * 11.0, -holder.body_h() * 0.55)
+				sprite.flip_h = holder.facing < 0
+			else:
+				global_position = holder.global_position + Vector2(0.0, -holder.body_h() - float(cfg["size"].y) * 0.5 - 1.0)
 			rotation = 0.0
+			if _blow_t >= 0.0:
+				_blow_t += delta
+				if _blow_t > 0.1:
+					_blow_t = -1.0
+					Audio.loop_stop("blower%d" % get_instance_id())
 		PSt.FREE:
 			_free_age += delta
 			if _free_age > FREE_LIFETIME:
@@ -374,6 +453,15 @@ func _on_hit_fighter(_f: Fighter) -> void:
 				_break()
 			return
 		&"egg", &"milk_pail", &"beehive":
+			_break()
+			return
+		&"cream_pie":
+			_f.pied_t = 2.6
+			if not _f.perk_unbothered:
+				_f.confused_t = maxf(_f.confused_t, 2.6)
+			arena.fx.text_pop(_f.center() + Vector2(0, -18), "PIED!", Color.WHITE, true)
+			arena.fx.chunks(_f.center(), Color("fff5de"), 8)
+			Events.fighter_pied.emit(thrower_slot, _f.slot)
 			_break()
 			return
 		&"pumpkin":
@@ -569,6 +657,7 @@ func _vanish() -> void:
 
 
 func _exit_tree() -> void:
+	Audio.loop_stop("blower%d" % get_instance_id())
 	Audio.loop_stop("shoe%d" % get_instance_id())
 	Audio.loop_stop("fuse%d" % get_instance_id())
 	Audio.loop_stop("roll%d" % get_instance_id())

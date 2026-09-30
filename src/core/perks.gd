@@ -21,9 +21,16 @@ const CARDS := {
 	&"speed_demon": {"name": "SPEED DEMON", "desc": "Run 20% faster.", "col": "3d86ee", "stack": false},
 	&"unbothered": {"name": "UNBOTHERED", "desc": "Immune to slime, stink, confusion, sleep.", "col": "ff8ad8", "stack": false},
 	&"heavy_lander": {"name": "HEAVY LANDER", "desc": "Hard landings make a shockwave.", "col": "e8413c", "stack": false},
+	&"glass_cannon": {"name": "GLASS CANNON", "desc": "CURSED: your hits +40%, you take +30%.", "col": "8a4ade", "stack": false, "cursed": true},
+	&"jetpack": {"name": "JETPACK HOOVES", "desc": "Hold jump in the air to hover.", "col": "3d86ee", "stack": false},
+	&"magnet": {"name": "JUNK MAGNET", "desc": "Loose junk drifts toward you.", "col": "3fc35a", "stack": false},
+	&"last_laugh": {"name": "LAST LAUGH", "desc": "Get knocked out? Take them with you. KABOOM.", "col": "e8413c", "stack": false},
+	&"lucky_clover": {"name": "LUCKY CLOVER", "desc": "One hit in five just... misses you.", "col": "3fc35a", "stack": false},
+	&"bulldozer": {"name": "BULLDOZER", "desc": "CURSED: shove anyone you run into. Hard to stop.", "col": "8a4ade", "stack": false, "cursed": true},
 }
 const ORDER: Array[StringName] = [&"big_bones", &"shrimpy", &"springy", &"beefcake", &"second_wind", &"hard_hat", &"glider",
-	&"quarterback", &"gassy", &"porcupine", &"chill_pill", &"egg_layer", &"speed_demon", &"unbothered", &"heavy_lander"]
+	&"quarterback", &"gassy", &"porcupine", &"chill_pill", &"egg_layer", &"speed_demon", &"unbothered", &"heavy_lander",
+	&"glass_cannon", &"jetpack", &"magnet", &"last_laugh", &"lucky_clover", &"bulldozer"]
 const HAND := 3
 
 
@@ -37,6 +44,10 @@ static func card_desc(id: StringName) -> String:
 
 static func card_color(id: StringName) -> Color:
 	return Color(str(CARDS.get(id, {}).get("col", "c9c9c9")))
+
+
+static func is_cursed(id: StringName) -> bool:
+	return bool(CARDS.get(id, {}).get("cursed", false))
 
 
 static func icon_index(id: StringName) -> int:

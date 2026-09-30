@@ -216,7 +216,21 @@ func random_drop_x(rng: RandomNumberGenerator) -> float:
 	return drop_xs[rng.randi() % drop_xs.size()] + rng.randf_range(-12.0, 12.0)
 
 
+## Farm weapons fall on every farm, Duck Game style.
+const WEAPON_CHANCE := 0.16
+const WEAPON_WEIGHTS := {&"slingshot": 3, &"cream_pie": 3, &"leaf_blower": 2, &"corn_cannon": 2}
+
+
 func pick_prop_kind(rng: RandomNumberGenerator) -> StringName:
+	if rng.randf() < WEAPON_CHANCE:
+		var wt := 0
+		for k in WEAPON_WEIGHTS:
+			wt += int(WEAPON_WEIGHTS[k])
+		var wr := rng.randi_range(1, wt)
+		for k in WEAPON_WEIGHTS:
+			wr -= int(WEAPON_WEIGHTS[k])
+			if wr <= 0:
+				return k
 	var total := 0
 	for k in prop_weights:
 		total += int(prop_weights[k])

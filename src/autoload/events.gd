@@ -33,3 +33,6 @@ signal happening(id: StringName, phase: StringName, data: Dictionary)
 signal final_ko(slot: int)
 signal perk_picked(slot: int, perk: StringName)
 signal perk_phase
+signal ghost_rise(slot: int)
+signal revenge(ghost_slot: int, victim_slot: int)
+signal fighter_pied(thrower_slot: int, victim_slot: int)

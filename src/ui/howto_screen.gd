@@ -131,7 +131,7 @@ func _page_rules() -> void:
 	_line(178, "Press GRAB just before thrown junk hits you to CATCH it.")
 	_line(190, "Two animals hitting the same target at once is a TEAM SLAP: extra launch.")
 	_line(202, "Slimed? You slide. Confused? Left is right. Swimming? Jump to paddle up.")
-	_line(214, "The farm fights back: tractors, catfish, tornadoes and UFOs don't pick sides.")
+	_line(214, "Knocked out? You come back as a GHOST: LIGHT drops eggs, HEAVY yells BOO.")
 
 
 func _page_animals(start: int) -> void:
@@ -231,13 +231,15 @@ func _page_junk() -> void:
 		["bowling_ball", "BOWLING BALL", "Rolls. STRIKE!"], ["balloon", "BALLOON", "Hold to float"],
 		["air_horn", "AIR HORN", "LIGHT to honk"], ["firework", "FIREWORK", "Rockets, boom"],
 		["hot_egg", "HOT EGG", "Ticking bomb"], ["golden_egg", "GOLDEN EGG", "Golden Egg mode"],
+		["slingshot", "SLINGSHOT", "LIGHT: 6 pebbles"], ["corn_cannon", "CORN CANNON", "LIGHT: popcorn boom"],
+		["leaf_blower", "LEAF BLOWER", "Hold LIGHT: whoosh"], ["cream_pie", "CREAM PIE", "Splat. Confused."],
 	]
 	for i in items.size():
 		var it: Array = items[i]
 		var col := i % 2
 		var row := int(i / 2)
 		var x := 30.0 + col * 220.0
-		var y := 62.0 + row * 21.0
+		var y := 60.0 + row * 17.0
 		var t := Art.prop_tex(StringName(it[0]))
 		if t != null:
 			draw_texture(t, Vector2(x + 8.0 - t.get_width() * 0.5, y - 4.0 - t.get_height() * 0.5))

@@ -27,9 +27,10 @@ const DEFAULT_RULES := {
 	"events": 1,
 	"modifiers": 1,
 	"perks": 1,
+	"ghosts": 1,
 }
 
-const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events", "modifiers", "perks"]
+const INT_RULES := ["rounds_to_win", "stocks", "props", "cpu_level", "time_limit", "events", "modifiers", "perks", "ghosts"]
 ## Party Mix picks one of these per round.
 const PARTY_MODES := ["ffa", "chaos", "golden_egg", "hot_potato"]
 

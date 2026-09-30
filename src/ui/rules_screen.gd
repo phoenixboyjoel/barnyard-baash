@@ -38,7 +38,7 @@ const CPU := ["EASY", "NORMAL", "HARD"]
 const EVENTS := ["OFF", "SOME", "LOTS"]
 const MODIFIERS := ["OFF", "SOME", "EVERY ROUND"]
 const PERKS := ["OFF", "LOSERS PICK"]
-const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "modifiers", "perks", "events", "props", "hazards", "cpu", "go"]
+const ROWS := ["mode", "stage", "rounds", "stocks", "timer", "modifiers", "perks", "events", "ghosts", "props", "hazards", "cpu", "go"]
 
 var _sel := 0
 var _t := 0.0
@@ -75,6 +75,8 @@ func _row_value(key: String) -> String:
 			return MODIFIERS[clampi(int(r.get("modifiers", 1)), 0, 2)]
 		"perks":
 			return PERKS[clampi(int(r.get("perks", 1)), 0, 1)]
+		"ghosts":
+			return "ON" if int(r.get("ghosts", 1)) > 0 else "OFF"
 		"cpu":
 			return CPU[clampi(int(r["cpu_level"]), 0, 2)]
 	return ""
@@ -82,7 +84,7 @@ func _row_value(key: String) -> String:
 
 func _row_label(key: String) -> String:
 	return {"mode": "MODE", "stage": "STAGE", "rounds": "ROUNDS TO WIN", "stocks": "LIVES PER ROUND", "timer": "ROUND TIMER",
-		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
+		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "ghosts": "REVENGE GHOSTS", "cpu": "CPU SKILL", "go": ""}.get(key, key)
 
 
 func _row_desc(key: String) -> String:
@@ -114,6 +116,8 @@ func _row_desc(key: String) -> String:
 			return "A wild rule per round: moon gravity, butter floors... SOME keeps a few classic."
 		"perks":
 			return "After each round the losers pick a perk card. Perks stack all match."
+		"ghosts":
+			return "Knocked out? Float back as a ghost and drop eggs on the living."
 		"cpu":
 			return "How hard the computer animals try."
 		"go":
@@ -145,6 +149,8 @@ func _change(key: String, d: int) -> void:
 			r["modifiers"] = (int(r.get("modifiers", 1)) + d + 3) % 3
 		"perks":
 			r["perks"] = 1 - clampi(int(r.get("perks", 1)), 0, 1)
+		"ghosts":
+			r["ghosts"] = 1 - clampi(int(r.get("ghosts", 1)), 0, 1)
 		"cpu":
 			r["cpu_level"] = (int(r["cpu_level"]) + d + 3) % 3
 	Audio.sfx("ui_move")
@@ -184,11 +190,11 @@ func _draw() -> void:
 		var x := fmod(i * 53.0 + _t * 8.0, 520.0) - 20.0
 		draw_rect(Rect2(x, 20 + (i * 37) % 200, 2, 2), Color(1, 1, 1, 0.15))
 	TextDraw.centered(self, Art.font_big, 240.0, 30.0, "HOUSE RULES", 16, Const.GOLD)
-	var r := Rect2(96, 42, 288, 182)
+	var r := Rect2(96, 42, 288, 184)
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
-		var y := 56.0 + i * 14.0
+		var y := 56.0 + i * 13.0
 		if key == "go":
 			var sel := i == _sel
 			var bw := 120.0

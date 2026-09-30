@@ -166,9 +166,19 @@ var _thorn_cd := 0.0
 var _egg_t := 6.0
 var _quake_cd := 0.0
 var _laid: Array = []
+var perk_fragile := 1.0
+var perk_jetpack := false
+var perk_magnet := false
+var perk_last_laugh := false
+var perk_lucky := false
+var perk_bulldozer := false
+var _jet_fuel := 0.7
+var _shoved: Dictionary = {}
+## Hit by a cream pie: splat on the face (and confused).
+var pied_t := 0.0
 
-const DIG_COMMON := {&"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1}
-const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1}
+const DIG_COMMON := {&"cream_pie": 2, &"egg": 3, &"horseshoe": 3, &"rubber_chicken": 3, &"banana_peel": 2, &"pumpkin": 2, &"watermelon": 2, &"pitchfork": 1, &"balloon": 1, &"beehive": 1}
+const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1, &"slingshot": 2, &"corn_cannon": 2}
 
 var visual: FighterVisual
 var _shape: CollisionShape2D
@@ -238,6 +248,19 @@ func apply_perks(list: Array) -> void:
 				perk_unbothered = true
 			&"heavy_lander":
 				perk_quake = true
+			&"glass_cannon":
+				perk_power *= 1.4
+				perk_fragile *= 1.3
+			&"jetpack":
+				perk_jetpack = true
+			&"magnet":
+				perk_magnet = true
+			&"last_laugh":
+				perk_last_laugh = true
+			&"lucky_clover":
+				perk_lucky = true
+			&"bulldozer":
+				perk_bulldozer = true
 	set_size_mult(base_size)
 	air_jumps_left = max_air_jumps()
 
@@ -355,6 +378,8 @@ func _physics_process(delta: float) -> void:
 			_tick_thrown(delta)
 	if puff_t > 0.0 and (st == St.NORMAL or st == St.ATTACK):
 		_puff_contacts()
+	if perk_bulldozer and st == St.NORMAL and is_on_floor() and absf(velocity.x) > 90.0:
+		_bulldoze()
 	if st == St.HELD or st == St.SPAWN or st == St.KO:
 		visual.tick(delta)
 		return
@@ -397,6 +422,13 @@ func _timers(delta: float) -> void:
 	sleep_immune = maxf(0.0, sleep_immune - delta)
 	ability_cool = maxf(0.0, ability_cool - delta)
 	_gas_cd = maxf(0.0, _gas_cd - delta)
+	pied_t = maxf(0.0, pied_t - delta)
+	if perk_magnet and st != St.KO:
+		for p in arena.props:
+			if is_instance_valid(p) and p.pst == Prop.PSt.FREE:
+				var d := center() - p.global_position
+				if d.length() < 130.0 and d.length() > 6.0:
+					p.apply_central_force(d.normalized() * 260.0 * p.mass)
 	_thorn_cd = maxf(0.0, _thorn_cd - delta)
 	_quake_cd = maxf(0.0, _quake_cd - delta)
 	if perk_unbothered:
@@ -505,7 +537,7 @@ func _horizontal(delta: float, control: float, can_turn: bool) -> void:
 		if can_turn:
 			facing = 1 if mx > 0.0 else -1
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, fric * delta)
+		velocity.x = move_toward(velocity.x, 0.0, fric * (0.45 if perk_bulldozer else 1.0) * delta)
 
 
 func _gravity(delta: float, g_scale: float) -> void:
@@ -536,6 +568,11 @@ func _gravity(delta: float, g_scale: float) -> void:
 		max_fall = 55.0
 		if inp.held[InputFrame.JUMP]:
 			velocity.y = move_toward(velocity.y, -95.0, 500.0 * delta)
+	if perk_jetpack and st == St.NORMAL and not is_on_floor() and inp.held[InputFrame.JUMP] and velocity.y > -40.0 and _jet_fuel > 0.0 and not in_water:
+		_jet_fuel -= delta
+		velocity.y = move_toward(velocity.y, -110.0, 2400.0 * delta)
+		if int(_jet_fuel * 30.0) % 2 == 0:
+			arena.fx.puff_ring(global_position, Color(1.0, 0.7, 0.3, 0.8), false)
 	if float_t > 0.0 and st == St.NORMAL:
 		velocity.y -= g * 0.86 * delta
 		max_fall = 36.0
@@ -553,6 +590,7 @@ func _jump_logic(delta: float, on_floor: bool) -> void:
 		return
 	if on_floor:
 		coyote = COYOTE
+		_jet_fuel = 0.7
 		air_jumps_left = max_air_jumps()
 		air_special_used = false
 		fast_falling = false
@@ -703,6 +741,9 @@ func _holding_input(delta: float) -> void:
 		if hold_t <= 0.0:
 			_throw(0.35)
 			return
+	if held_prop != null and held_prop.kind == &"leaf_blower" and inp.held[InputFrame.LIGHT] and held_prop.usable():
+		held_prop.use_hold(self, delta)
+		return
 	if held_prop != null and inp.pressed[InputFrame.LIGHT] and held_prop.usable():
 		held_prop.use(self)
 		return
@@ -1432,6 +1473,18 @@ func _buck() -> void:
 		_end_active()
 
 
+func _bulldoze() -> void:
+	var r := hurt_rect().grow(2.0)
+	for f in arena.fighters:
+		if f == self or not f.hittable_by(slot):
+			continue
+		if arena.time - float(_shoved.get(f.slot, -10.0)) < 0.6:
+			continue
+		if r.intersects(f.hurt_rect()) and signf(f.global_position.x - global_position.x) == signf(velocity.x):
+			_shoved[f.slot] = arena.time
+			f.receive_hit(slot, 180.0, Vector2(signf(velocity.x), -0.5).normalized(), 1, false, (center() + f.center()) * 0.5, "headbutt", 0.03)
+
+
 func _lay_egg() -> void:
 	if arena.mode != null and not arena.mode.allow_props():
 		return
@@ -1684,6 +1737,13 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 		else:
 			arena.fx.text_pop(center() + Vector2(0, -14), "ARMOR", Color("c8d0ff"))
 		return true
+	if perk_lucky and kind != &"hazard" and randf() < 0.2:
+		invuln = maxf(invuln, 0.15)
+		Audio.sfx("lucky", -6.0)
+		arena.fx.sparkle(center(), Color("8fe07a"))
+		arena.fx.text_pop(center() + Vector2(0, -18), "LUCKY!", Color("8fe07a"))
+		return true
+	mult *= perk_fragile
 	if perk_hardhat and _hat_ready and kind != &"hazard" and (heavy or kb >= 300.0):
 		_hat_ready = false
 		Juice.hitstop(0.05)
@@ -1802,6 +1862,7 @@ func ko() -> void:
 	confused_t = 0.0
 	stinky_t = 0.0
 	float_t = 0.0
+	pied_t = 0.0
 	bagged = false
 	event_lock = false
 	asleep = false

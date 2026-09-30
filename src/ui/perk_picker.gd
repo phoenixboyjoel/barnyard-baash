@@ -98,7 +98,7 @@ func _pick(r: Dictionary) -> void:
 	var id: StringName = hand[i]
 	var s := int(r["slot"])
 	(Game.perks[s] as Array).append(id)
-	Audio.sfx("ui_confirm", -3.0)
+	Audio.sfx("cursed_card" if Perks.is_cursed(id) else "ui_confirm", -4.0)
 	Events.perk_picked.emit(s, id)
 
 

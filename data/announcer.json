@@ -452,5 +452,20 @@
 		"{killer} takes {perk}!",
 		"{perk} for {killer}! Uh oh.",
 		"{killer} went with {perk}. Bold."
+	],
+	"ghost": [
+		"{victim} is a ghost now! Spooky revenge time!",
+		"{victim} came back from the dead! Kinda!",
+		"Boo! {victim} is haunting the farm!"
+	],
+	"revenge": [
+		"REVENGE FROM BEYOND! {killer} got {victim}!",
+		"The ghost of {killer} strikes! Sorry, {victim}!",
+		"{killer} did it from the afterlife!"
+	],
+	"pied": [
+		"{victim} got PIED!",
+		"Cream pie, right in the kisser! {victim}!",
+		"Splat! {victim} can't see a thing!"
 	]
 }

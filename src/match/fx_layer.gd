@@ -259,6 +259,12 @@ func dirt(pos: Vector2, dir: float) -> void:
 		_add(pos, v, _rng.randf_range(0.35, 0.6), Vector2(2, 2), c, 520.0, 0.4)
 
 
+func popcorn(pos: Vector2, count: int) -> void:
+	for i in count:
+		var c := Color("fff2b0") if i % 3 else Color("ffd23a")
+		_add(pos, _rv(80.0, 220.0, PI * 1.05, PI * 1.95), _rng.randf_range(0.5, 0.9), Vector2(2, 2), c, 420.0, 0.6)
+
+
 func confetti(pos: Vector2, count: int) -> void:
 	var cols := [Color("e8413c"), Color("3d86ee"), Color("3fc35a"), Color("f2c230"), Color.WHITE, Color("ff8ad8")]
 	for i in count:

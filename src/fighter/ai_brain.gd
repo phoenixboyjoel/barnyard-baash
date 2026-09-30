@@ -681,11 +681,17 @@ func _carry_prop(f: Fighter, delta: float) -> void:
 		_seek(f, target.global_position, 60.0)
 		return
 	if f.held_prop != null and f.held_prop.usable():
+		var k: StringName = f.held_prop.kind
+		var ranged := k == &"slingshot" or k == &"corn_cannon"
+		var reach := 220.0 if ranged else 72.0
 		_move.x = dir
-		if absf(d.x) < 80.0 and absf(d.y) < 26.0 and f.facing == dir:
-			_tap(InputFrame.LIGHT)
-		elif absf(d.x) >= 80.0:
-			_seek(f, target.global_position, 50.0)
+		if absf(d.x) < reach and absf(d.y) < 26.0 and f.facing == dir:
+			if k == &"leaf_blower":
+				_hold(InputFrame.LIGHT)
+			elif rng.randf() < 0.25 + 0.2 * level:
+				_tap(InputFrame.LIGHT)
+		else:
+			_seek(f, target.global_position, reach * 0.6)
 		return
 	if absf(d.y) < 34.0 or d.y < -45.0:
 		_move.x = dir

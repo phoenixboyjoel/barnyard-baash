@@ -1,4 +1,4 @@
-class_name Ghost
+class_name RevengeGhost
 extends Node2D
 ## A knocked-out animal comes back as a see-through ghost and floats along the
 ## top of the screen for the rest of the round. Revenge: LIGHT (or GRAB) drops
@@ -86,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		e.pst = Prop.PSt.THROWN
 		e.thrower_slot = slot
 		e.linear_velocity = Vector2(0.0, 170.0)
+		m.note_special(slot, &"ghost_egg")
 		Audio.sfx("egg_drop", -8.0)
 	if boo and _boo_t <= 0.0:
 		_boo_t = BOO_COOL

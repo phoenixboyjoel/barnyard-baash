@@ -471,13 +471,45 @@ func _ko(f: Fighter) -> void:
 	f.ko()
 	Controls.rumble(f.device, 0.6, 1.0, 0.35)
 	Events.fighter_ko.emit(f.slot, killer, info)
+	if f.perk_last_laugh:
+		_last_laugh(f, edge)
+	if killer >= 0:
+		var kf := fighter_for_slot(killer)
+		if kf != null and kf.eliminated:
+			Events.revenge.emit(killer, f.slot)
 	if not out:
 		_respawns.append({"f": f, "t": mode.respawn_delay()})
 	else:
 		f.eliminated = true
 		ko_order.append(f.slot)
 		hud.eliminated(f.slot)
+		if int(Game.rules.get("ghosts", 1)) > 0 and phase == Phase.FIGHT:
+			note_special(f.slot, &"ghost")
+			var g := RevengeGhost.new()
+			world.add_child(g)
+			g.setup(self, f)
 	_pending_end = true
+
+
+## Autotest only: count a use in the per-slot specials log.
+func note_special(slot: int, what: StringName) -> void:
+	if not Game.autotest.has("autotest"):
+		return
+	var sl: Dictionary = special_log.get(slot, {})
+	sl[what] = int(sl.get(what, 0)) + 1
+	special_log[slot] = sl
+
+
+## LAST LAUGH perk: blow up at the spot you left the screen.
+func _last_laugh(f: Fighter, at: Vector2) -> void:
+	var pos := Vector2(clampf(at.x, 24.0, Const.VIEW.x - 24.0), clampf(at.y, 24.0, Const.VIEW.y - 24.0))
+	Audio.sfx("hot_egg_boom", -2.0)
+	fx.ko_blast(pos, Vector2(0, -1), Color("ffb03a"))
+	fx.ring(pos, 48.0, Color("ffe14d"))
+	fx.text_pop(pos + Vector2(0, -20), "LAST LAUGH!", Const.GOLD, true)
+	for o in fighters:
+		if o != f and o.is_alive() and o.hittable_by(f.slot) and o.center().distance_to(pos) < 60.0:
+			o.receive_hit(f.slot, 420.0, (o.center() - pos).normalized() + Vector2(0, -0.3), 2, true, o.center(), "hit_heavy", 0.0, &"prop")
 
 
 ## Knock a fighter out from game logic (a bomb, an abduction), not a fall.

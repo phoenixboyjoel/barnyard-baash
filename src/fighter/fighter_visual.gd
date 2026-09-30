@@ -354,6 +354,13 @@ func _draw_overlays() -> void:
 			var qa := _time * 4.0 + i * PI
 			var qp := Vector2(cos(qa) * 7.0, -h - 8.0 + sin(qa) * 2.0)
 			draw_string(Art.font_small, qp + Vector2(-2, 3), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffd23a"))
+	if f.pied_t > 0.0 and f.st != Fighter.St.KO:
+		var splat := Art.prop_tex(&"pie_splat")
+		var hp := Vector2(f.def.mouth.x - 2.0, f.def.mouth.y - 2.0)
+		if splat != null:
+			draw_texture(splat, hp - splat.get_size() * 0.5)
+		else:
+			draw_rect(Rect2(hp - Vector2(6, 4), Vector2(12, 8)), Color("fff5de"))
 	if f.stinky_t > 0.0 and f.st != Fighter.St.KO:
 		for i in 3:
 			var sy := -h - 2.0 - fmod(_time * 16.0 + i * 5.0, 12.0)

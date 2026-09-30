@@ -68,6 +68,9 @@ func _ready() -> void:
 	Events.final_ko.connect(func(_s: int) -> void: _say_cat("final_ko", 6, {}, 0.0))
 	Events.happening.connect(_on_happening)
 	Events.perk_phase.connect(func() -> void: _say_cat("perk_phase", 3, {}, 0.0))
+	Events.ghost_rise.connect(func(s: int) -> void: _say_cat("ghost", 2, {"victim": _name(s)}, 6.0))
+	Events.revenge.connect(func(g: int, v: int) -> void: _say_cat("revenge", 5, {"killer": _name(g), "victim": _name(v)}, 0.0))
+	Events.fighter_pied.connect(func(_a: int, b: int) -> void: _say_cat("pied", 2, {"victim": _name(b)}, 6.0))
 	Events.perk_picked.connect(func(s: int, id: StringName) -> void: _say_cat("perk_pick", 2, {"killer": _name(s), "perk": Perks.card_name(id)}, 2.5))
 
 

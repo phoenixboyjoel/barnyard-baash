@@ -1,6 +1,6 @@
 # Barnyard Baash: design
 
-This describes the game as built on 2026-09-29 (v0.11.0, "Rounds", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
+This describes the game as built on 2026-09-29 (v0.12.0, "Weapons & Ghosts", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
 
 Every number that decides feel lives in these places:
 - `src/fighter/animals.gd`
@@ -26,6 +26,8 @@ The loop is Duck Game / Stick Fight / ROUNDS, not Smash:
 - Most rounds roll a round modifier (moon gravity, butter floors, one-hit wonders...). About a third are CLASSIC, and round 1 always is.
 - Rounds are one life and 20 to 30 seconds, with about 7 seconds of downtime in between.
 - After each round the losers pick a **perk card**, ROUNDS style. Perks stack for the rest of the match, so the pack catches up to whoever is winning.
+- Knocked-out animals come back as **revenge ghosts** for the rest of the round, so nobody sits out a 1-life round.
+- **Farm weapons** (slingshot, corn cannon, leaf blower, cream pie) fall with the junk, Duck Game style.
 
 There are four buttons. The comedy comes from:
 - physics and farm junk;
@@ -257,6 +259,7 @@ The 15 modifiers:
 | Hazards | on / off | on |
 | Round modifiers | off / some / every round | some |
 | Perk cards | off / losers pick | losers pick |
+| Revenge ghosts | on / off | on |
 | Party events (Barnyard Happenings) | off / some / lots | some |
 | CPU skill | easy / normal / hard | |
 
@@ -296,6 +299,33 @@ House Rule "PERK CARDS": Off / Losers pick (default).
 | Speed Demon | run 1.2x |
 | Unbothered | immune to slime, stink, confusion (and Reverse Day) and the lullaby |
 | Heavy Lander | landing faster than 300 px/s makes a small shockwave (kb 220) |
+| Jetpack Hooves | hold jump in the air to hover (0.7 s of fuel per airtime) |
+| Junk Magnet | loose junk within 130 px drifts toward you |
+| Last Laugh | when knocked out, you explode where you left the screen (kb 420, 60 px) |
+| Lucky Clover | 1 in 5 hits (not hazards) misses you: "LUCKY!" |
+| Glass Cannon (cursed) | your attacks 1.4x, knockback you take 1.3x |
+| Bulldozer (cursed) | running into animals shoves them (kb 180, once per 0.6 s each), but you slide to a stop (friction 0.45x) |
+
+Cursed cards have a purple header, a description that starts with CURSED, and their own sting.
+
+## Farm weapons
+
+Weapons are held at hand height, pointing the way you face. LIGHT uses them; they are thrown like any junk when empty, or by pressing HEAVY or GRAB. Stage.pick_prop_kind swaps 16% of drops for a weapon (weights: slingshot 3, cream pie 3, leaf blower 2, corn cannon 2). The dog's dig tables include them too.
+
+| Weapon | Use | Numbers |
+|---|---|---|
+| Slingshot | LIGHT fires a pebble; hold up to lob, down in the air to shoot down | 6 shots, pebble kb 240 (junk hit), 520 px/s |
+| Corn Cannon | LIGHT fires an arcing cob that bursts into popcorn | 2 shots, blast radius 34 px, kb 380, recoil |
+| Leaf Blower | hold LIGHT: a 68x36 wind cone shoves animals (1500 px/s^2 scaled by weight) and junk; recoil | 3 s of gas, then "OUT OF GAS!" and it is thrown away |
+| Cream Pie | throw it | kb 150; the victim is PIED: a cream splat on the face and 2.6 s confused (not if Unbothered) |
+
+## Revenge ghosts
+
+- When an animal is eliminated from a round, it becomes a RevengeGhost (`src/match/ghost.gd`). This is a see-through copy of its animal with a halo, floating in the band y 24 to 96.
+- LIGHT or GRAB drops an egg (a thrown egg credited to the ghost, every 3.2 s). HEAVY yells BOO: a 56 px shove (kb 150) every 5 s.
+- Ghosts can't be hit, and they vanish when the round ends. A knockout by a ghost's egg triggers MC Hayseed's REVENGE line.
+- CPU ghosts drift over the living animal with the most round wins and drop eggs.
+- The House Rule is "REVENGE GHOSTS: On / Off" (default On).
 
 **Round flow.**
 - The countdown runs 3-2-1-BAASH in 2.35 s.
@@ -417,7 +447,7 @@ Current conditions (v0.11, 2026-09-29):
   - In v0.10 (8 farms, no modifiers, no perks) the spread was 17% to 32%.
   - In v0.9 (12 animals, 2 lives, first to 3) it was 14% to 35%.
   - Before the weight^0.65 curve, the bunny won 5% of rounds and the cow 44%.
-- **Self-KOs** are about 11% of falls.
+- **Self-KOs** are 9% of falls.
 
 These numbers measure how well the CPU plays each animal as much as the animal itself. Human playtests should decide the next pass.
 
@@ -531,6 +561,10 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Joel: "add the ROUNDS style perk cards for the loser/losing team" | |
 | 2026-09-29 | Every non-winner picks at once, each on their own controller, 10 s clock | Only the last-place animal picks, which would leave most players with nothing to do between rounds |
 | 2026-09-29 | Normal and hard CPUs compensate for flipped controls | CPUs sprinting off the edge on Reverse Day (rounds ended in about 3 s) |
+| 2026-09-29 | Joel: "keep on building and keep going" | |
+| 2026-09-29 | Revenge ghosts for eliminated players | Sitting out the rest of a 1-life round |
+| 2026-09-29 | Usable farm weapons alongside the junk | Junk only, plus the air horn |
+| 2026-09-29 | Cursed (double-edged) perk cards | All-upside perks |
 
 ## Not built, or next
 
