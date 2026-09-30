@@ -30,7 +30,7 @@ Reference points:
 
 It is deliberately not a competitive platform fighter.
 
-**Status (2026-09-29): v0.14.0, "Front Yard".** The front end is now playable, Duck Game / Ultimate Chicken Horse style: a walkable title yard and a barn lobby with stalls, a wardrobe, headbutt signs, a training dummy and a hay wagon that starts the match. The animal sprites got a research-backed cleanup (`docs/art-process.md`) and the farm backdrops are muted so animals read. v0.13 added Mud Wallow, Animal Shuffle, the lasso and rake, and escalating sudden death.
+**Status (2026-09-29): v0.15.0, "Twenty".** Fox and Raccoon join (20 animals). The wardrobe has a Mario Kart style grid of heads for animals, looks and hats. Keyboard is Space to jump with J K L (W A S D) or Z X C (arrows). Most things the game used to draw with code are now PixelLab sprites (`tools/art/pixellab/SOURCES.md`), including the title yard's sky and silo. v0.14 made the front end playable, Duck Game / Ultimate Chicken Horse style: a walkable title yard and a barn lobby with stalls, a wardrobe, headbutt signs, a training dummy and a hay wagon that starts the match. The animal sprites got a research-backed cleanup (`docs/art-process.md`) and the farm backdrops are muted so animals read. v0.13 added Mud Wallow, Animal Shuffle, the lasso and rake, and escalating sudden death.
 - The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded several times on 2026-09-29.
 - The fox and the raccoon joined on 2026-09-29, for an even 20-animal select grid.
 - Everything below exists and runs.
