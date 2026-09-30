@@ -6,3 +6,4 @@ __pycache__/
 export_credentials.cfg
 # git-lfs writes its hooks here when a tool runs git with core.hooksPath=/dev/null on Windows
 /dev/
+/.claude/worktrees/
