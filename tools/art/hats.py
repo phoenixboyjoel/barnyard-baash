@@ -438,6 +438,37 @@ def duck_float():
     return cv, _bottom(cv, 6)
 
 
+SILVER_HAIR = _mat("#d6dae4", hi="#f4f6fb", sh="#9ea4b8")
+GREEN_HAIR = _mat("#4cc86a", hi="#a6f0a8", sh="#2a8a44")
+
+
+def rocker_mane():
+    # big 80s glam hair: a silver dome over the head, a long fall down the
+    # back of the neck, and green bangs over the forehead (stopping above the
+    # eye). Ears poke out of the top on tall-eared animals, which suits it.
+    rows = [
+        "................",
+        "....sssss.......",
+        "..sssssssss.....",
+        ".ssssssssssg....",
+        ".ssssssssgggg...",
+        ".sssssss.ggggg..",
+        ".ssssss...ggg...",
+        ".sssss..........",
+        ".ssss...........",
+        ".ssss...........",
+        "..sss...........",
+        "..ss............",
+        "................",
+    ]
+    cv = _canvas(rows)
+    cv.put(_grid(cv, rows, "s"), SILVER_HAIR, shade_top=1, shade_bottom=1)
+    cv.put(_grid(cv, rows, "g"), GREEN_HAIR, shade_top=1, shade_bottom=0)
+    # a couple of strands of shine
+    cv.put_flat(cv.pixels([(4, 2), (4, 5), (3, 8)]), SILVER_HAIR.hi)
+    return cv, (8, 4)
+
+
 HATS = [
     ("cowboy", "COWBOY", cowboy),
     ("top_hat", "TOP HAT", top_hat),
@@ -457,6 +488,7 @@ HATS = [
     ("straw_hat", "STRAW HAT", straw_hat),
     ("sombrero", "SOMBRERO", sombrero),
     ("duck_float", "POOL FLOAT", duck_float),
+    ("rocker_mane", "ROCKER MANE", rocker_mane),
 ]
 
 

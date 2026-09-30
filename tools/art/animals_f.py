@@ -150,6 +150,10 @@ class Fox(_Base):
       far    far legs, far ear
       chest  white bib, cheeks and jaw, tail tip
       sock   dark stockings, ear tips, nose
+      top    shoulders and upper chest. Every look but one paints it the fur
+             colour (the shader maps it there); the Keytar Queen look makes
+             it a red crop top. Its own default is one step off the fur so
+             the shader can tell the two apart.
     Extra pose keys: ears (deg, negative pins them back), stretch (dash length),
     slink (body low to the ground), bite (jaws open), smirk (sly grin), lift
     (tail raised, deg)."""
@@ -158,15 +162,22 @@ class Fox(_Base):
     HEAD_SHIFTS = {"down": (2, 4), "up": (-1, -3), "fwd": (2, 1)}
     HAT = (33, 13)
     materials = {
-        "fur": "#dc6a2b", "far": "#ab4b1f", "chest": "#f5ecdb", "sock": "#4d3036",
+        "fur": "#dc6a2b", "far": "#ab4b1f", "chest": "#f5ecdb", "sock": "#4d3036", "top": "#dd6b2c",
     }
     skins = [
-        ("RED FOX", {}),
-        ("ARCTIC", {"fur": "#eeeeea", "far": "#cfccc6", "chest": "#fbfaf5", "sock": "#9a96a2"}),
-        ("SILVER", {"fur": "#4a4552", "far": "#36323d", "chest": "#ece9e4", "sock": "#25212a"}),
-        ("FENNEC", {"fur": "#e9c68e", "far": "#c9a46c", "chest": "#fbf3e1", "sock": "#b98a5a"}),
-        ("TWILIGHT", {"fur": "#7a62b8", "far": "#5b4890", "chest": "#f2e8ff", "sock": "#2e2448"}),
+        ("RED FOX", {"top": "#dc6a2b"}),
+        ("ARCTIC", {"fur": "#eeeeea", "far": "#cfccc6", "chest": "#fbfaf5", "sock": "#9a96a2", "top": "#eeeeea"}),
+        ("SILVER", {"fur": "#4a4552", "far": "#36323d", "chest": "#ece9e4", "sock": "#25212a", "top": "#4a4552"}),
+        ("FENNEC", {"fur": "#e9c68e", "far": "#c9a46c", "chest": "#fbf3e1", "sock": "#b98a5a", "top": "#e9c68e"}),
+        ("TWILIGHT", {"fur": "#7a62b8", "far": "#5b4890", "chest": "#f2e8ff", "sock": "#2e2448", "top": "#7a62b8"}),
+        # Joel's ask (2026-09-30): a Roxanne Wolf inspired costume. Glam rock
+        # wolf colours: grey fur, silver muzzle, chest and tail tip, purple
+        # leg warmers (and lips on the nose), red crop top; the rocker mane
+        # (silver hair, green bangs) goes on with it.
+        ("KEYTAR QUEEN", {"fur": "#8e8c99", "far": "#6c6a78", "chest": "#dfe2ea", "sock": "#7b3fa8", "top": "#d8323a"}),
     ]
+    # a look that puts a hat on when picked (and takes it off when changed)
+    skin_hats = {"KEYTAR QUEEN": "rocker_mane"}
 
     def _tail(self, bx, by, t, s=0.0, slink=0.0):
         base = (15.8 + bx - s, 23.2 + by + slink * 0.5)
@@ -265,6 +276,10 @@ class Fox(_Base):
         body |= _ell(fc[0] + 1.0, fc[1] + 0.9, 3.5, 4.3)
         body |= _seg(fc[0] + 1.2, fc[1] - 1.2, neck_to[0], neck_to[1], 2.8)
         cv.put(body, self.m["fur"], shade_top=1, shade_bottom=2)
+        # shoulders and upper chest: the top material (a crop top on one look)
+        mid_x = (rc[0] + fc[0]) * 0.5 - 2.0
+        top = body & (_XX >= mid_x) & (_XX <= fc[0] + 4.0) & (_YY <= fc[1] + 2.5)
+        _overlay(cv, top, body, self.m["top"], 1, 1)
         _overlay(cv, _ell(fc[0] + 3.0, fc[1] + 3.4, 2.6, 3.0), body, self.m["chest"], 1, 2)
         self._limb(cv, hip_r[0], hip_r[1] + 0.5, bl, L, "fur", dark=dark)
         self._limb(cv, hip_f[0], hip_f[1] + 0.5, fl, L, "fur", dark=dark)

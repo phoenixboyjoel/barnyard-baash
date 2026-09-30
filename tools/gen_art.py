@@ -86,7 +86,11 @@ def build_animal(cls, preview: Path | None):
                     if hexstr(oc) not in frm:
                         frm.append(hexstr(oc))
                         to.append(hexstr(nc))
-        skins.append({"name": skin_name, "from": frm, "to": to})
+        entry = {"name": skin_name, "from": frm, "to": to}
+        hat = getattr(cls, "skin_hats", {}).get(skin_name, "")
+        if hat:
+            entry["hat"] = hat
+        skins.append(entry)
     out_dir = OUT / "animals"
     out_dir.mkdir(parents=True, exist_ok=True)
     sheet.save(out_dir / f"{cls.key}.png")

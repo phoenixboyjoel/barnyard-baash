@@ -518,7 +518,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - The fox and raccoon were drawn to the cleanup rules from the start, with four materials each (12 of the 22 skin slots) and one big identifying feature: the fox's tall dark-tipped ears, low white-tipped tail and dark stockings; the raccoon's bandit mask and ringed tail.
   - Cells are 48x40 with the feet at (24, 36). The sheet JSON stores each frame's head position and angle as the hat anchor.
   - Since v0.14 the animals follow the cleanup rules in `docs/art-process.md`: one closed ink outline around the silhouette (internal outlines become shadow shades), one light from above for the whole body, stray-pixel cleanup, eyes that read on every skin. `python tools/check_sprites.py` checks every sheet against the skin shader's exact-match rules.
-- **Hats.** `tools/art/hats.py` draws 18 hats. At runtime a Sprite2D follows the per-frame anchor and flips with facing. A knocked-off hat tumbles away as an effect and returns on respawn.
+- **Hats.** `tools/art/hats.py` draws 19 hats. A skin can name a hat (`skin_hats` in the animal's generator class, `hat` in the sheet json): picking that look puts the hat on a bare head and takes it off again when the look changes. At runtime a Sprite2D follows the per-frame anchor and flips with facing. A knocked-off hat tumbles away as an effect and returns on respawn.
 - **Skins and scarf.**
   - Skins remap each material's base, highlight and shadow colours, and some add pattern colours (spots, stripes).
   - At runtime `src/fighter/fighter.gdshader` swaps up to 24 colours by exact match. It also draws the hit flash, the dim tint for spectators and a 1-px player-colour outline.
@@ -631,6 +631,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Playable yard title and barn lobby built on Match (FrontEnd + ModeLobby) | A menu title and a four-panel character select |
 | 2026-09-29 | Ready = everyone in the hay wagon, 3 s countdown, HEAVY to skip | A per-player READY button |
 | 2026-09-29 | Wardrobe as a small panel at a mirror, not 18 animals on shelves to walk to | Walking to each animal (UCH style) would not fit 18 animals on a 480x270 screen |
+| 2026-09-30 | Roxy's KEYTAR QUEEN look (Joel: "a Roxanne Wolf inspired costume"): grey fur, silver chest and tail tip, purple leg warmers, a red crop top, and the rocker mane hat (silver hair, green bangs). Named for her keytar, not the character, since the game is commercial | Naming or copying the character directly |
 | 2026-09-29 | Wardrobe also opens a grid of heads (Joel: "like character selection in Mario Kart"), 4 across to fit each player's panel | Flipping through one at a time only |
 | 2026-09-29 | Keyboard: Space jumps, J K L beside W A S D or Z X C beside the arrows (Joel); F G H stays for two players on one keyboard | Space + F G H, with E J K as extras |
 | 2026-09-29 | Backdrops graded in a shader (saturation 0.8, contrast 0.78, 8% haze) | Full-strength backdrops that competed with the animals |

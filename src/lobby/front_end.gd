@@ -528,11 +528,23 @@ func _grid_input(slot: int, d: String) -> void:
 			p["animal"] = items[cur]
 			p["skin"] = 0
 		"look":
-			p["skin"] = int(items[cur])
+			_set_look(p, int(items[cur]))
 		"hat":
 			p["hat"] = str(items[cur])
 	_restyle(slot, false)
 	Audio.sfx("ui_move", -8.0)
+
+
+## A look can come with a hat (a costume): it goes on if the head is bare,
+## and comes off again when the look changes while it's still worn.
+func _set_look(p: Dictionary, skin: int) -> void:
+	var was := Art.skin_hat(p["animal"], int(p["skin"]))
+	if was != "" and str(p.get("hat", "")) == was:
+		p["hat"] = ""
+	p["skin"] = skin
+	var hat := Art.skin_hat(p["animal"], skin)
+	if hat != "" and str(p.get("hat", "")) == "":
+		p["hat"] = hat
 
 
 func _close_panel(slot: int) -> void:
@@ -554,7 +566,7 @@ func _wardrobe_change(slot: int, what: String, step: int) -> void:
 			p["skin"] = 0
 		"look":
 			var n := Art.skin_count(p["animal"])
-			p["skin"] = (int(p["skin"]) + step + n) % n
+			_set_look(p, (int(p["skin"]) + step + n) % n)
 		"hat":
 			var ids := Art.hat_ids()
 			var i := ids.find(str(p.get("hat", "")))

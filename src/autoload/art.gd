@@ -248,6 +248,15 @@ func skin_name(animal: StringName, skin: int) -> String:
 	return str((skins[skin % skins.size()] as Dictionary).get("name", "CLASSIC"))
 
 
+## The hat a look comes with ("" for most), e.g. the fox's Keytar Queen
+## look wears the rocker mane.
+func skin_hat(animal: StringName, skin: int) -> String:
+	var skins: Array = sheet(animal).get("skins", [])
+	if skins.is_empty():
+		return ""
+	return str((skins[skin % skins.size()] as Dictionary).get("hat", ""))
+
+
 func sheet_origin(animal: StringName) -> Vector2:
 	var o: Array = sheet(animal).get("origin", [24, 36])
 	return Vector2(float(o[0]), float(o[1]))
