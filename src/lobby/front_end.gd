@@ -551,7 +551,9 @@ func _after_mode_change() -> void:
 # ------------------------------------------------------------------ barn
 
 ## Headbutt signs and +CPU plaques: jump into them from below, or hit them.
-func bonk(sid: StringName, slot: int, by: Fighter) -> void:
+## `hit` is true for attacks: only a real hit sends a CPU home, so hopping
+## around under a -CPU plaque can't remove one by accident.
+func bonk(sid: StringName, slot: int, by: Fighter, hit: bool = false) -> void:
 	var key := "%s%d" % [sid, slot]
 	if float(_bump_cool.get(key, 0.0)) > 0.0:
 		return
@@ -567,6 +569,10 @@ func bonk(sid: StringName, slot: int, by: Fighter) -> void:
 		&"farm":
 			RulesScreen._change("stage", 1)
 		&"cpu":
+			var p: Dictionary = Game.players[slot]
+			if p["joined"] and not hit:
+				return
+			_bump_cool[key] = 1.0
 			_toggle_cpu(slot)
 			return
 	sb.bump_sign(sid)
@@ -635,7 +641,7 @@ func start_blocker() -> String:
 	if hs.is_empty():
 		return "PRESS JUMP TO JOIN"
 	if Game.active_slots().size() < 2:
-		return "NEED 2 ANIMALS: BONK +CPU"
+		return "NEED 2 ANIMALS: JUMP INTO +CPU"
 	if Game.is_teams():
 		var t := {}
 		for s in Game.active_slots():
@@ -776,4 +782,4 @@ class SignHit:
 
 	func take_attack(by: Fighter, _dir: Vector2, _kb: float) -> void:
 		if by != null and by.brain == null:
-			fe.bonk(sid, slot, by)
+			fe.bonk(sid, slot, by, true)

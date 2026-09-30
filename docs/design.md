@@ -1,6 +1,6 @@
 # Barnyard Baash: design
 
-This describes the game as built on 2026-09-29 (v0.13.0, "Mud & Rope", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
+This describes the game as built on 2026-09-29 (v0.14.0, "Front Yard", branch `big-update`). The numbers are copied from the code; if they ever disagree, the code wins.
 
 Every number that decides feel lives in these places:
 - `src/fighter/animals.gd`
@@ -318,7 +318,7 @@ Duck Game and Ultimate Chicken Horse make choosing and waiting part of the game:
 
 - **The yard (title).** Any button joins (up to four) and drops your animal in; the logo hops. Doors: barn = PLAY, notice board = HOW TO PLAY, shed = SETTINGS, trophy = RECORDS, gate = QUIT (UP twice). The backdrop is the Barnyard's, ungraded. Idle for 28 s with nobody joined starts the CPU demo.
 - **The barn (lobby).** A cross-section: four stalls on the ground floor, the hay wagon in the middle in front of big open back doors, a loft above.
-  - Stalls: JUMP on a new device bangs your stall door open and you tumble out. Each stall has a nameplate with a red/green ready lamp, a dresser mirror (UP: the wardrobe panel for animal, look, hat and, in team modes, team; HEAVY spins a random animal) and a +CPU / -CPU plaque you jump into or hit.
+  - Stalls: JUMP on a new device bangs your stall door open and you tumble out. Each stall has a nameplate with a red/green ready lamp, a dresser mirror (UP: the wardrobe panel for animal, look, hat and, in team modes, team; HEAVY spins a random animal), a plank step up to the loft (76 px is more than a cow's double jump), and a +CPU plaque. Jumping into +CPU (or hitting it) adds a CPU in that stall; only a hit on -CPU sends it home, so hopping around under it can't remove one by accident.
   - Headbutt signs hang from the rafters: MODE, FARM and FIRST TO. Jump into one from below or hit it to cycle it. Golden Egg and Barn Ball drop a preview toy into the barn.
   - The chalkboard opens every House Rule in one panel (one player at a time).
   - A scarecrow training dummy wobbles, counts combos and shows the hit's power.
@@ -464,7 +464,11 @@ Conditions (v0.11 to v0.13, 2026-09-29):
 | v0.12, weapons and ghosts (seed 10300, 926 rounds) | 24% | 30% | 23% | 24% | 28% | 22% | 22% | 25% | 24% | 26% | 28% | 26% | 19% | 27% | 24% | 19% | 27% | 22% |
 | v0.13, lasso, rake, dog/sheep buffs (seed 10300, 913 rounds) | 22% | 29% | 18% | 29% | 23% | 25% | 23% | 22% | 28% | 24% | 31% | 28% | 25% | 28% | 27% | 14% | 22% | 22% |
 
-- **The dog is the outlier now.** It sat at 19% in v0.11 and v0.12, was buffed in v0.13 (light 220, fetch dive 440), and then scored 14% in the same seeded matchups, with the fewest KOs per round (69 in 152). A buff that makes it worse points at how the CPU plays it (time spent digging), not at its numbers. Look at the CPU's dig logic before touching the kit again.
+- **The dog is the outlier now.** It sat at 19% in v0.11 and v0.12, was buffed in v0.13 (light 220, fetch dive 440), and then scored 14% in the same seeded matchups, with the fewest KOs per round (69 in 152).
+  - v0.14 tried two fixes, each measured with the dog against three random animals (42 matches, about 230 rounds, same seeds; noise about ±5 points):
+    - the CPU digs only when the fight is far and no junk is near: 18.1% before, 19.4% after;
+    - the dig's dirt kick became a real back-kick (kb 150 to 300, rattle 2): 16.4%, with KOs per round up from 0.54 to 0.61.
+  - Both changes stay because they make sense, but neither moved the win rate outside the noise. The dog has no strong ground finisher and dies about as often as anyone; a human playtest should decide what it needs.
 - **The donkey** swung the most in earlier batches (23% to 34%) and settled at 22 to 27% in v0.12 and v0.13.
 - **The sheep buff worked:** 19% to 25%.
 - **Perk cards lengthen rounds.** They make the losers tankier, so rounds average about 33 s against 27 s without them. Second Wind was made one-time after the first perk batch (34 s average) for this reason.
@@ -489,13 +493,14 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - Each animal has 47 to 51 frames: idle, run, jump, fall, hurt, tumble, dizzy, held, throw, dance, sleep, wall, and 3 to 5 frames per attack.
   - Special anims: burrow, puff, float (sheep), dead and surprise (possum), dig (dog), plant (donkey), ball (hedgehog).
   - Cells are 48x40 with the feet at (24, 36). The sheet JSON stores each frame's head position and angle as the hat anchor.
+  - Since v0.14 the animals follow the cleanup rules in `docs/art-process.md`: one closed ink outline around the silhouette (internal outlines become shadow shades), one light from above for the whole body, stray-pixel cleanup, eyes that read on every skin. `python tools/check_sprites.py` checks every sheet against the skin shader's exact-match rules.
 - **Hats.** `tools/art/hats.py` draws 18 hats. At runtime a Sprite2D follows the per-frame anchor and flips with facing. A knocked-off hat tumbles away as an effect and returns on respawn.
 - **Skins and scarf.**
   - Skins remap each material's base, highlight and shadow colours, and some add pattern colours (spots, stripes).
   - At runtime `src/fighter/fighter.gdshader` swaps up to 24 colours by exact match. It also draws the hit flash, the dim tint for spectators and a 1-px player-colour outline.
   - In a `canvas_item` fragment, `COLOR` already includes the texture colour. The shader therefore carries the node modulate through a varying from `vertex()`; multiplying by `COLOR` squared every colour and darkened every sprite before 2026-09-29.
 - **Stages and other art.**
-  - Stage backgrounds are 480x270 with Bayer-dithered skies and no outlines, so the playfield pops.
+  - Stage backgrounds are 480x270 with Bayer-dithered skies and no outlines, so the playfield pops. At runtime `src/stage/bg_grade.gdshader` mutes them further (saturation 0.8, contrast 0.78, 8% haze).
   - Terrain uses an 8x8 tileset with outlines.
   - Props, the tractor, the catfish, the twister, the UFO, MC Hayseed's two-frame portrait, the logo and the window icon come from the same generator.
   - `tools/art/events.py` draws the Happenings art: the farmer (4 frames: squint, look left, look right, SPOTTED), his hand, the sack, the dinner bell, the hay crown and mat, a landing shadow and glowing eyes.
@@ -602,6 +607,10 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Ready = everyone in the hay wagon, 3 s countdown, HEAVY to skip | A per-player READY button |
 | 2026-09-29 | Wardrobe as a small panel at a mirror, not 18 animals on shelves to walk to | Walking to each animal (UCH style) would not fit 18 animals on a 480x270 screen |
 | 2026-09-29 | Backdrops graded in a shader (saturation 0.8, contrast 0.78, 8% haze) | Full-strength backdrops that competed with the animals |
+| 2026-09-29 | Joel: "the sprites could use a little cleanup... research a place or a process to make the sprites look overall better and clear" | |
+| 2026-09-29 | Sprite cleanup as generator rules (outline rule, one light, cleanup, eyes) plus tools/check_sprites.py; process written up in docs/art-process.md | Hand edits, an AI tool or a commission, which would leave the generated pipeline |
+| 2026-09-29 | No master-palette snap | Resurrect 64 snap: collapsed shading ramps and broke most skins in a test on 3 animals |
+| 2026-09-29 | Dog: CPU digs only when the fight is far and no junk is near; the dig's dirt kick is a real back-kick (kb 300, rattle 2) | Digging at every chance with a 150 kb kick; the dog had no ground finisher |
 | 2026-09-29 | Dog and sheep buffs (dog light 220, fetch dive 440; sheep light 215, wool cloud 245, lullaby cooldown 3.0 s) | The dog under 20% in two batches running, the sheep at 18.6% at v0.12 |
 
 ## Not built, or next

@@ -32,6 +32,12 @@ func _setup_autotest() -> void:
 	var at := Game.autotest
 	var mode := str(at.get("autotest", "sim"))
 	if mode == "flow":
+		# --animals=cow,... starts from fresh players with those picks (reproducible flows)
+		if at.has("animals"):
+			Game.reset_players()
+			var picks: Array = str(at["animals"]).split(",", false)
+			for i in mini(picks.size(), Const.MAX_PLAYERS):
+				Game.players[i]["animal"] = StringName(picks[i])
 		show_screen(&"title", {}, true)
 		return
 	var n := int(at.get("cpus", "4"))

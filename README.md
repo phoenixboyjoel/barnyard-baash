@@ -28,7 +28,7 @@ Reference points:
 
 It is deliberately not a competitive platform fighter.
 
-**Status (2026-09-29): v0.13.0, "Mud & Rope".** On top of v0.12 (14 farms, round modifiers, perk cards, farm weapons, revenge ghosts) it adds the Mud Wallow mode, the Animal Shuffle house rule, a lasso and a rake, escalating sudden death, between-round tips and dog and sheep buffs.
+**Status (2026-09-29): v0.14.0, "Front Yard".** The front end is now playable, Duck Game / Ultimate Chicken Horse style: a walkable title yard and a barn lobby with stalls, a wardrobe, headbutt signs, a training dummy and a hay wagon that starts the match. The animal sprites got a research-backed cleanup (`docs/art-process.md`) and the farm backdrops are muted so animals read. v0.13 added Mud Wallow, Animal Shuffle, the lasso and rake, and escalating sudden death.
 - The game was revived on 2026-09-28 from the frozen May prototype (archived in `archive/prototype-2026-05/`) and expanded several times on 2026-09-29.
 - Everything below exists and runs.
 - It has not yet been played by humans with real gamepads; see "Verified, and how".
@@ -54,7 +54,7 @@ Flow (the front end is playable, like Duck Game and Ultimate Chicken Horse):
    - Push UP at your stall's dresser mirror for the wardrobe: animal, look, hat and team. HEAVY in the wardrobe spins for a random animal.
    - Jump into (or hit) the hanging signs to change the MODE, the FARM and FIRST TO.
    - Push UP at the chalkboard for all the House Rules.
-   - Jump into or hit a stall's +CPU plaque to add a CPU there, or -CPU to send it home.
+   - Jump into (or hit) a stall's +CPU plaque to add a CPU there; hit -CPU to send it home. Each stall has a plank step up to the loft.
    - The scarecrow in the loft is a training dummy.
    - Everyone hops in the hay wagon to start: a 3 s countdown, and HEAVY goes now.
 3. The match: a series of short rounds on rotating farms.
@@ -160,9 +160,10 @@ archive/prototype-2026-05 the frozen May prototype (ignored by Godot)
 
 | Command (from this folder) | Does |
 |---|---|
-| `python tools/gen_art.py [animals animals:goose,cat props tiles stages ui hats events] [--preview DIR]` | Redraws sprites, hats, event art (the farmer), tiles, backgrounds, the logo and MC Hayseed |
+| `python tools/gen_art.py [animals animals:goose,cat props tiles stages ui hats events perks weapons lobby] [--preview DIR]` | Redraws sprites, hats, event art (the farmer), tiles, backgrounds, the barn lobby, the logo and MC Hayseed. How the sprites are kept clean: `docs/art-process.md` |
 | `python tools/gen_audio.py [--only a,b] [--no-music]` | Resynthesizes every sound and music track (about 2.5 minutes for everything) |
 | `python tools/gen_fonts.py` | Rebuilds the two pixel fonts (TTF) |
+| `python tools/check_sprites.py` | Checks every animal sheet against the skin shader's rules (every colour recolourable, 22 slots). Run it after regenerating animals |
 | `python tools/sim_batch.py --matches 96 --jobs 8` | Runs CPU matches in parallel and prints win rate per animal and round length per farm |
 | `godot --headless --path . --fixed-fps 60 -- --autotest=sim --cpus=4 --seconds=120` | One simulated match with a stats report, the signature moves used and every Happening |
 
@@ -171,6 +172,8 @@ Autotest flags for the sim command:
 - Happenings: `--event=farmer` forces one Happening every few seconds; `--events=0-2` sets the level.
 - Rules: `--stocks=`, `--rounds=`.
 - Output: `--trace=1`, `--shots=DIR` (windowed).
+- Junk and rules: `--junk=lasso,rake`, `--shuffle=1`, `--perks=0`, `--bggrade=0` (backdrop grade off, for comparisons).
+- Front end: `--autotest=flow --keys=0.8:space,1.6:a:0.9,3.0:w` drives the yard and barn with key presses (a third field holds the key); `--fe_at=x,y` places player 1 in the barn.
 
 Python needs numpy and Pillow; fontTools for the fonts.
 

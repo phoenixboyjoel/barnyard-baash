@@ -11,6 +11,7 @@ const STALL_X: Array[float] = [0.0, 96.0, 288.0, 384.0]
 const STALL_W := 96.0
 const WAGON := Rect2(200, 190, 80, 32)
 const WAGON_BED_Y := 204.0
+const STEP_Y := 186.0
 ## Right edge of the open back doorway in the backdrop (tools/art/lobby.py).
 const DOORWAY_END := 282.0
 
@@ -44,6 +45,10 @@ func _layout() -> void:
 	add_platform(8, 196, LOFT_Y, "beam")
 	add_platform(284, 472, LOFT_Y, "beam")
 	add_platform(WAGON.position.x + 4.0, WAGON.end.x - 4.0, WAGON_BED_Y, "hay")
+	# a step in every stall so even a cow can climb to the loft (76 px is
+	# more than a heavy animal's double jump)
+	for x0 in [76.0, 172.0, 290.0, 386.0]:
+		add_platform(x0, x0 + 18.0, STEP_Y, "wood")
 	for i in 4:
 		var x0 := STALL_X[i]
 		var cx := x0 + STALL_W * 0.5

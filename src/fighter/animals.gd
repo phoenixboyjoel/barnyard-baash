@@ -593,7 +593,7 @@ static func _dog() -> AnimalDef:
 	d.moves = {
 		"light": mv("light", 0.05, 0.07, 0.12, [hb(0.0, 0.07, Vector2(13, -8), Vector2(15, 10), 220.0, 30.0, 1)]),
 		"light_air": mv("light_air", 0.05, 0.12, 0.12, [hb(0.0, 0.12, Vector2(0, -7), Vector2(26, 18), 170.0, 50.0, 1)], {"air": true, "lock_x": false}),
-		"heavy": mv("heavy", 0.12, 0.6, 0.36, [hb(0.0, 0.6, Vector2(-15, -5), Vector2(16, 12), 150.0, 35.0, 1, {"back": true})],
+		"heavy": mv("heavy", 0.12, 0.6, 0.36, [hb(0.0, 0.6, Vector2(-15, -5), Vector2(16, 12), 300.0, 35.0, 2, {"back": true})],
 			{"charge": true, "special": "dig", "sfx": "dig_dirt", "heavy": true}),
 		"heavy_air": mv("heavy_air", 0.08, 0.7, 0.2, [hb(0.0, 0.7, Vector2(10, -4), Vector2(18, 12), 440.0, -35.0, 2)],
 			{"special": "fetch_dive", "sfx": "swing_heavy", "heavy": true, "air": true, "lock_x": false, "landing_lag": 0.14, "hit_sfx": "hit_heavy"}),

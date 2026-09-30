@@ -647,7 +647,9 @@ func _special_play(f: Fighter, dx: float, dy: float, dir: int, aligned: bool, _d
 			for p in f.arena.props:
 				if is_instance_valid(p):
 					live += 1
-			if f.ability_cool <= 0.0 and f.held_prop == null and live < 6 and adx > 50.0 and rng.randf() < 0.06 * (level + 1):
+			# dig only when the fight is far away and there's no junk nearby to grab;
+			# digging whenever it could kept the dog out of every fight (14% of rounds won)
+			if f.ability_cool <= 0.0 and f.held_prop == null and live < 6 and adx > 90.0 and _near_prop(f, 110.0) == null and rng.randf() < 0.012 * (level + 1):
 				_tap(InputFrame.HEAVY)
 				if rng.randf() < 0.4:
 					_charge_hold = rng.randf_range(0.3, 0.8)
