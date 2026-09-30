@@ -318,7 +318,7 @@ Duck Game and Ultimate Chicken Horse make choosing and waiting part of the game:
 
 - **The yard (title).** Any button joins (up to four) and drops your animal in; the logo hops. Doors: barn = PLAY, notice board = HOW TO PLAY, shed = SETTINGS, trophy = RECORDS, gate = QUIT (UP twice). The backdrop is the Barnyard's, ungraded. Idle for 28 s with nobody joined starts the CPU demo.
 - **The barn (lobby).** A cross-section: four stalls on the ground floor, the hay wagon in the middle in front of big open back doors, a loft above.
-  - Stalls: JUMP on a new device bangs your stall door open and you tumble out. Each stall has a nameplate with a red/green ready lamp, a dresser mirror (UP: the wardrobe panel for animal, look, hat and, in team modes, team; HEAVY spins a random animal), a plank step up to the loft (76 px is more than a cow's double jump), and a +CPU plaque. Jumping into +CPU (or hitting it) adds a CPU in that stall; only a hit on -CPU sends it home, so hopping around under it can't remove one by accident.
+  - Stalls: JUMP on a new device bangs your stall door open and you tumble out. Each stall has a nameplate with a red/green ready lamp, a dresser mirror (UP: the wardrobe panel for animal, look, hat and, in team modes, team; HEAVY spins a random animal; JUMP on the animal, look or hat row opens a 4-wide grid of heads that tries each pick on live, JUMP keeps, BACK undoes), a plank step up to the loft (76 px is more than a cow's double jump), and a +CPU plaque. Jumping into +CPU (or hitting it) adds a CPU in that stall; only a hit on -CPU sends it home, so hopping around under it can't remove one by accident.
   - Headbutt signs hang from the rafters: MODE, FARM and FIRST TO. Jump into one from below or hit it to cycle it. Golden Egg and Barn Ball drop a preview toy into the barn.
   - The chalkboard opens every House Rule in one panel (one player at a time).
   - A scarecrow training dummy wobbles, counts combos and shows the hit's power.
@@ -606,6 +606,8 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Playable yard title and barn lobby built on Match (FrontEnd + ModeLobby) | A menu title and a four-panel character select |
 | 2026-09-29 | Ready = everyone in the hay wagon, 3 s countdown, HEAVY to skip | A per-player READY button |
 | 2026-09-29 | Wardrobe as a small panel at a mirror, not 18 animals on shelves to walk to | Walking to each animal (UCH style) would not fit 18 animals on a 480x270 screen |
+| 2026-09-29 | Wardrobe also opens a grid of heads (Joel: "like character selection in Mario Kart"), 4 across to fit each player's panel | Flipping through one at a time only |
+| 2026-09-29 | Keyboard: Space jumps, J K L beside W A S D or Z X C beside the arrows (Joel); F G H stays for two players on one keyboard | Space + F G H, with E J K as extras |
 | 2026-09-29 | Backdrops graded in a shader (saturation 0.8, contrast 0.78, 8% haze) | Full-strength backdrops that competed with the animals |
 | 2026-09-29 | Joel: "the sprites could use a little cleanup... research a place or a process to make the sprites look overall better and clear" | |
 | 2026-09-29 | Sprite cleanup as generator rules (outline rule, one light, cleanup, eyes) plus tools/check_sprites.py; process written up in docs/art-process.md | Hand edits, an AI tool or a commission, which would leave the generated pipeline |

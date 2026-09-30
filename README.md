@@ -51,7 +51,7 @@ Full design, numbers and decision log: `docs/design.md`.
 Flow (the front end is playable, like Duck Game and Ultimate Chicken Horse):
 1. **The yard (title).** Press any button and your animal drops in. Walk to a door and push UP: the barn is PLAY, the notice board HOW TO PLAY, the shed SETTINGS, the trophy RECORDS, the gate QUIT.
 2. **The barn (lobby).** Everyone who joins bursts out of their stall door.
-   - Push UP at your stall's dresser mirror for the wardrobe: animal, look, hat and team. HEAVY in the wardrobe spins for a random animal.
+   - Push UP at your stall's dresser mirror for the wardrobe: animal, look, hat and team. HEAVY in the wardrobe spins for a random animal. JUMP on the animal, look or hat row shows them all at once as a grid of heads (Mario Kart style): move to try one on, JUMP keeps it, BACK undoes.
    - Jump into (or hit) the hanging signs to change the MODE, the FARM and FIRST TO.
    - Push UP at the chalkboard for all the House Rules.
    - Jump into (or hit) a stall's +CPU plaque to add a CPU there; hit -CPU to send it home. Each stall has a plank step up to the loft.
@@ -79,7 +79,7 @@ Other inputs:
 - Down + jump drops through wooden platforms.
 - Down in the air fast-falls.
 - Up or down while throwing lobs or spikes.
-- In the yard and the barn, UP uses the door or station you stand at. In a panel, up/down picks a row, left/right changes it, JUMP or GRAB closes it.
+- In the yard and the barn, UP uses the door or station you stand at. In a panel, up/down picks a row, left/right changes it, GRAB closes it, and JUMP opens the grid (or closes the panel on DONE).
 - F11 or Alt+Enter toggles fullscreen.
 
 ## What is in the game
