@@ -166,6 +166,13 @@ def main():
     if "stages" in groups:
         from art import stages as S
         S.build(OUT / "stages", preview)
+        import importlib
+        for mod in ("stages2", "stages3"):
+            try:
+                m = importlib.import_module(f"art.{mod}")
+            except ImportError:
+                continue
+            m.build(OUT / "stages", preview)
     if "ui" in groups:
         from art import ui as U
         U.build(OUT / "ui", preview)

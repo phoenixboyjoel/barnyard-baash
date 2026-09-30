@@ -8,7 +8,7 @@ Regenerate everything from the project root with:
 python tools/gen_audio.py
 ```
 
-Last run: 210 WAV + 13 OGG, 25.09 MB total, 8 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
+Last run: 222 WAV + 17 OGG, 29.94 MB total, 94 s. Output is deterministic (fixed seeds, bit-exact Ogg muxing). The expansion lives in separate modules (`voices2.py`, `sfx2.py`, `music2.py`), so the original files were reproduced byte-for-byte when it was added.
 
 ## Conventions
 
@@ -354,6 +354,34 @@ Last run: 210 WAV + 13 OGG, 25.09 MB total, 8 s. Output is deterministic (fixed 
 | `hedgehog_squeak` | 1856 > 1805 > 1569 Hz (range 1564-1907) |
 | `hedgehog_huff` | n/a (unvoiced/noisy) |
 | `hedgehog_squeal` | 2020 > 1943 > 1299 Hz (range 1278-2034) |
+
+## Expansion 3 (2026-09-29, `music3.py`, `sfx4.py`)
+
+### Sound effects and voices
+
+| file | dur s | description | trigger | loop | vol dB | peak dBFS | RMS dBFS | onset ms | DC dBFS |
+|---|---|---|---|---|---|---|---|---|---|
+| `sfx/crow_caw.wav` | 0.493 | Raspy cartoon crow CAAW | Pumpkin Patch crow swoop warning | no | -6 | -1.00 | -9.1 | 0.6 | -122 |
+| `sfx/crow_caw_2.wav` | 0.771 | Double caw, the second longer and lower | Crow swoop warning (variant) | no | -6 | -1.00 | -10.2 | 0.6 | -135 |
+| `sfx/icicle_snap.wav` | 0.253 | Bright ice crack with a ringing tink | Frozen Pond icicle breaks loose | no | -6 | -1.00 | -20.6 | 0.1 | -102 |
+| `sfx/icicle_shatter.wav` | 0.481 | Glassy ice shatter with tinkling shards | Icicle hits the ice or an animal | no | -4 | -1.00 | -16.3 | 0.1 | -94 |
+| `sfx/grain_pour.wav` | 1.404 | Rushing dry grain with granular crackle | Silo hatch pours grain | no | -6 | -1.00 | -16.2 | 0.4 | -136 |
+| `sfx/hatch_clank.wav` | 0.398 | Latch, hinge squeal and a steel clank | Silo roof hatch opens | no | -5 | -1.00 | -15.8 | 0.1 | -97 |
+| `sfx/wagon_loop.wav` | 2.000 | Creaking wagon wheels and steady clip-clop (loop) | Hay Wagon ambience | yes (seam step 77 pct local) | -8 | -1.00 | -22.0 | 0.3 | -158 |
+| `sfx/branch_whoosh.wav` | 0.497 | Leafy whoosh | Hay Wagon low branch sweeps past | no | -5 | -1.00 | -15.9 | 0.6 | -118 |
+| `sfx/sign_thunk.wav` | 0.355 | Hard wooden thunk with a post wobble | Hay Wagon signpost hits | no | -4 | -1.00 | -14.9 | 0.1 | -88 |
+| `sfx/hen_lay.wav` | 0.523 | Proud bawk-BAWK and an egg plop | Chicken Coop hen lays an egg | no | -5 | -1.00 | -7.3 | 0.1 | -107 |
+| `sfx/modifier_reveal.wav` | 0.875 | Ta-DA brass, banjo strum and sparkle in D | Round intro: modifier card | no | -4 | -1.00 | -11.8 | 0.2 | -115 |
+| `sfx/classic_round.wav` | 0.596 | Confident ding-DING, A5 to D6 | Round intro: CLASSIC ROUND card | no | -6 | -1.00 | -13.9 | 0.2 | -90 |
+
+### Music
+
+| file | dur s | BPM | key | bars | description | trigger | LUFS-I | true peak dBTP | sample peak dBFS | RMS dBFS | seam step (pctile) | seam vs other downbeats: RMS dB | HF dB | HF rank | vs loudest dB |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `music/music_coop.ogg` | 51.200 | 150 | A major | 32 | Chicken-pickin' hoedown: banjo calls, the fiddle squawks back and real clucks answer; stop-time turnaround. | Chicken Coop stage battle | -16.1 | -2.7 | -3.01 | -19.9 | 0.1176 (98%) | +3.12 | +5.00 | 2 of 32 | +1.3 |
+| `music/music_wagon.ogg` | 56.889 | 135 | E major | 32 | Galloping train-beat shuffle: harmonica lead with train-whistle bends, coconut clip-clops, brush chug. | Hay Wagon stage battle | -16.0 | -3.3 | -3.54 | -19.6 | 0.0201 (61%) | +0.34 | +2.49 | 1 of 32 | +0.5 |
+| `music/music_winter.ogg` | 53.333 | 144 | Eb major | 32 | Cheeky winter tune: celesta and glockenspiel, sleigh bells, pizzicato, bouncy oom-pah bass. | Frozen Pond stage battle | -16.0 | -2.6 | -2.74 | -19.2 | 0.0222 (71%) | +1.30 | +8.01 | 5 of 32 | -1.3 |
+| `music/music_pumpkin.ogg` | 60.952 | 126 | C minor | 32 | Spooky-cute skeleton shuffle: xylophone, walking tuba, theremin, rhythm bones, owl hoots. | Pumpkin Patch stage battle | -16.0 | -3.2 | -3.19 | -18.6 | 0.0778 (98%) | -0.74 | +2.59 | 2 of 32 | -0.5 |
 
 ## Reading the music seam columns
 

@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import numpy as np  # noqa: E402
 
-from audio import dsp, io_check, music, music2, sfx, sfx2, sfx3, voices, voices2, voices3  # noqa: E402
+from audio import dsp, io_check, music, music2, music3, sfx, sfx2, sfx3, sfx4, voices, voices2, voices3  # noqa: E402
 
 SFX_DIR = ROOT / "assets" / "audio" / "sfx"
 MUSIC_DIR = ROOT / "assets" / "audio" / "music"
@@ -58,14 +58,20 @@ def registry():
         reg[name] = (fn, desc, trig, False, -4)
     for name, entry in sfx3.SFX3.items():
         reg[name] = entry
+    # expansion 3: same approach, music3.py / sfx4.py
+    for name, entry in sfx4.SFX4.items():
+        reg[name] = entry
     return reg
 
 
 def all_songs():
-    return [(fn, music.render, "original") for fn in music.SONGS] +            [(fn, music2.render, "expansion") for fn in music2.SONGS2]
+    return [(fn, music.render, "original") for fn in music.SONGS] +            [(fn, music2.render, "expansion") for fn in music2.SONGS2] + \
+        [(fn, music3.render, "expansion 3") for fn in music3.SONGS3]
 
 
 def set_of(name):
+    if name in sfx4.SFX4 or name in music3.META3:
+        return "expansion 3"
     if name in sfx3.SFX3 or name in voices3.VOICES3:
         return "expansion 2"
     return "expansion" if (name in sfx2.SFX2 or name in voices2.VOICES2 or name in music2.META2) else "original"
@@ -186,6 +192,9 @@ def main(argv=None):
         items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in sfx3.SFX3]
         io_check.render_spectrogram_sheet(items, out / "sfx3_spectrogram.png",
                                           "Expansion 2 SFX (log freq 50 Hz-12 kHz)")
+        items = [(n, io_check.read_wav16(SFX_DIR / f"{n}.wav")) for n in sfx4.SFX4]
+        io_check.render_spectrogram_sheet(items, out / "sfx4_spectrogram.png",
+                                          "Expansion 3 SFX (log freq 50 Hz-12 kHz)")
         pt = MUSIC_DIR / "music_title.ogg"
         if pt.exists():
             xt = io_check.decode_audio(pt).mean(axis=1)[: 10 * dsp.SR]
@@ -204,7 +213,7 @@ def main(argv=None):
 
 
 SONG_INFO = {k: {"bpm": v[0], "key": v[1], "bars": v[2], "desc": v[3], "trigger": v[4]}
-             for k, v in list(music.META.items()) + list(music2.META2.items())}
+             for k, v in list(music.META.items()) + list(music2.META2.items()) + list(music3.META3.items())}
 
 if __name__ == "__main__":
     sys.exit(main())

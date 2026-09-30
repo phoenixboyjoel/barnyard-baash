@@ -154,6 +154,10 @@ def build(out: Path, preview: Path | None):
     plank_style(sh, "wood", "#c8874a", "#8e5a2e")
     plank_style(sh, "beam", "#9c6a3c", "#6e4424", thick=7)
     plank_style(sh, "fence", "#efe2c4", "#c9b48c", rail=True)
+    # v0.11 winter farm: appended after the originals so their cells never move
+    solid_style(sh, "ice", ["#eef9ff", "#c6ecfa", "#a8dcf0"], "#8cc8e6", "#a6d8ee", "#5a8fb0", rng, top_h=2, blades=False)
+    solid_style(sh, "snow", ["#ffffff", "#f2f6fa", "#dfe8f0"], "#cfdbe6", "#e6eef5", "#8fa3b8", rng, top_h=3, blades=False)
+    plank_style(sh, "icebeam", "#bfe6f5", "#7fb8d6")
     sh.img.save(out / "tiles.png")
     (out / "tiles.json").write_text(json.dumps(sh.index))
     print(f"tiles: {sh.next}")
