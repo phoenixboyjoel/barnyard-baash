@@ -5,6 +5,18 @@ extends Stage
 ## SETTINGS, the trophy stand is RECORDS and the gate is QUIT.
 
 const FLOOR_Y := 222.0
+## PixelLab sky over the backdrop: [sprite, start x, y, drift px/s]. Slow and
+## at different speeds so the sky never looks pasted on.
+const CLOUDS := [
+	["cloud_5", 440.0, 16.0, 2.5],
+	["cloud_4", 150.0, 6.0, 3.0],
+	["cloud_2", 300.0, 32.0, 5.0],
+	["cloud_1", 380.0, 54.0, 4.0],
+	["cloud_6", 60.0, 76.0, 6.0],
+	["cloud_3", 240.0, 92.0, 3.5],
+]
+const SUN_POS := Vector2(14, 8)
+const SILO_X := 441.0
 
 var doors: Array[Dictionary] = []
 var _logo: Texture2D
@@ -57,6 +69,21 @@ func door_at(pos: Vector2) -> Dictionary:
 		if (d["rect"] as Rect2).grow_individual(4, 0, 4, 2).has_point(pos):
 			return d
 	return {}
+
+
+func _draw_bg_extra(c: Node2D) -> void:
+	Art.draw_clipped(c, Art.pl("sun"), SUN_POS, Rect2(0, 0, 480, 270))
+	for cl: Array in CLOUDS:
+		var tx := Art.pl(str(cl[0]))
+		if tx == null:
+			continue
+		var span := 480.0 + tx.get_width() + 20.0
+		var x := fposmod(float(cl[1]) + _anim * float(cl[3]) + tx.get_width() + 10.0, span) - tx.get_width() - 10.0
+		c.draw_texture(tx, Vector2(roundf(x), float(cl[2])))
+	# the silo stands in front of the sky, on the ground line
+	var silo := Art.pl("silo")
+	if silo != null:
+		c.draw_texture(silo, Vector2(roundf(SILO_X - silo.get_width() * 0.5), FLOOR_Y - silo.get_height()))
 
 
 func _draw_stage_extra() -> void:

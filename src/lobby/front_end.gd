@@ -848,8 +848,10 @@ func _tick_yard(delta: float) -> void:
 			pa["x"] = -40.0 - rng.randf() * 80.0
 			var a: StringName = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
 			s.style(a, rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[rng.randi() % 4], _random_hat(), &"run")
+		# they run along the yard's ground behind the doors (feet on the floor,
+		# a small hop per stride), never at a height that reads as floating
 		var hop := absf(sin(time * 6.0 + float(pa["speed"]))) * 2.0
-		s.position = Vector2(float(pa["x"]), 206.0 - hop)
+		s.position = Vector2(float(pa["x"]), StageYard.FLOOR_Y - hop)
 
 
 func _make_parade() -> void:
@@ -860,7 +862,6 @@ func _make_parade() -> void:
 		world.add_child(s)
 		s.style(a, rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[i % 4], _random_hat(), &"run")
 		s.z_index = -20
-		s.modulate = Color(0.82, 0.86, 0.95)
 		_parade.append({"s": s, "x": -40.0 - i * 90.0, "speed": rng.randf_range(34.0, 48.0)})
 
 

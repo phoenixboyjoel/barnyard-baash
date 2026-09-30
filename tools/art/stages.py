@@ -141,15 +141,10 @@ def fence(d, y, x0=0, x1=W, col="#efe2c4", shadow="#b8a888", post_every=18):
 
 
 def barnyard_bg() -> Image.Image:
+    """The title yard. Its sun, drifting clouds and silo are PixelLab sprites
+    the game draws over this (src/lobby/stage_yard.gd), so they are not here."""
     arr = np.zeros((H, W, 4), dtype=np.uint8)
     band_gradient(arr, 0, 215, ["#5ab4ec", "#8fd0f4", "#d9f3fb"])
-    img = to_img(arr)
-    d = ImageDraw.Draw(img)
-    d.ellipse([28, 20, 60, 52], fill="#fff6c8")
-    d.ellipse([33, 25, 55, 47], fill="#ffe46a")
-    for (x, y, s) in [(110, 30, 1), (300, 18, 1), (390, 50, 1), (205, 70, 1), (20, 95, 1)]:
-        cloud(d, x, y, s)
-    arr = np.array(img)
     hills(arr, 176, 16, "#a8dc8e", 3, 0.8, "#c2eaa4")
     hills(arr, 196, 12, "#86ca6e", 7, 1.3, "#9ed884")
     img = to_img(arr)
@@ -157,7 +152,6 @@ def barnyard_bg() -> Image.Image:
     tree(d, 140, 208, 1.0, "#5ea44a", "#7cc05c")
     tree(d, 330, 206, 0.8, "#5ea44a", "#7cc05c")
     barn(d, 16, 222, 100, 62)
-    silo(d, 424, 222, 34, 160)
     fence(d, 204, 120, 424)
     d.rectangle([0, 222, W, H], fill="#4e8a3a")
     for y in range(222, H, 2):

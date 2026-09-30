@@ -48,6 +48,15 @@ SPRITES = {
     "wagon_bed": ("wagon_bed.png", None),
     "lantern": ("lantern_small.png", None),
     "crown": ("crown.png", None),
+    # the title yard's sky (drawn over barnyard_bg.png by stage_yard.gd)
+    "sun": ("sun.png", None),
+    "cloud_1": ("cloud_1.png", None),
+    "cloud_2": ("cloud_2.png", None),
+    "cloud_3": ("cloud_3.png", None),
+    "cloud_4": ("cloud_4.png", None),
+    "cloud_5": ("cloud_5.png", None),
+    "cloud_6": ("cloud_6.png", None),
+    "silo": ("silo.png", None),
     # the screen-transition door, full size (right leaf is this mirrored)
     "barn_leaf": ("barn_leaf.png", (0, 0, 239, 269)),
 }
@@ -80,6 +89,9 @@ HOLLOW = {"panel_frame", "panel_thin"}
 # sprites made grey (brightest = white) so the game can tint them with a
 # player's or event's colour; their hollow middle is filled with FACE grey
 TINT = {"ribbon"}
+# sprites made taller by repeating a band of rows [y0, y1) n extra times
+# (the silo came out squat; one corrugated section repeats seamlessly)
+VREPEAT = {"silo": (76, 100, 1)}
 # the speech sign's tail: rows from 23 down, columns 23..33 (sign coords)
 SPEECH_TAIL = (23, 23, 33)
 
@@ -170,6 +182,10 @@ def build(out: Path, preview: Path | None):
         spr = _crop(img, box)
         if name in HOLLOW:
             spr = _hollow(spr)
+        if name in VREPEAT:
+            y0, y1, n = VREPEAT[name]
+            a = np.array(spr)
+            spr = Image.fromarray(np.concatenate([a[:y1]] + [a[y0:y1]] * n + [a[y1:]]), "RGBA")
         if name in TINT:
             spr, face = _tint(spr)
             meta["tint_face"][name] = round(face, 3)
