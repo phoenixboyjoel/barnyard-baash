@@ -13,6 +13,8 @@ extends Match
 const COUNTDOWN := 3.0
 const BUMP_COOL := 0.35
 const WARDROBE_ROWS := ["animal", "look", "hat", "team", "done"]
+## the pick-from-a-grid view (JUMP on the animal, look or hat row): 4 across
+const GRID_COLS := 4
 
 var room: StringName = &"barn"
 ## slot -> {"kind": &"wardrobe" | &"rules", "row": int}
@@ -391,6 +393,9 @@ func rules_rows() -> Array:
 
 func _panel_input(slot: int, d: String) -> void:
 	var pn: Dictionary = panels[slot]
+	if pn.has("grid"):
+		_grid_input(slot, d)
+		return
 	var rows: Array = wardrobe_rows() if pn["kind"] == &"wardrobe" else rules_rows()
 	var row := clampi(int(pn["row"]), 0, rows.size() - 1)
 	if pn["kind"] == &"wardrobe" and Controls.menu(d, Controls.M.ALT2):
@@ -402,6 +407,9 @@ func _panel_input(slot: int, d: String) -> void:
 		return
 	var close := Controls.menu(d, Controls.M.BACK) or Controls.menu(d, Controls.M.START)
 	if Controls.menu(d, Controls.M.CONFIRM):
+		if pn["kind"] == &"wardrobe" and rows[row] in ["animal", "look", "hat"]:
+			_open_grid(slot, rows[row])
+			return
 		if pn["kind"] == &"wardrobe" and rows[row] != "done":
 			_wardrobe_change(slot, rows[row], 1)
 		else:
@@ -431,6 +439,100 @@ func _panel_input(slot: int, d: String) -> void:
 		RulesScreen._change(key, step)
 		if key == "mode" and str(Game.rules["mode"]) != was_mode:
 			_after_mode_change()
+
+
+## What a grid shows: animal ids, skin numbers or hat ids.
+func grid_items(slot: int, what: String) -> Array:
+	var p: Dictionary = Game.players[slot]
+	match what:
+		"animal":
+			return Array(Const.ANIMALS)
+		"look":
+			return range(Art.skin_count(p["animal"]))
+		"hat":
+			return Array(Art.hat_ids())
+	return []
+
+
+func _grid_value(slot: int, what: String) -> Variant:
+	var p: Dictionary = Game.players[slot]
+	match what:
+		"animal":
+			return p["animal"]
+		"look":
+			return int(p["skin"])
+		_:
+			return str(p.get("hat", ""))
+
+
+func _open_grid(slot: int, what: String) -> void:
+	var pn: Dictionary = panels[slot]
+	var p: Dictionary = Game.players[slot]
+	pn["grid"] = what
+	pn["cur"] = maxi(0, grid_items(slot, what).find(_grid_value(slot, what)))
+	# BACK puts everything back the way it was
+	pn["orig"] = {"animal": p["animal"], "skin": int(p["skin"]), "hat": str(p.get("hat", ""))}
+	Audio.sfx("ui_confirm", -6.0)
+
+
+## Moving the cursor tries the pick on right away (you see your animal change
+## in the stall); JUMP keeps it, BACK undoes it, HEAVY lands on a random one.
+func _grid_input(slot: int, d: String) -> void:
+	var pn: Dictionary = panels[slot]
+	var what := str(pn["grid"])
+	var items := grid_items(slot, what)
+	var n := items.size()
+	if n == 0:
+		pn.erase("grid")
+		return
+	var p: Dictionary = Game.players[slot]
+	if Controls.menu(d, Controls.M.BACK) or Controls.menu(d, Controls.M.START):
+		var o: Dictionary = pn["orig"]
+		p["animal"] = o["animal"]
+		p["skin"] = o["skin"]
+		p["hat"] = o["hat"]
+		pn.erase("grid")
+		_restyle(slot, false)
+		Audio.sfx("ui_back", -6.0)
+		return
+	if Controls.menu(d, Controls.M.CONFIRM):
+		pn.erase("grid")
+		var f := fighter_of(slot)
+		if what == "animal" and f != null:
+			Audio.voice(f.def.voice_select, -4.0)
+			if _pick_voice_cool <= 0.0 and room == &"barn":
+				_pick_voice_cool = 1.2
+				Announcer.say_category("pick_%s" % p["animal"], 1)
+		else:
+			Audio.sfx("prop_pickup" if what == "hat" else "ui_confirm", -4.0)
+		return
+	var cur := clampi(int(pn["cur"]), 0, n - 1)
+	var was := cur
+	if Controls.menu(d, Controls.M.ALT2) and n > 1:
+		while cur == was:
+			cur = rng.randi() % n
+	if Controls.menu(d, Controls.M.LEFT):
+		cur = (cur + n - 1) % n
+	if Controls.menu(d, Controls.M.RIGHT):
+		cur = (cur + 1) % n
+	var rows := ceili(float(n) / GRID_COLS)
+	if Controls.menu(d, Controls.M.UP) or Controls.menu(d, Controls.M.DOWN):
+		var dir := -1 if Controls.menu(d, Controls.M.UP) else 1
+		var r := (int(cur / GRID_COLS) + dir + rows) % rows
+		cur = mini(r * GRID_COLS + cur % GRID_COLS, n - 1)
+	if cur == was:
+		return
+	pn["cur"] = cur
+	match what:
+		"animal":
+			p["animal"] = items[cur]
+			p["skin"] = 0
+		"look":
+			p["skin"] = int(items[cur])
+		"hat":
+			p["hat"] = str(items[cur])
+	_restyle(slot, false)
+	Audio.sfx("ui_move", -8.0)
 
 
 func _close_panel(slot: int) -> void:

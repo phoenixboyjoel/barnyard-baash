@@ -325,6 +325,52 @@ func make_fighter_material(animal: StringName, skin: int, scarf: Color, scarf_da
 	return m
 
 
+## Where an animal's head is in its idle frame (cell coordinates), from the
+## per-frame hat anchors the generator exports: a size.x by size.y box around
+## the head, raised by lift px (for showing a hat on it). Callers clip it to
+## the cell with head_draw().
+func head_box(animal: StringName, size: Vector2 = Vector2(24, 24), lift: float = 0.0) -> Rect2:
+	var hp := head_point(animal)
+	# the face sits right of the hat point (animals face right)
+	return Rect2(roundf(hp.x - size.x * 0.42), roundf(hp.y - 5.0 - lift), size.x, size.y)
+
+
+## The top of the head in the idle frame (where a hat sits), cell coordinates.
+func head_point(animal: StringName) -> Vector2:
+	var s := sheet(animal)
+	var anims: Dictionary = s.get("anims", {})
+	var hat: Array = s.get("hat", [])
+	var gi := 0
+	if anims.has("idle"):
+		var fr: Array = (anims["idle"] as Dictionary).get("frames", [0])
+		gi = int(fr[0]) if not fr.is_empty() else 0
+	if gi < hat.size():
+		var h: Array = hat[gi]
+		return Vector2(float(h[0]), float(h[1]))
+	return sheet_origin(animal) + Vector2(8, -22)
+
+
+## Draws the part of icon (a whole idle cell) inside box, with box's top-left
+## at pos, clipped to the cell so nothing outside it smears in.
+func head_draw(c: CanvasItem, icon: Texture2D, box: Rect2, pos: Vector2, modulate: Color = Color.WHITE) -> void:
+	if icon == null:
+		return
+	var src := box.intersection(Rect2(Vector2.ZERO, icon.get_size()))
+	if src.size.x <= 0.0 or src.size.y <= 0.0:
+		return
+	c.draw_texture_rect_region(icon, Rect2(pos + src.position - box.position, src.size), src, modulate)
+
+
+## Draws tex with its top-left at pos, cut to the clip rect.
+func draw_clipped(c: CanvasItem, tex: Texture2D, pos: Vector2, clip: Rect2, modulate: Color = Color.WHITE) -> void:
+	if tex == null:
+		return
+	var dest := Rect2(pos, tex.get_size()).intersection(clip)
+	if dest.size.x <= 0.0 or dest.size.y <= 0.0:
+		return
+	c.draw_texture_rect_region(tex, dest, Rect2(dest.position - pos, dest.size), modulate)
+
+
 ## One recoloured frame as a standalone texture, for portraits and icons.
 func animal_icon(animal: StringName, skin: int = 0, anim: StringName = &"idle", scarf: Color = Color("c9c9c9")) -> Texture2D:
 	var key := "%s|%d|%s|%s" % [animal, skin, anim, scarf.to_html()]
