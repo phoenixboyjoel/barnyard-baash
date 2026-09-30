@@ -2,8 +2,8 @@ extends Node
 ## Root. Owns exactly one screen at a time and the barn-door transition.
 
 const SCREENS := {
-	&"title": preload("res://src/ui/title_screen.gd"),
-	&"lobby": preload("res://src/ui/lobby_screen.gd"),
+	&"title": preload("res://src/lobby/yard_screen.gd"),
+	&"lobby": preload("res://src/lobby/barn_screen.gd"),
 	&"rules": preload("res://src/ui/rules_screen.gd"),
 	&"match": preload("res://src/match/match.gd"),
 	&"results": preload("res://src/ui/results_screen.gd"),
@@ -123,17 +123,18 @@ var _key_script: Array = []
 
 
 ## --keys=0.8:space,1.2:enter,... presses (and 0.08 s later releases) physical keys.
+## A third field holds the key that long: 1.0:a:0.9 walks left for 0.9 s.
 func _run_key_script(t: float) -> void:
 	if _key_script.is_empty() and Game.autotest.has("keys"):
 		for step in str(Game.autotest["keys"]).split(","):
 			var kv := step.split(":")
-			if kv.size() == 2:
-				_key_script.append({"t": float(kv[0]), "key": kv[1], "done": 0})
+			if kv.size() >= 2:
+				_key_script.append({"t": float(kv[0]), "key": kv[1], "done": 0, "hold": float(kv[2]) if kv.size() > 2 else 0.08})
 	for s in _key_script:
 		if s["done"] == 0 and t >= float(s["t"]):
 			s["done"] = 1
 			_send_key(str(s["key"]), true)
-		elif s["done"] == 1 and t >= float(s["t"]) + 0.08:
+		elif s["done"] == 1 and t >= float(s["t"]) + float(s["hold"]):
 			s["done"] = 2
 			_send_key(str(s["key"]), false)
 

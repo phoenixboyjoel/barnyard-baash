@@ -1,3 +1,4 @@
+class_name RulesScreen
 extends Node2D
 ## Match rules. Any controller can drive it. Remembered between sessions.
 
@@ -49,7 +50,7 @@ func _ready() -> void:
 	Audio.music("music_lobby")
 
 
-func _row_value(key: String) -> String:
+static func _row_value(key: String) -> String:
 	var r := Game.rules
 	match key:
 		"mode":
@@ -85,12 +86,12 @@ func _row_value(key: String) -> String:
 	return ""
 
 
-func _row_label(key: String) -> String:
+static func _row_label(key: String) -> String:
 	return {"mode": "MODE", "stage": "STAGE", "rounds": "ROUNDS TO WIN", "stocks": "LIVES PER ROUND", "timer": "ROUND TIMER",
 		"props": "FARM JUNK", "hazards": "STAGE HAZARDS", "events": "PARTY EVENTS", "modifiers": "ROUND MODIFIERS", "perks": "PERK CARDS", "ghosts": "REVENGE GHOSTS", "shuffle": "ANIMAL SHUFFLE", "cpu": "CPU SKILL", "go": ""}.get(key, key)
 
 
-func _row_desc(key: String) -> String:
+static func _row_desc(key: String) -> String:
 	var r := Game.rules
 	match key:
 		"mode":
@@ -130,7 +131,7 @@ func _row_desc(key: String) -> String:
 	return ""
 
 
-func _change(key: String, d: int) -> void:
+static func _change(key: String, d: int) -> void:
 	var r := Game.rules
 	match key:
 		"mode":

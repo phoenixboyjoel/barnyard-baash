@@ -1,0 +1,714 @@
+class_name FrontEnd
+extends Match
+## The playable front end, Duck Game / Ultimate Chicken Horse style. Two rooms
+## share the real fighter physics:
+## - the YARD (title): press any button and your animal drops in; walk to a
+##   door and push UP to play, read the how-to board, check records, tinker in
+##   the shed or leave through the gate.
+## - the BARN (lobby): four stalls with join doors, mirrors (the wardrobe),
+##   +CPU plaques, headbutt signs for mode / farm / rounds, a House Rules
+##   chalkboard, and the hay wagon: everybody in the wagon starts the match.
+## Nobody is ever out here and nothing is scored.
+
+const COUNTDOWN := 3.0
+const BUMP_COOL := 0.35
+const WARDROBE_ROWS := ["animal", "look", "hat", "team", "done"]
+
+var room: StringName = &"barn"
+## slot -> {"kind": &"wardrobe" | &"rules", "row": int}
+var panels: Dictionary = {}
+var rules_owner := -1
+var _countdown := -1.0
+var _last_beep := -1
+var _unlock_next: Array[int] = []
+var _bump_cool: Dictionary = {}
+var _door_t: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _idle := 0.0
+var _quit_armed := -1.0
+var _pick_voice_cool := 0.0
+var _parade: Array[Dictionary] = []
+var _sign_hits: Array = []
+
+
+func configure(params: Dictionary) -> void:
+	room = StringName(str(params.get("room", room)))
+
+
+func _ready() -> void:
+	if Game.autotest.has("seed"):
+		rng.seed = int(Game.autotest["seed"])
+	else:
+		rng.randomize()
+	world = Node2D.new()
+	add_child(world)
+	fx = FxLayer.new()
+	add_child(fx)
+	camera = Camera2D.new()
+	camera.position = Const.VIEW * 0.5
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_DRAG_CENTER
+	add_child(camera)
+	camera.make_current()
+	hud = LobbyHud.new()
+	add_child(hud)
+	hud.setup(self)
+	Game.new_match_stats()
+	Game.round_mode = ""
+	mode = ModeLobby.new()
+	mode.setup(self)
+	if room == &"barn":
+		Announcer.set_match(self)
+	for i in Const.MAX_PLAYERS:
+		var p: Dictionary = Game.players[i]
+		p["ready"] = false
+		if not p.has("hat"):
+			p["hat"] = ""
+		# a pad that went away while we were elsewhere gives its stall back
+		if p["joined"] and not p["cpu"] and not Controls.is_connected_device(str(p["device"])):
+			p["joined"] = false
+		# the yard is humans only; CPUs wait in the barn
+	start_round()
+	_refresh_kb2()
+
+
+func start_round() -> void:
+	Game.round_number = 0
+	for c in world.get_children():
+		c.queue_free()
+	fighters.clear()
+	props.clear()
+	hittables.clear()
+	clouds.clear()
+	fx.clear_all()
+	_respawns.clear()
+	_apply_modifier({})
+	if room == &"yard":
+		stage = StageYard.new()
+	else:
+		stage = StageBarn.new()
+	stage.hazards_on = true
+	world.add_child(stage)
+	stage.build(self)
+	for i in Const.MAX_PLAYERS:
+		var p: Dictionary = Game.players[i]
+		if p["joined"] and (room == &"barn" or not p["cpu"]):
+			_spawn(i, false)
+	if room == &"barn":
+		prop_interval = 7.0
+		prop_max = 3
+		for s in (stage as StageBarn).signs:
+			var h := SignHit.new()
+			h.fe = self
+			h.sid = s["id"]
+			h.r = s["rect"]
+			hittables.append(h)
+			_sign_hits.append(h)
+		for s in (stage as StageBarn).stalls:
+			var h2 := SignHit.new()
+			h2.fe = self
+			h2.sid = &"cpu"
+			h2.slot = int(s["slot"])
+			h2.r = s["plaque"]
+			hittables.append(h2)
+			_sign_hits.append(h2)
+		spawn_prop(&"rubber_chicken", Vector2(60, 120))
+		spawn_prop(&"haybale", Vector2(420, 120))
+	else:
+		prop_interval = 0.0
+		prop_max = 0
+		_make_parade()
+	_prop_t = 4.0 if prop_max > 0 else INF
+	phase = Phase.FIGHT
+	_phase_t = 0.0
+	fighting = true
+	Audio.music(stage.music)
+
+
+# ------------------------------------------------------------------ people
+
+func _slot_of_device(d: String) -> int:
+	for i in Const.MAX_PLAYERS:
+		var p: Dictionary = Game.players[i]
+		if p["joined"] and not p["cpu"] and p["device"] == d:
+			return i
+	return -1
+
+
+func _free_slot(allow_cpu_replace: bool) -> int:
+	for i in Const.MAX_PLAYERS:
+		if not Game.players[i]["joined"]:
+			return i
+	if allow_cpu_replace:
+		for i in range(Const.MAX_PLAYERS - 1, -1, -1):
+			if Game.players[i]["cpu"]:
+				return i
+	return -1
+
+
+func humans() -> Array[int]:
+	var out: Array[int] = []
+	for i in Const.MAX_PLAYERS:
+		var p: Dictionary = Game.players[i]
+		if p["joined"] and not p["cpu"]:
+			out.append(i)
+	return out
+
+
+func _refresh_kb2() -> void:
+	Controls.kb2_in_use = _slot_of_device(Controls.KB2) >= 0
+
+
+func fighter_of(slot: int) -> Fighter:
+	for f in fighters:
+		if f.slot == slot and is_instance_valid(f):
+			return f
+	return null
+
+
+func _spawn(slot: int, drop: bool) -> Fighter:
+	var p: Dictionary = Game.players[slot]
+	var f := Fighter.new()
+	f.name = "Fighter%d" % slot
+	world.add_child(f)
+	f.setup(slot, Animals.get_def(p["animal"]), int(p["skin"]), str(p["device"]), int(p["team"]), self)
+	if p["cpu"]:
+		f.brain = LobbyBrain.new(int(Game.rules.get("cpu_level", 1)), rng.randi())
+	f.stocks = 99
+	f.apply_perks([])
+	var at := _home(slot)
+	# autotest: --fe_at=x,y puts the first human there (to test stations)
+	if Game.autotest.has("fe_at") and not p["cpu"] and room == &"barn":
+		var xy := str(Game.autotest["fe_at"]).split(",")
+		at = Vector2(float(xy[0]), float(xy[1]))
+	if drop:
+		at += Vector2(0, -30)
+		f.velocity = Vector2(0, -140)
+		fx.poof(at + Vector2(0, -8))
+		fx.hay(at + Vector2(0, -6), 8)
+	f.global_position = at
+	f.facing = 1 if at.x < Const.VIEW.x * 0.5 else -1
+	fighters.append(f)
+	return f
+
+
+func _home(slot: int) -> Vector2:
+	if room == &"barn":
+		return (stage as StageBarn).home_of(slot)
+	# the open ground between the yard's doors
+	return Vector2([196.0, 280.0, 350.0, 112.0][slot], 222.0)
+
+
+func _despawn(slot: int) -> void:
+	var f := fighter_of(slot)
+	if f != null:
+		fx.poof(f.center())
+		fighters.erase(f)
+		f.queue_free()
+	panels.erase(slot)
+	if rules_owner == slot:
+		rules_owner = -1
+
+
+func _join(d: String) -> void:
+	var slot := _free_slot(true)
+	if slot < 0:
+		return
+	var p: Dictionary = Game.players[slot]
+	if p["joined"] and p["cpu"]:
+		_despawn(slot)
+	p["joined"] = true
+	p["cpu"] = false
+	p["device"] = d
+	p["ready"] = false
+	if Game.is_teams():
+		p["team"] = _balanced_team(slot)
+	_refresh_kb2()
+	_door_t[slot] = 0.6
+	Audio.sfx("hatch_clank", -4.0)
+	var f := _spawn(slot, true)
+	Audio.sfx("ui_join")
+	Audio.voice(f.def.voice_select, -2.0)
+	hud.banner("P%d JOINED!" % (slot + 1), "%s the %s" % [f.def.display_name, f.def.tagline.replace("THE ", "").to_lower()], Game.slot_color(slot), 1.2)
+	if room == &"barn":
+		Announcer.say_category("join", 1, {"n": slot + 1})
+	else:
+		(stage as StageYard).bounce_logo()
+
+
+func _leave(slot: int) -> void:
+	var p: Dictionary = Game.players[slot]
+	_despawn(slot)
+	p["joined"] = false
+	p["device"] = ""
+	p["ready"] = false
+	_refresh_kb2()
+	Audio.sfx("ui_back")
+
+
+func _balanced_team(except_slot: int) -> int:
+	var counts := [0, 0]
+	for s in Game.active_slots():
+		if s != except_slot:
+			counts[int(Game.players[s]["team"]) % 2] += 1
+	return 0 if counts[0] <= counts[1] else 1
+
+
+# ------------------------------------------------------------------ tick
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if not is_inside_tree() or stage == null:
+		return
+	for s in _unlock_next:
+		var uf := fighter_of(s)
+		if uf != null and not panels.has(s):
+			uf.input_lock = false
+	_unlock_next.clear()
+	_pick_voice_cool = maxf(0.0, _pick_voice_cool - delta)
+	for i in 4:
+		_door_t[i] = maxf(0.0, _door_t[i] - delta)
+	for k in _bump_cool.keys():
+		_bump_cool[k] = float(_bump_cool[k]) - delta
+	for d in Controls.devices():
+		var slot := _slot_of_device(d)
+		if slot < 0:
+			_unjoined_input(d)
+			continue
+		if panels.has(slot):
+			_panel_input(slot, d)
+		else:
+			_free_input(slot, d)
+		if not is_inside_tree():
+			return
+	if room == &"barn":
+		_tick_barn(delta)
+	else:
+		_tick_yard(delta)
+
+
+func _unjoined_input(d: String) -> void:
+	if room == &"yard":
+		if Controls.menu(d, Controls.M.CONFIRM) or Controls.menu(d, Controls.M.ALT1) or Controls.menu(d, Controls.M.ALT2):
+			_idle = 0.0
+			_join(d)
+		return
+	if Controls.menu(d, Controls.M.CONFIRM):
+		_join(d)
+	elif (Controls.menu(d, Controls.M.BACK) or Controls.menu(d, Controls.M.START)) and humans().is_empty():
+		Audio.sfx("ui_back")
+		Game.go(&"title")
+
+
+func _free_input(slot: int, d: String) -> void:
+	var f := fighter_of(slot)
+	if f == null:
+		return
+	if Controls.menu(d, Controls.M.START):
+		_leave(slot)
+		if room == &"barn" and humans().is_empty():
+			Game.go(&"title")
+		return
+	if not Controls.menu(d, Controls.M.UP) or not f.is_on_floor():
+		return
+	var st := station_at(f)
+	match st:
+		&"wardrobe":
+			panels[slot] = {"kind": &"wardrobe", "row": 0}
+			f.input_lock = true
+			Audio.sfx("ui_confirm", -4.0)
+		&"rules":
+			if rules_owner < 0:
+				rules_owner = slot
+				panels[slot] = {"kind": &"rules", "row": 0}
+				f.input_lock = true
+				Audio.sfx("ui_confirm", -4.0)
+		&"yard":
+			Audio.sfx("ui_confirm")
+			Game.save_all()
+			Game.go(&"title")
+		&"play":
+			Audio.sfx("ui_start")
+			Game.go(&"lobby")
+		&"howto":
+			Audio.sfx("ui_confirm")
+			Game.go(&"howto")
+		&"records":
+			Audio.sfx("ui_confirm")
+			Game.go(&"records")
+		&"settings":
+			Audio.sfx("ui_confirm")
+			Game.go(&"settings")
+		&"quit":
+			if _quit_armed > 0.0:
+				Game.save_all()
+				get_tree().quit()
+			else:
+				_quit_armed = 2.0
+				Audio.sfx("ui_back")
+				hud.banner("LEAVING THE FARM?", "Push UP again to quit.", Const.CREAM, 1.8)
+
+
+## Which station the animal is standing at, or &"" for none.
+func station_at(f: Fighter) -> StringName:
+	var pos := f.global_position
+	if room == &"yard":
+		for dr in (stage as StageYard).doors:
+			if (dr["rect"] as Rect2).grow_individual(4, 0, 4, 2).has_point(pos):
+				return dr["id"]
+		return &""
+	var sb := stage as StageBarn
+	for s in sb.stalls:
+		if (s["mirror"] as Rect2).grow_individual(6, 0, 6, 2).has_point(pos):
+			return &"wardrobe"
+	if sb.chalkboard.grow_individual(4, 0, 4, 6).has_point(pos):
+		return &"rules"
+	if sb.exit_door.grow_individual(4, 0, 4, 6).has_point(pos):
+		return &"yard"
+	return &""
+
+
+# ------------------------------------------------------------------ panels
+
+func wardrobe_rows() -> Array:
+	var rows: Array = WARDROBE_ROWS.duplicate()
+	if not Game.is_teams():
+		rows.erase("team")
+	return rows
+
+
+func rules_rows() -> Array:
+	var rows: Array = RulesScreen.ROWS.duplicate()
+	rows.erase("go")
+	return rows
+
+
+func _panel_input(slot: int, d: String) -> void:
+	var pn: Dictionary = panels[slot]
+	var rows: Array = wardrobe_rows() if pn["kind"] == &"wardrobe" else rules_rows()
+	var row := clampi(int(pn["row"]), 0, rows.size() - 1)
+	var close := Controls.menu(d, Controls.M.BACK) or Controls.menu(d, Controls.M.START)
+	if Controls.menu(d, Controls.M.CONFIRM):
+		if pn["kind"] == &"wardrobe" and rows[row] != "done":
+			_wardrobe_change(slot, rows[row], 1)
+		else:
+			close = true
+	if close:
+		_close_panel(slot)
+		return
+	if Controls.menu(d, Controls.M.UP):
+		row = (row + rows.size() - 1) % rows.size()
+		Audio.sfx("ui_move", -6.0)
+	if Controls.menu(d, Controls.M.DOWN):
+		row = (row + 1) % rows.size()
+		Audio.sfx("ui_move", -6.0)
+	pn["row"] = row
+	var step := 0
+	if Controls.menu(d, Controls.M.LEFT):
+		step = -1
+	if Controls.menu(d, Controls.M.RIGHT):
+		step = 1
+	if step == 0:
+		return
+	if pn["kind"] == &"wardrobe":
+		_wardrobe_change(slot, rows[row], step)
+	else:
+		var key: String = rows[row]
+		var was_mode := str(Game.rules["mode"])
+		RulesScreen._change(key, step)
+		if key == "mode" and str(Game.rules["mode"]) != was_mode:
+			_after_mode_change()
+
+
+func _close_panel(slot: int) -> void:
+	var pn: Dictionary = panels.get(slot, {})
+	if pn.get("kind", &"") == &"rules":
+		rules_owner = -1
+		Game.save_all()
+	panels.erase(slot)
+	_unlock_next.append(slot)
+	Audio.sfx("ui_back", -6.0)
+
+
+func _wardrobe_change(slot: int, what: String, step: int) -> void:
+	var p: Dictionary = Game.players[slot]
+	match what:
+		"animal":
+			var idx := Const.ANIMALS.find(p["animal"])
+			p["animal"] = Const.ANIMALS[(idx + step + Const.ANIMALS.size()) % Const.ANIMALS.size()]
+			p["skin"] = 0
+		"look":
+			var n := Art.skin_count(p["animal"])
+			p["skin"] = (int(p["skin"]) + step + n) % n
+		"hat":
+			var ids := Art.hat_ids()
+			var i := ids.find(str(p.get("hat", "")))
+			p["hat"] = ids[(maxi(i, 0) + step + ids.size()) % ids.size()]
+		"team":
+			p["team"] = (int(p["team"]) + 1) % 2
+		_:
+			return
+	_restyle(slot)
+	var f := fighter_of(slot)
+	if what == "animal" and f != null:
+		Audio.voice(f.def.voice_select, -4.0)
+		if _pick_voice_cool <= 0.0 and room == &"barn":
+			_pick_voice_cool = 1.2
+			Announcer.say_category("pick_%s" % p["animal"], 1)
+	else:
+		Audio.sfx("prop_pickup" if what == "hat" else "ui_move", -4.0)
+
+
+## Rebuild a fighter after its animal, look, hat or team changed.
+func _restyle(slot: int) -> void:
+	var f := fighter_of(slot)
+	if f == null:
+		return
+	var p: Dictionary = Game.players[slot]
+	f.def = Animals.get_def(p["animal"])
+	f.skin = int(p["skin"])
+	f.team = int(p["team"])
+	f.color = Game.slot_color(slot)
+	f.visual.hat_lost = false
+	f._rebuild_body()
+	fx.poof(f.center())
+
+
+func _after_mode_change() -> void:
+	if Game.is_teams():
+		var t := {}
+		for s in Game.active_slots():
+			t[int(Game.players[s]["team"])] = true
+		if t.size() < 2:
+			var k := 0
+			for s in Game.active_slots():
+				Game.players[s]["team"] = k % 2
+				k += 1
+	for s in Game.active_slots():
+		_restyle(s)
+
+
+# ------------------------------------------------------------------ barn
+
+## Headbutt signs and +CPU plaques: jump into them from below, or hit them.
+func bonk(sid: StringName, slot: int, by: Fighter) -> void:
+	var key := "%s%d" % [sid, slot]
+	if float(_bump_cool.get(key, 0.0)) > 0.0:
+		return
+	_bump_cool[key] = BUMP_COOL
+	var sb := stage as StageBarn
+	match sid:
+		&"mode":
+			RulesScreen._change("mode", 1)
+			_after_mode_change()
+			Announcer.say_category("mode_" + Game.mode_id(), 2)
+		&"rounds":
+			Game.rules["rounds_to_win"] = int(Game.rules["rounds_to_win"]) % 9 + 1
+		&"farm":
+			RulesScreen._change("stage", 1)
+		&"cpu":
+			_toggle_cpu(slot)
+			return
+	sb.bump_sign(sid)
+	Audio.sfx("sign_thunk", -3.0)
+	if by != null:
+		fx.text_pop(by.center() + Vector2(0, -24), "BONK!", Const.CREAM)
+	Game.save_all()
+
+
+func _toggle_cpu(slot: int) -> void:
+	var p: Dictionary = Game.players[slot]
+	if p["joined"] and not p["cpu"]:
+		return
+	if p["joined"]:
+		_despawn(slot)
+		p["joined"] = false
+		p["cpu"] = false
+		Audio.sfx("ui_back")
+		return
+	p["joined"] = true
+	p["cpu"] = true
+	p["device"] = ""
+	p["ready"] = true
+	p["animal"] = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
+	p["skin"] = rng.randi() % Art.skin_count(p["animal"])
+	var ids := Art.hat_ids()
+	p["hat"] = ids[rng.randi() % ids.size()] if rng.randf() < 0.6 else ""
+	p["team"] = _balanced_team(slot)
+	_door_t[slot] = 0.6
+	_spawn(slot, true)
+	Audio.sfx("ui_join")
+	Announcer.say_category("cpu", 1)
+
+
+func door_open(slot: int) -> bool:
+	return Game.players[slot]["joined"] or _door_t[slot] > 0.0
+
+
+## 0 = shut, 1 = wide open; doors bang open over 0.25 s when someone joins.
+func door_amount(slot: int) -> float:
+	if not door_open(slot):
+		return 0.0
+	return clampf((0.6 - _door_t[slot]) / 0.25, 0.0, 1.0) if _door_t[slot] > 0.0 else 1.0
+
+
+func in_wagon(f: Fighter) -> bool:
+	return f != null and f.is_on_floor() and (stage as StageBarn).wagon_zone.has_point(f.global_position)
+
+
+func is_ready(slot: int) -> bool:
+	var p: Dictionary = Game.players[slot]
+	if not p["joined"]:
+		return false
+	if p["cpu"]:
+		return true
+	return in_wagon(fighter_of(slot))
+
+
+func countdown_left() -> float:
+	return _countdown
+
+
+## Why the match can't start yet, or "" when it can.
+func start_blocker() -> String:
+	var hs := humans()
+	if hs.is_empty():
+		return "PRESS JUMP TO JOIN"
+	if Game.active_slots().size() < 2:
+		return "NEED 2 ANIMALS: BONK +CPU"
+	if Game.is_teams():
+		var t := {}
+		for s in Game.active_slots():
+			t[int(Game.players[s]["team"])] = true
+		if t.size() < 2:
+			return "TEAMS NEED 2 SIDES"
+	for h in hs:
+		if not is_ready(h):
+			return "EVERYBODY IN THE WAGON!"
+	return ""
+
+
+func board_line() -> String:
+	return "GO GO GO!" if start_blocker() == "" else "UP: EDIT"
+
+
+## Show "JUMP INTO IT" under a sign while someone human stands below it.
+func headbutt_hint(sid: StringName) -> bool:
+	for s in (stage as StageBarn).signs:
+		if s["id"] != sid:
+			continue
+		var r: Rect2 = s["rect"]
+		for f in fighters:
+			if f.brain == null and f.is_on_floor() and absf(f.global_position.x - r.get_center().x) < r.size.x * 0.5 and f.global_position.y - r.end.y < 60.0 and f.global_position.y > r.end.y:
+				return true
+	return false
+
+
+func _tick_barn(delta: float) -> void:
+	var sb := stage as StageBarn
+	# headbutts: a human's head moving up through a sign or plaque
+	for f in fighters:
+		if f.brain != null or f.velocity.y >= -20.0:
+			continue
+		var head := Rect2(f.global_position.x - 5.0, f.global_position.y - f.body_h() - 3.0, 10.0, 6.0)
+		for s in sb.signs:
+			if head.intersects(s["rect"]):
+				bonk(s["id"], 0, f)
+		for st in sb.stalls:
+			var p: Dictionary = Game.players[int(st["slot"])]
+			if not (p["joined"] and not p["cpu"]) and head.intersects(st["plaque"]):
+				bonk(&"cpu", int(st["slot"]), f)
+	# CPUs follow the humans into the wagon
+	var anyone_in := false
+	for h in humans():
+		if in_wagon(fighter_of(h)):
+			anyone_in = true
+	for f in fighters:
+		if f.brain is LobbyBrain:
+			var lb := f.brain as LobbyBrain
+			lb.goal = Vector2(240.0 + (f.slot - 1.5) * 14.0, StageBarn.WAGON_BED_Y) if anyone_in else sb.home_of(f.slot)
+	# the countdown
+	var ok := start_blocker() == ""
+	if ok and _countdown < 0.0:
+		_countdown = COUNTDOWN
+		_last_beep = -1
+		Audio.sfx("horse_neigh", -4.0)
+		hud.banner("EVERYBODY'S IN!", "Push HEAVY to go now.", Const.GOLD, 1.4)
+	elif not ok and _countdown >= 0.0:
+		_countdown = -1.0
+		Audio.sfx("ui_unready")
+	if _countdown >= 0.0:
+		for d in Controls.devices():
+			var s := _slot_of_device(d)
+			if s >= 0 and Controls.menu(d, Controls.M.ALT2):
+				_countdown = 0.0
+		_countdown -= delta
+		var whole := ceili(_countdown)
+		if whole != _last_beep and whole > 0:
+			_last_beep = whole
+			Audio.sfx("countdown_beep")
+			hud.countdown(whole)
+		if _countdown <= 0.0:
+			_countdown = -1.0
+			hud.countdown(0)
+			Audio.sfx("countdown_go")
+			for h in humans():
+				Game.players[h]["ready"] = true
+			Game.save_all()
+			Game.go(&"match")
+
+
+# ------------------------------------------------------------------ yard
+
+func _tick_yard(delta: float) -> void:
+	_quit_armed = maxf(-1.0, _quit_armed - delta)
+	if humans().is_empty():
+		_idle += delta
+		if _idle > 28.0 and Game.autotest.is_empty():
+			_idle = 0.0
+			Game.start_demo()
+			return
+	else:
+		_idle = 0.0
+	for pa in _parade:
+		var s: HattedSprite = pa["s"]
+		pa["x"] = float(pa["x"]) + float(pa["speed"]) * delta
+		if float(pa["x"]) > 540.0:
+			pa["x"] = -40.0 - rng.randf() * 80.0
+			var a: StringName = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
+			s.style(a, rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[rng.randi() % 4], _random_hat(), &"run")
+		var hop := absf(sin(time * 6.0 + float(pa["speed"]))) * 2.0
+		s.position = Vector2(float(pa["x"]), 206.0 - hop)
+
+
+func _make_parade() -> void:
+	_parade.clear()
+	for i in 6:
+		var a: StringName = Const.ANIMALS[rng.randi() % Const.ANIMALS.size()]
+		var s := HattedSprite.new()
+		world.add_child(s)
+		s.style(a, rng.randi() % maxi(1, Art.skin_count(a)), Const.PLAYER_COLORS[i % 4], _random_hat(), &"run")
+		s.z_index = -20
+		s.modulate = Color(0.82, 0.86, 0.95)
+		_parade.append({"s": s, "x": -40.0 - i * 90.0, "speed": rng.randf_range(34.0, 48.0)})
+
+
+func _random_hat() -> String:
+	var ids := Art.hat_ids()
+	if ids.size() <= 1 or rng.randf() < 0.3:
+		return ""
+	return ids[1 + rng.randi() % (ids.size() - 1)]
+
+
+## Headbutt signs and CPU plaques take hits like the hayloft lantern does.
+class SignHit:
+	extends RefCounted
+	var fe: FrontEnd
+	var sid: StringName
+	var slot := 0
+	var r := Rect2()
+
+	func rect() -> Rect2:
+		return r
+
+	func take_attack(by: Fighter, _dir: Vector2, _kb: float) -> void:
+		if by != null and by.brain == null:
+			fe.bonk(sid, slot, by)

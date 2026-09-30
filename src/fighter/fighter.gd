@@ -136,6 +136,8 @@ var dug: Array = []
 var _dig_charge := 0.0
 ## Held by a Barnyard Happening (the farmer's hand): physics and input are off.
 var event_lock := false
+## Lobby panels: the animal keeps falling and can be bonked, but ignores its controller.
+var input_lock := false
 ## Stuffed in the farmer's sack: hidden until the knockout.
 var bagged := false
 ## Won KING OF THE HAY: wears the crown and is a little harder to launch.
@@ -393,7 +395,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _read_input(delta: float) -> void:
-	if not arena.fighting:
+	if not arena.fighting or input_lock:
 		inp.clear()
 		_ai_prev.clear()
 		return

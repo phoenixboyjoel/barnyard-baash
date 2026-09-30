@@ -5,6 +5,8 @@ extends Node2D
 ## _layout() and run hazards in _hazard_tick().
 
 const PLATFORM_THICK := 5.0
+## Pushes the painted backdrop behind the gameplay layer so animals read.
+const BG_GRADE := preload("res://src/stage/bg_grade.gdshader")
 
 var arena: Match
 var id: StringName = &"stage"
@@ -21,6 +23,8 @@ var prop_weights: Dictionary = {
 var nav: Array[Dictionary] = []
 var zones: Array[Dictionary] = []
 var hazards_on := true
+## False keeps the backdrop at full strength (the title yard).
+var grade_backdrop := true
 var hazard_rate := 1.0
 var sky: Array[Color] = [Color("7ec8f2"), Color("cdeefa")]
 var blocks: Array[Dictionary] = []
@@ -40,6 +44,11 @@ func build(p_arena: Match) -> void:
 	_bg.z_index = -50
 	_bg.draw.connect(_draw_background)
 	add_child(_bg)
+	if grade_backdrop and str(Game.autotest.get("bggrade", "1")) != "0":
+		var mat := ShaderMaterial.new()
+		mat.shader = BG_GRADE
+		mat.set_shader_parameter("haze", sky[1] if sky.size() > 1 else Color(0.62, 0.72, 0.8))
+		_bg.material = mat
 	_fg = Node2D.new()
 	_fg.z_index = 30
 	_fg.draw.connect(_draw_foreground)

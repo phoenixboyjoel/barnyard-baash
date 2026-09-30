@@ -1,0 +1,274 @@
+class_name StageBarn
+extends Stage
+## The barn between matches, in cross-section. Four stalls on the ground floor
+## (one per player: a join door, a mirror for the wardrobe, a +CPU plaque), the
+## hay wagon in the middle (hop in = ready), and the hayloft above with the
+## headbutt signs (mode, rounds, farm) and the House Rules chalkboard.
+
+const FLOOR_Y := 222.0
+const LOFT_Y := 146.0
+const STALL_X: Array[float] = [0.0, 96.0, 288.0, 384.0]
+const STALL_W := 96.0
+const WAGON := Rect2(200, 190, 80, 32)
+const WAGON_BED_Y := 204.0
+## Right edge of the open back doorway in the backdrop (tools/art/lobby.py).
+const DOORWAY_END := 282.0
+
+## Per stall: door, mirror (wardrobe), +CPU plaque, nameplate.
+var stalls: Array[Dictionary] = []
+## Headbutt signs hanging from the rafters.
+var signs: Array[Dictionary] = []
+var chalkboard := Rect2(20, 104, 58, 38)
+var exit_door := Rect2(440, 110, 26, 36)
+var wagon_zone := Rect2(204, 150, 72, WAGON_BED_Y - 150.0 + 2.0)
+var _wheel: Texture2D
+var _dresser: Texture2D
+var _horse: Texture2D
+var _lamp_t := 0.0
+
+
+func _init() -> void:
+	id = &"barn"
+	display_name = "THE BARN"
+	subtitle = "Pick your animal. Bonk your friends."
+	music = "music_lobby"
+	sky = [Color("4a2e22"), Color("7a4a30")]
+	prop_weights = {&"haybale": 3, &"rubber_chicken": 3, &"egg": 2, &"balloon": 2}
+
+
+func _layout() -> void:
+	add_solid(Rect2(-40, FLOOR_Y, 560, 60), "planks")
+	# walls: invisible, the backdrop draws them (no roof: junk drops in from above)
+	add_solid(Rect2(-40, -80, 44, 380), "none")
+	add_solid(Rect2(476, -80, 44, 380), "none")
+	add_platform(8, 196, LOFT_Y, "beam")
+	add_platform(284, 472, LOFT_Y, "beam")
+	add_platform(WAGON.position.x + 4.0, WAGON.end.x - 4.0, WAGON_BED_Y, "hay")
+	for i in 4:
+		var x0 := STALL_X[i]
+		var cx := x0 + STALL_W * 0.5
+		var outer_left := i < 2
+		var mirror_x := x0 + 8.0 if outer_left else x0 + STALL_W - 26.0
+		var door_x := x0 + 38.0 if outer_left else x0 + 22.0
+		stalls.append({
+			"slot": i,
+			"cx": cx,
+			"home": Vector2(door_x + 18.0, FLOOR_Y),
+			"door": Rect2(door_x, 178, 36, 44),
+			"mirror": Rect2(mirror_x, 190, 18, 32),
+			"plaque": Rect2(door_x + 4.0, 164, 28, 11),
+			"plate": Rect2(x0 + 8.0, LOFT_Y + 6.0, STALL_W - 16.0, 11),
+		})
+	signs = [
+		{"id": &"mode", "rect": Rect2(92, 92, 100, 18), "swing": 0.0},
+		{"id": &"farm", "rect": Rect2(290, 92, 84, 18), "swing": 0.0},
+		{"id": &"rounds", "rect": Rect2(380, 92, 50, 18), "swing": 0.0},
+	]
+	spawns = []
+	for s in stalls:
+		spawns.append(s["home"])
+	respawns = spawns.duplicate()
+	drop_xs = [60.0, 150.0, 330.0, 420.0]
+	blast = Rect2(-200, -300, 880, 700)
+
+
+func _after_layout() -> void:
+	_wheel = Art.tex("res://assets/art/stages/wagon_wheel.png")
+	_dresser = Art.tex("res://assets/art/stages/lobby_dresser.png")
+	_horse = Art.tex("res://assets/art/stages/wagon_horse.png")
+
+
+func respawn_point(_rng: RandomNumberGenerator) -> Vector2:
+	return Vector2(240, 120)
+
+
+func home_of(slot: int) -> Vector2:
+	return stalls[clampi(slot, 0, 3)]["home"]
+
+
+func bump_sign(sid: StringName) -> void:
+	for s in signs:
+		if s["id"] == sid:
+			s["swing"] = 1.0
+
+
+func _hazard_tick(delta: float) -> void:
+	_lamp_t += delta
+	for s in signs:
+		s["swing"] = maxf(0.0, float(s["swing"]) - delta * 2.2)
+	queue_redraw()
+
+
+# ------------------------------------------------------------------ drawing
+
+func _draw_bg_extra(c: Node2D) -> void:
+	if bg_tex != null:
+		return
+	# placeholder barn wall until the generated backdrop exists
+	c.draw_rect(Rect2(0, 0, 480, 270), Color("5a3626"))
+	for x in range(0, 480, 24):
+		c.draw_rect(Rect2(x, 0, 1, 270), Color("4a2c1e"))
+	c.draw_rect(Rect2(0, 0, 480, 16), Color("3a2218"))
+	for x in [60.0, 180.0, 300.0, 420.0]:
+		c.draw_rect(Rect2(x - 3.0, 0, 6, 92), Color("3a2218"))
+
+
+func _draw_stage_extra() -> void:
+	var fe := arena as FrontEnd
+	for s in stalls:
+		_draw_stall(s, fe)
+	_draw_wagon(fe)
+	for s in signs:
+		_draw_sign(s, fe)
+	_draw_chalkboard(fe)
+	_draw_exit()
+
+
+func _draw_stall(s: Dictionary, fe: FrontEnd) -> void:
+	var slot: int = s["slot"]
+	var p: Dictionary = Game.players[slot]
+	var joined: bool = p["joined"]
+	var col := Game.slot_color(slot)
+	var door: Rect2 = s["door"]
+	var amt := fe.door_amount(slot) if fe != null else 0.0
+	# the door: closed with PRESS JUMP painted on it, or banging open onto the dark stall
+	draw_rect(door.grow(1.0), Const.INK)
+	if amt > 0.0:
+		draw_rect(door, Color("24160f"))
+		var leaf := lerpf(door.size.x * 0.5, 5.0, amt)
+		for side in 2:
+			var lx := door.position.x if side == 0 else door.end.x - leaf
+			var lr := Rect2(lx, door.position.y, leaf, door.size.y)
+			if amt >= 1.0:
+				lr = Rect2(door.position.x - 6.0 if side == 0 else door.end.x, door.position.y, 6, door.size.y)
+			draw_rect(lr.grow(1.0), Const.INK)
+			draw_rect(lr, Color("a8452f"))
+	else:
+		draw_rect(door, Color("a8452f"))
+		draw_rect(Rect2(door.position.x + door.size.x * 0.5 - 0.5, door.position.y, 1, door.size.y), Const.INK)
+		draw_line(door.position + Vector2(2, 2), door.end - Vector2(2, 2), Color("e8d8b0"), 1.0)
+		draw_line(Vector2(door.end.x - 2.0, door.position.y + 2.0), Vector2(door.position.x + 2.0, door.end.y - 2.0), Color("e8d8b0"), 1.0)
+		var blink := int(_lamp_t * 2.0) % 2 == 0
+		TextDraw.centered(self, Art.font_small, door.get_center().x, door.position.y + 18.0, "PRESS", 8, Const.CREAM if blink else Color(Const.CREAM, 0.6))
+		TextDraw.centered(self, Art.font_small, door.get_center().x, door.position.y + 28.0, "JUMP", 8, Const.GOLD if blink else Color(Const.GOLD, 0.6))
+	# the dresser mirror (wardrobe)
+	var m: Rect2 = s["mirror"]
+	if _dresser != null:
+		draw_texture(_dresser, Vector2(m.get_center().x - _dresser.get_width() * 0.5, FLOOR_Y - _dresser.get_height()).round())
+	else:
+		draw_rect(m, Color("9fd8e8"))
+	# +CPU / -CPU plaque, not for human stalls
+	if not (joined and not p["cpu"]):
+		var pr: Rect2 = s["plaque"]
+		draw_rect(pr.grow(1.0), Const.INK)
+		draw_rect(pr, Color("3a6a8a") if not joined else Color("8a3a3a"))
+		TextDraw.centered(self, Art.font_small, pr.get_center().x, pr.end.y - 2.0, "-CPU" if joined else "+CPU", 8, Const.CREAM)
+	# nameplate under the loft, with a red/green lamp like a stall light
+	var pl: Rect2 = s["plate"]
+	draw_rect(pl.grow(1.0), Const.INK)
+	draw_rect(pl, Color("6e4020"))
+	var txt := "OPEN STALL"
+	var tc := Color(Const.CREAM, 0.5)
+	if joined:
+		txt = ("P%d  " % (slot + 1)) + (("CPU " + ["EASY", "NORMAL", "HARD"][clampi(int(Game.rules.get("cpu_level", 1)), 0, 2)]) if p["cpu"] else Controls.device_label(str(p["device"])))
+		tc = col.lightened(0.3)
+	TextDraw.centered(self, Art.font_small, pl.get_center().x + 5.0, pl.end.y - 2.0, txt, 8, tc)
+	if joined:
+		var ready := fe != null and fe.is_ready(slot)
+		var lamp := Color("5fe06a") if ready else Color("e0503a")
+		draw_rect(Rect2(pl.position.x + 3.0, pl.position.y + 3.0, 5, 5), Const.INK)
+		draw_rect(Rect2(pl.position.x + 4.0, pl.position.y + 4.0, 3, 3), lamp)
+
+
+func _draw_wagon(fe: FrontEnd) -> void:
+	var r := WAGON
+	# during the countdown the horse steps into the back doorway to hitch up
+	if _horse != null and fe != null and fe.countdown_left() >= 0.0:
+		var fw := _horse.get_width() / 4.0
+		var k := clampf((FrontEnd.COUNTDOWN - fe.countdown_left()) / 1.2, 0.0, 1.0)
+		var hx := roundf(lerpf(284.0, 214.0, k))
+		var frame := int(_lamp_t * 8.0) % 4 if k < 1.0 else 0
+		# only the part inside the open back doorway shows: it comes from outside
+		var vis := minf(fw, DOORWAY_END - hx)
+		if vis > 0.0:
+			var hh := float(_horse.get_height())
+			# walking in facing left: mirror it, head first through the doorway
+			draw_set_transform(Vector2(hx + vis, FLOOR_Y - hh), 0.0, Vector2(-1, 1))
+			draw_texture_rect_region(_horse, Rect2(0, 0, vis, hh), Rect2(fw * frame + fw - vis, 0, vis, hh))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# sign over the wagon
+	var sr := Rect2(r.position.x + 4.0, 160, r.size.x - 8.0, 12)
+	draw_rect(sr.grow(1.0), Const.INK)
+	draw_rect(sr, Color("c8874a"))
+	var label := "HOP IN = READY"
+	if fe != null and fe.countdown_left() >= 0.0:
+		label = "BAASH IN %d!" % ceili(fe.countdown_left())
+	TextDraw.centered(self, Art.font_small, sr.get_center().x, sr.end.y - 2.0, label, 8, Const.INK, Color("f4dc9a"))
+	draw_line(Vector2(sr.position.x + 6.0, sr.end.y), Vector2(r.position.x + 8.0, WAGON_BED_Y), Color("4e3018"), 1.0)
+	draw_line(Vector2(sr.end.x - 6.0, sr.end.y), Vector2(r.end.x - 8.0, WAGON_BED_Y), Color("4e3018"), 1.0)
+	# bed sides
+	draw_rect(Rect2(r.position.x, WAGON_BED_Y + 5.0, r.size.x, 8), Const.INK)
+	draw_rect(Rect2(r.position.x + 1.0, WAGON_BED_Y + 6.0, r.size.x - 2.0, 6), Color("a0663a"))
+	draw_rect(Rect2(r.position.x, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
+	draw_rect(Rect2(r.end.x - 3.0, WAGON_BED_Y - 10.0, 3, 16), Color("6e4020"))
+	if _wheel != null:
+		var fw := _wheel.get_height()
+		var fr := 0
+		if fe != null and fe.countdown_left() >= 0.0:
+			fr = int(_lamp_t * 10.0) % maxi(1, int(_wheel.get_width() / fw))
+		for wx in [r.position.x + 14.0, r.end.x - 14.0]:
+			draw_texture_rect_region(_wheel, Rect2(Vector2(wx - fw * 0.5, FLOOR_Y - fw * 0.5 - 6.0).round(), Vector2(fw, fw)).grow(-6.0), Rect2(fw * fr, 0, fw, fw))
+
+
+func _draw_sign(s: Dictionary, fe: FrontEnd) -> void:
+	var r: Rect2 = s["rect"]
+	var sw := float(s["swing"])
+	var off := Vector2(0, -sw * 4.0) + Vector2(sin(sw * 12.0) * sw * 2.0, 0)
+	var rr := Rect2((r.position + off).round(), r.size)
+	draw_line(Vector2(rr.position.x + 8.0, 6), rr.position + Vector2(8, 0), Color("c8b890"), 1.0)
+	draw_line(Vector2(rr.end.x - 8.0, 6), Vector2(rr.end.x - 8.0, rr.position.y), Color("c8b890"), 1.0)
+	draw_rect(rr.grow(1.0), Const.INK)
+	draw_rect(rr, Color("c8874a"))
+	draw_rect(Rect2(rr.position.x, rr.end.y - 2.0, rr.size.x, 2), Color("8e5c32"))
+	var title := ""
+	var value := ""
+	match s["id"]:
+		&"mode":
+			title = "MODE"
+			value = RulesScreen._row_value("mode")
+		&"rounds":
+			title = "FIRST TO"
+			value = str(int(Game.rules.get("rounds_to_win", 5)))
+		&"farm":
+			title = "FARM"
+			value = RulesScreen._row_value("stage").replace("THE ", "").replace("RANDOM ROTATION", "RANDOM")
+	TextDraw.centered(self, Art.font_small, rr.get_center().x, rr.position.y - 3.0, title, 8, Color(Const.CREAM, 0.85))
+	TextDraw.centered(self, Art.font_small, rr.get_center().x, rr.end.y - 5.0, value, 8, Const.INK, Color("f4dc9a"))
+	if fe != null and fe.headbutt_hint(s["id"]):
+		TextDraw.centered(self, Art.font_small, rr.get_center().x, rr.end.y + 10.0, "JUMP INTO IT", 8, Const.GOLD)
+
+
+func _draw_chalkboard(fe: FrontEnd) -> void:
+	var r := chalkboard
+	draw_rect(r.grow(2.0), Const.INK)
+	draw_rect(r.grow(1.0), Color("8e5c32"))
+	draw_rect(r, Color("2e4a3a"))
+	TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 10.0, "HOUSE", 8, Color("e8f0e0"))
+	TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 19.0, "RULES", 8, Color("e8f0e0"))
+	var line := fe.board_line() if fe != null else ""
+	TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y + 32.0, line, 8, Color("f0e68c"), Color("2e4a3a"))
+
+
+func _draw_exit() -> void:
+	var r := exit_door
+	# a side door ajar onto the yard, with a painted arrow
+	draw_rect(r.grow(2.0), Const.INK)
+	draw_rect(r.grow(1.0), Color("6e4020"))
+	draw_rect(r, Color("9fd8f2"))
+	draw_rect(Rect2(r.position.x, r.end.y - 12.0, r.size.x, 12), Color("6fb04e"))
+	draw_rect(Rect2(r.position.x, r.end.y - 14.0, r.size.x, 2), Color("f2ead2"))
+	draw_rect(Rect2(r.position.x, r.position.y, 8, r.size.y), Color("a8452f"))
+	draw_rect(Rect2(r.position.x + 7.0, r.position.y, 1, r.size.y), Const.INK)
+	var ax := r.get_center().x + 3.0 + sin(_lamp_t * 4.0) * 1.5
+	draw_colored_polygon(PackedVector2Array([Vector2(ax - 4, r.position.y + 10), Vector2(ax + 3, r.position.y + 14), Vector2(ax - 4, r.position.y + 18)]), Const.GOLD)
+	TextDraw.centered(self, Art.font_small, r.get_center().x, r.position.y - 5.0, "YARD", 8, Const.CREAM)
