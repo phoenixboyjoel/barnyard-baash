@@ -118,7 +118,7 @@ The pilot should cost well under 200 of the month's 5,000 generations.
   - Its UI frames come from `create_ui_asset` (192 px minimum) and are sliced as 9-slices.
 - **Now sprites:**
   - **Barn:** stall doors (the leaves slide open), sign planks, nameplates, +CPU / -CPU plaques, chalkboard, side door, scarecrow dummy.
-  - **Yard:** notice board, shed, trophy on a bale, gate.
+  - **Yard:** notice board, shed, trophy on a bale, gate, and the sky: a sun, six clouds that drift at different speeds, and the silo (the generated backdrop no longer draws them).
   - **Menus:** the barn-wood frame on every panel of 80x40 or more.
   - **Match:** MC Hayseed's wooden speech sign (with a tail toward his portrait), round and event banners on a prize ribbon, perk cards in a thin wood frame.
   - **Results:** podium blocks, the winner's crown, and plaque buttons (red when picked, plain wood otherwise).
