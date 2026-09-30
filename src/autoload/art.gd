@@ -69,6 +69,94 @@ func ui(tex_name: String) -> Texture2D:
 	return tex("res://assets/art/ui/%s.png" % tex_name)
 
 
+# ---- PixelLab sprites (tools/art/pixellab.py) -------------------------
+var _slices: Dictionary = {}
+
+
+## A sprite made with PixelLab for something the game used to draw with code.
+func pl(sprite_name: String) -> Texture2D:
+	return tex("res://assets/art/pixellab/%s.png" % sprite_name)
+
+
+func _slice_meta() -> Dictionary:
+	if _slices.is_empty():
+		var f := FileAccess.open("res://assets/art/pixellab/slices.json", FileAccess.READ)
+		if f != null:
+			_slices = JSON.parse_string(f.get_as_text())
+		if _slices.is_empty():
+			_slices = {"hslice": {}, "nine": {}}
+	return _slices
+
+
+## Draws a plank sprite stretched to r.size.x: both caps as drawn, the middle
+## tiled (never scaled, so pixels stay square). Height is the sprite's own.
+## Returns false when the sprite is missing (callers fall back to code).
+func draw_hslice(c: CanvasItem, sprite_name: String, r: Rect2, modulate: Color = Color.WHITE) -> bool:
+	var t := pl(sprite_name)
+	var caps: Array = _slice_meta()["hslice"].get(sprite_name, [])
+	if t == null or caps.size() < 2:
+		return false
+	var h := float(t.get_height())
+	var l := float(caps[0])
+	var rr := float(caps[1])
+	var mid_src := float(t.get_width()) - l - rr
+	var y := roundf(r.position.y)
+	var x0 := roundf(r.position.x)
+	var w := roundf(r.size.x)
+	c.draw_texture_rect_region(t, Rect2(x0, y, l, h), Rect2(0, 0, l, h), modulate)
+	var x := x0 + l
+	var end := x0 + w - rr
+	while x < end:
+		var seg := minf(mid_src, end - x)
+		c.draw_texture_rect_region(t, Rect2(x, y, seg, h), Rect2(l, 0, seg, h), modulate)
+		x += seg
+	c.draw_texture_rect_region(t, Rect2(end, y, rr, h), Rect2(t.get_width() - rr, 0, rr, h), modulate)
+	return true
+
+
+## Draws a 9-slice frame sprite over r: corners as drawn, edges and centre
+## tiled. Returns false when the sprite is missing.
+func draw_nine(c: CanvasItem, sprite_name: String, r: Rect2, modulate: Color = Color.WHITE, centre: bool = true) -> bool:
+	var t := pl(sprite_name)
+	var m: Array = _slice_meta()["nine"].get(sprite_name, [])
+	if t == null or m.size() < 4:
+		return false
+	var tw := float(t.get_width())
+	var th := float(t.get_height())
+	var ml := float(m[0])
+	var mt := float(m[1])
+	var mr := float(m[2])
+	var mb := float(m[3])
+	var rx := roundf(r.position.x)
+	var ry := roundf(r.position.y)
+	var rw := roundf(r.size.x)
+	var rh := roundf(r.size.y)
+	# columns and rows of (dest start, dest size, src start, src size), middle tiled
+	var cols := _tiles(rx, rw, ml, mr, tw)
+	var rows := _tiles(ry, rh, mt, mb, th)
+	for ci in cols.size():
+		for ri in rows.size():
+			var cc: Array = cols[ci]
+			var rc: Array = rows[ri]
+			if not centre and int(cc[4]) == 1 and int(rc[4]) == 1:
+				continue
+			c.draw_texture_rect_region(t, Rect2(cc[0], rc[0], cc[1], rc[1]), Rect2(cc[2], rc[2], cc[3], rc[3]), modulate)
+	return true
+
+
+func _tiles(start: float, size: float, a: float, b: float, src: float) -> Array:
+	var out: Array = [[start, a, 0.0, a, 0]]
+	var mid := src - a - b
+	var x := start + a
+	var end := start + size - b
+	while x < end:
+		var seg := minf(mid, end - x)
+		out.append([x, seg, a, seg, 1])
+		x += seg
+	out.append([end, b, src - b, b, 2])
+	return out
+
+
 func prop_tex(kind: StringName) -> Texture2D:
 	return tex("res://assets/art/props/%s.png" % kind)
 

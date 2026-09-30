@@ -52,29 +52,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var ink := Const.INK
-	# the post stays planted; everything above it wobbles
-	draw_rect(Rect2(-1.5, -10.0, 3, 10), Color("6e4020"))
-	draw_set_transform(Vector2(0, -10), _angle, Vector2.ONE)
-	var straw := Color("e3b448") if _flash <= 0.0 else Color.WHITE
-	# arms (a crossbar with straw tufts)
-	draw_rect(Rect2(-10, -15, 20, 3), ink)
-	draw_rect(Rect2(-9, -14, 18, 1), Color("a0663a"))
-	draw_rect(Rect2(-12, -15, 2, 3), straw)
-	draw_rect(Rect2(10, -15, 2, 3), straw)
-	# body: an old shirt stuffed with straw
-	draw_rect(Rect2(-5, -16, 10, 13), ink)
-	draw_rect(Rect2(-4, -15, 8, 11), Color("5a7ab0") if _flash <= 0.0 else Color.WHITE)
-	draw_rect(Rect2(-4, -10, 8, 1), Color("3e5a8a"))
-	draw_rect(Rect2(-2, -4, 1, 2), straw)
-	draw_rect(Rect2(1, -4, 1, 2), straw)
-	# burlap head with a stitched face and a hat
-	draw_rect(Rect2(-4, -24, 8, 8), ink)
-	draw_rect(Rect2(-3, -23, 6, 6), Color("d9b98a") if _flash <= 0.0 else Color.WHITE)
-	draw_rect(Rect2(-2, -21, 1, 1), ink)
-	draw_rect(Rect2(1, -21, 1, 1), ink)
-	draw_rect(Rect2(-2, -19, 4, 1), ink)
-	draw_rect(Rect2(-6, -25, 12, 2), ink)
-	draw_rect(Rect2(-3, -28, 6, 4), ink)
-	draw_rect(Rect2(-2, -27, 4, 2), Color("8e5c32"))
+	var t := Art.pl("scarecrow")
+	if t == null:
+		return
+	# the post stays planted; the scarecrow wobbles about its foot
+	draw_set_transform(Vector2.ZERO, _angle, Vector2.ONE)
+	var col := Color.WHITE if _flash <= 0.0 else Color(2.0, 2.0, 2.0)
+	draw_texture(t, Vector2(-roundf(t.get_width() * 0.5), -float(t.get_height())), col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

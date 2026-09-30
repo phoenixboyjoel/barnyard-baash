@@ -154,7 +154,7 @@ def main():
         i = args.index("--preview")
         preview = Path(args[i + 1])
         del args[i:i + 2]
-    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats", "events", "perks", "weapons", "lobby"]
+    groups = args or ["animals", "props", "tiles", "stages", "ui", "hats", "events", "perks", "weapons", "lobby", "pixellab"]
     only: set[str] = set()
     for g_ in list(groups):
         if g_.startswith("animals:"):
@@ -208,6 +208,9 @@ def main():
     if "lobby" in groups:
         from art import lobby as LB
         LB.build(OUT / "stages", preview)
+    if "pixellab" in groups:
+        from art import pixellab as PL
+        PL.build(OUT / "pixellab", preview)
 
 
 if __name__ == "__main__":

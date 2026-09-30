@@ -1,0 +1,28 @@
+{
+ "hslice": {
+  "sign_plank": [
+   8,
+   8
+  ],
+  "nameplate": [
+   6,
+   6
+  ],
+  "plaque_blue": [
+   5,
+   5
+  ],
+  "plaque_red": [
+   5,
+   5
+  ]
+ },
+ "nine": {
+  "panel_frame": [
+   20,
+   20,
+   20,
+   20
+  ]
+ }
+}

@@ -202,7 +202,7 @@ func _home(slot: int) -> Vector2:
 	if room == &"barn":
 		return (stage as StageBarn).home_of(slot)
 	# the open ground between the yard's doors
-	return Vector2([196.0, 280.0, 350.0, 112.0][slot], 222.0)
+	return (stage as StageYard).spawns[slot]
 
 
 func _despawn(slot: int) -> void:
