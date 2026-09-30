@@ -26,6 +26,9 @@ var _menu_hold_time: Dictionary = {}
 var _menu_repeat_fired: Dictionary = {}
 
 var kb2_in_use := false
+## which keys a solo Keys 1 player last moved with, so hints can show J K L
+## (with W A S D) or Z X C (with the arrows)
+var kb1_arrows := false
 
 
 func _ready() -> void:
@@ -80,11 +83,17 @@ func _raw_move(device: String) -> Vector2:
 		if Input.is_physical_key_pressed(KEY_D): v.x += 1.0
 		if Input.is_physical_key_pressed(KEY_W): v.y -= 1.0
 		if Input.is_physical_key_pressed(KEY_S): v.y += 1.0
+		if v != Vector2.ZERO:
+			kb1_arrows = false
 		if not kb2_in_use:
-			if Input.is_physical_key_pressed(KEY_LEFT): v.x -= 1.0
-			if Input.is_physical_key_pressed(KEY_RIGHT): v.x += 1.0
-			if Input.is_physical_key_pressed(KEY_UP): v.y -= 1.0
-			if Input.is_physical_key_pressed(KEY_DOWN): v.y += 1.0
+			var a := Vector2.ZERO
+			if Input.is_physical_key_pressed(KEY_LEFT): a.x -= 1.0
+			if Input.is_physical_key_pressed(KEY_RIGHT): a.x += 1.0
+			if Input.is_physical_key_pressed(KEY_UP): a.y -= 1.0
+			if Input.is_physical_key_pressed(KEY_DOWN): a.y += 1.0
+			if a != Vector2.ZERO:
+				kb1_arrows = true
+			v += a
 		return v.clampf(-1.0, 1.0)
 	if device == KB2:
 		if Input.is_physical_key_pressed(KEY_LEFT): v.x -= 1.0
@@ -111,11 +120,13 @@ func _key(k: Key) -> bool:
 
 func _raw_buttons(device: String) -> Array[bool]:
 	if device == KB1:
+		# jump is SPACE; the other three are J K L beside W A S D, Z X C beside
+		# the arrows, or F G H when two players share the keyboard
 		return [
 			_key(KEY_SPACE),
-			_key(KEY_F) or _key(KEY_E),
-			_key(KEY_G) or _key(KEY_J),
-			_key(KEY_H) or _key(KEY_K),
+			_key(KEY_L) or _key(KEY_C) or _key(KEY_F) or _key(KEY_E),
+			_key(KEY_J) or _key(KEY_Z) or _key(KEY_G),
+			_key(KEY_K) or _key(KEY_X) or _key(KEY_H),
 		]
 	if device == KB2:
 		return [

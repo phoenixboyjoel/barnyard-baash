@@ -93,9 +93,9 @@ func _page_controls() -> void:
 	var rows := [
 		["MOVE", "LEFT STICK / D-PAD", "W A S D", "ARROWS"],
 		["JUMP", "A", "SPACE", "/"],
-		["GRAB / THROW", "B", "F", ","],
-		["LIGHT ATTACK", "X", "G", "."],
-		["HEAVY ATTACK", "Y", "H", "M"],
+		["GRAB / THROW", "B", "L  (or C)", ","],
+		["LIGHT ATTACK", "X", "J  (or Z)", "."],
+		["HEAVY ATTACK", "Y", "K  (or X)", "M"],
 		["PAUSE", "START", "ESC", "ESC"],
 	]
 	TextDraw.draw(self, font, Vector2(30, 62), "ACTION", 8, Const.GOLD)
@@ -114,8 +114,8 @@ func _page_controls() -> void:
 	_line(182, "Hold DOWN + JUMP to drop through wooden platforms. Jump to swim in water.")
 	_line(194, "Hold GRAB to wind up a throw. Aim with the stick: up lobs, down spikes.")
 	_line(206, "Some junk is usable: LIGHT while holding an air horn honks it.")
-	_line(218, "Keys 1 also works with E / J / K. Solo? Arrows work for Keys 1 too.", Color(Const.CREAM, 0.7))
-	_line(230, "Two players can share one keyboard: Keys 1 on the left, Keys 2 on the right.", Color(Const.CREAM, 0.7))
+	_line(218, "Solo on a keyboard: W A S D with J K L, or the arrows with Z X C. SPACE jumps.", Color(Const.CREAM, 0.7))
+	_line(230, "Sharing one keyboard: Keys 1 is W A S D + F G H, Keys 2 is the arrows + , . M", Color(Const.CREAM, 0.7))
 
 
 func _page_rules() -> void:

@@ -8,7 +8,13 @@ const PAD_COLORS := {"A": Color("3fc35a"), "B": Color("e8413c"), "X": Color("3d8
 
 static func glyph_label(device: String, action: String) -> String:
 	if device == Controls.KB1:
-		return {"jump": "SPACE", "grab": "F", "light": "G", "heavy": "H", "confirm": "ENTER", "back": "ESC", "start": "ESC", "alt1": "G", "alt2": "H"}.get(action, "?")
+		# the keys under the hand this player is using
+		var keys := ["L", "J", "K"]
+		if Controls.kb2_in_use:
+			keys = ["F", "G", "H"]
+		elif Controls.kb1_arrows:
+			keys = ["C", "Z", "X"]
+		return {"jump": "SPACE", "grab": keys[0], "light": keys[1], "heavy": keys[2], "confirm": "ENTER", "back": "ESC", "start": "ESC", "alt1": keys[1], "alt2": keys[2]}.get(action, "?")
 	if device == Controls.KB2:
 		return {"jump": "/", "grab": ",", "light": ".", "heavy": "M", "confirm": "/", "back": ",", "start": "-", "alt1": ".", "alt2": "M"}.get(action, "?")
 	return {"jump": "A", "grab": "B", "light": "X", "heavy": "Y", "confirm": "A", "back": "B", "start": "START", "alt1": "X", "alt2": "Y"}.get(action, "?")

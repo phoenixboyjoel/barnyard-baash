@@ -150,7 +150,8 @@ func _run_key_script(t: float) -> void:
 
 func _send_key(key_name: String, pressed: bool) -> void:
 	var codes := {"space": KEY_SPACE, "enter": KEY_ENTER, "esc": KEY_ESCAPE, "up": KEY_UP, "down": KEY_DOWN,
-		"left": KEY_LEFT, "right": KEY_RIGHT, "f": KEY_F, "g": KEY_G, "h": KEY_H, "slash": KEY_SLASH, "a": KEY_A, "d": KEY_D, "s": KEY_S, "w": KEY_W}
+		"left": KEY_LEFT, "right": KEY_RIGHT, "f": KEY_F, "g": KEY_G, "h": KEY_H, "slash": KEY_SLASH, "a": KEY_A, "d": KEY_D, "s": KEY_S, "w": KEY_W,
+		"j": KEY_J, "k": KEY_K, "l": KEY_L, "z": KEY_Z, "x": KEY_X, "c": KEY_C}
 	var ev := InputEventKey.new()
 	ev.physical_keycode = codes.get(key_name, KEY_SPACE)
 	ev.keycode = ev.physical_keycode

@@ -68,10 +68,12 @@ Leave the yard alone for 28 seconds with nobody joined and CPUs play a demo matc
 |---|---|---|---|
 | Move / aim | Left stick or D-pad | W A S D (arrows too when Keys 2 is not playing) | Arrows |
 | Jump (and swim) | A | Space | / or Numpad 0 |
-| Grab / throw (hold to wind up) | B (or RB) | F (or E) | , or Numpad 1 |
-| Light attack (or use held junk) | X | G (or J) | . or Numpad 2 |
-| Heavy attack (hold on the ground to charge) | Y | H (or K) | M or Numpad 3 |
+| Grab / throw (hold to wind up) | B (or RB) | L, or C with the arrows (F or E when sharing) | , or Numpad 1 |
+| Light attack (or use held junk) | X | J, or Z with the arrows (G when sharing) | . or Numpad 2 |
+| Heavy attack (hold on the ground to charge) | Y | K, or X with the arrows (H when sharing) | M or Numpad 3 |
 | Pause | Start | Esc | Esc |
+
+Solo on a keyboard, both hands work either way round: W A S D with J K L, or the arrows with Z X C, and Space jumps. When two players share a keyboard, Keys 1 uses F G H so hands don't collide. Button hints show the keys for the side you last moved with.
 
 Other inputs:
 - Down + jump drops through wooden platforms.
