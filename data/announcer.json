@@ -320,6 +320,16 @@
 		"The hedgehog! Do NOT pick that up!",
 		"Prickles! A bowling ball with opinions!"
 	],
+	"pick_fox": [
+		"ROXY! Sly, quick and already behind you!",
+		"The fox! Somebody lock the henhouse!",
+		"Roxy slips right through you. RUDE!"
+	],
+	"pick_raccoon": [
+		"RINGO! The masked bandit of the barnyard!",
+		"The raccoon! Hold on to your junk!",
+		"Ringo says finders keepers. Ringo ALWAYS finds."
+	],
 	"slept": [
 		"{victim} is taking a NAP! In a FIGHT!",
 		"Lullaby! Night night, {victim}!",
@@ -349,6 +359,16 @@
 		"DOUBLE BUCK! {killer} kicks both ways!",
 		"{killer} took the hits and gave 'em BACK!",
 		"You don't push a donkey! You just don't!"
+	],
+	"sneak": [
+		"SNEAK ATTACK! {killer} came out the other side!",
+		"Where'd she go?! BEHIND you, {victim}!",
+		"{killer} slipped right through {victim}! Sly!"
+	],
+	"snatch": [
+		"{killer} swiped it! Finders keepers!",
+		"MINE! says {killer}. It's his junk now!",
+		"The bandit strikes! {killer} has sticky paws!"
 	],
 	"mode_party": [
 		"PARTY MIX! New game every round, y'all!",

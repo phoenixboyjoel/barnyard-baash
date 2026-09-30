@@ -40,6 +40,8 @@ Our animals are about the same size, so the same recipe applies.
 - **Contact sheets.** Look at every animal before and after, idle, run and attack frames, at 4x and at 1x-then-3x, over a bright farm (Barnyard) and a dark one (Hayloft). Also look at every skin. The v0.14 sheets were built with a scratch script; rebuild them for any art change.
 - **In engine.** Windowed `--autotest=sim` screenshots with `--skins=` and `--hats`, on a bright farm and a dark one.
 
+**New animals start from these rules.** The fox and raccoon (`tools/art/animals_f.py`, added 2026-09-29) were drawn this way from the first frame: four materials each (12 of the 22 skin slots), the eye always carries eye white (so it reads on the silver fox and the midnight raccoon), and one identifying feature drawn big instead of added detail (the fox's ears, stockings and white-tipped tail; the raccoon's mask and ringed tail). Both passed `check_sprites.py` and were checked in engine on the Barnyard and the Hayloft, every skin, with hats.
+
 ## Touch-ups (Aseprite, PixelLab, anything)
 
 Joel chose PixelLab for touch-ups on 2026-09-29, with Aseprite as the hand tool. The rule is: keep the style, only make it cleaner. The pipeline keeps generated art and touch-ups together:

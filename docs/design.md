@@ -93,7 +93,7 @@ Input is polled per device (never InputMap), so four controllers never cross-fir
   - Attacks bat loose props, and the cat bats them 1.5x as hard.
 - **Catch.** Pressing grab within 0.2 s before a thrown prop hits you catches it (0.4 s for the dog).
 - **Spiky.** Trying to pick up a dizzy or sleeping hedgehog pricks the grabber instead (kb 230).
-- **Steal.** The goose's grab takes the prop out of another animal's hands.
+- **Steal.** The goose's grab takes the prop out of another animal's hands. The raccoon's heavy does it with a swipe: the prop ends up in his paws and the victim only takes half the knockback.
 - **Team slap.** Two different attackers hitting the same target within 0.3 s multiply that hit by 1.4 and trigger a callout.
 - **Statuses.**
   - **Slimed** (llama spit, 2.4 s scaled by spit size): you slide and drip.
@@ -107,6 +107,7 @@ Input is polled per device (never InputMap), so four controllers never cross-fir
   - **Stinky** (inside a skunk cloud, lingers 1.4 s): 0.7x run speed, rattle climbs 0.9 a second, and you cough. The skunk takes KO credit.
   - **Playing dead** (possum): hits from an animal within 64 px trigger SURPRISE, which launches the attacker (kb 460). An animal that stands on her for 0.45 s triggers it too. Junk bounces off, and she sheds rattle while lying there.
   - **Planted** (donkey): armored. Every hit absorbed adds 55 to the buck, up to 3 hits.
+  - **Slipping** (fox, during the slip dash): can't be hit by anything and see-through, with afterimages.
   - **Crowned** (King of the Hay): 0.85x knockback taken for the rest of the round.
   - A KO clears every status except the crown, which lasts the round.
 - **Hats** fly off on launches above 520 px/s and tumble away. You get your hat back when you respawn.
@@ -120,10 +121,11 @@ Input is polled per device (never InputMap), so four controllers never cross-fir
 
 ## The animals
 
-The animals were added in three batches:
+The animals were added in four batches:
 - The first six came from the May prototype.
 - The second six were added on 2026-09-29 (v0.9).
 - The third six were added later the same day (v0.10).
+- The fox and the raccoon were added at the end of that day (v0.14), for an even 20 and a clean 4x5 select grid.
 
 Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxedo, poison dart, dalmatian, zonkey), a scarf in the player or team colour, and any hat. Every animal also has a `sleep` animation for the lullaby.
 
@@ -163,6 +165,18 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | Air heavy | Wool cloud: a puff (kb 245), then float down slowly for 1.6 s (once per jump) | Fart jet: rockets up, leaves a small cloud, spikes anyone below (kb 280) | Dead drop: stiff as a plank, spikes (kb 380) | Fetch dive: catches any junk it touches, else spikes (kb 440) | Bucking bronco: kicks front and back (kb 420) | Spike bomb: drops, bounces off whoever it hits (kb 380) |
 | Passive | Thrown junk hits 25% softer | Immune to stink | Throws junk 1.2x harder | Catch window 0.4 s | 12% less knockback while standing still | Spiky: grabbing it hurts |
 
+| | Fox "Roxy" | Raccoon "Ringo" |
+|---|---|---|
+| Personality | Sly henhouse raider | Masked bandit; your stuff is his stuff |
+| Hurtbox (px) | 16x14 | 18x14 |
+| Weight | 0.84 | 1.00 |
+| Run speed | 134 | 114 |
+| Jump speed / air jumps | 312 / 1 | 300 / 1 + wall jump |
+| Light (kb) | nip 170 | paw swat 185 |
+| Heavy | Slip: an untouchable dash at 380 px/s for 0.2 s (0.32 s charged). It stops the moment she has passed through an animal at her height, or at a wall or ledge, then a back kick on the way out (kb 430 at 38 degrees, back toward where she came from). An animal facing away takes a SNEAK ATTACK (1.2x). 0.6 s cooldown | Snatch: a lunging swipe (kb 400). If the victim holds anything, the raccoon takes it (it lands in his paws, ready to use or throw) and the victim only gets a shove (half knockback). Loose or flying junk in reach is snatched too. An empty-handed victim just gets swiped |
+| Air heavy | Air slip: the same dash and back kick in the air (0.22 s, once per jump); doubles as a sideways recovery | Air snatch: a downward swipe that steals the same way (kb 360) |
+| Passive | Light-footed: steps right over banana peels and armed rakes | Climbs walls (wall cling and wall jump) |
+
 ## Props
 
 | Prop | Knockback | Behaviour |
@@ -175,7 +189,7 @@ Each animal has five skins (palette swaps, some patterned: spots, stripes, tuxed
 | Beehive | 210 | Releases a swarm that chases the nearest animal and stings for 4.8 s |
 | Horseshoe | 340 | Boomerang: returns to the thrower, who catches it automatically |
 | Rubber chicken | 230 | Squeaks; confuses whoever it hits for 2.6 s |
-| Banana peel | 120 | Lands as a trap; the next animal to run over it slips and flips |
+| Banana peel | 120 | Lands as a trap; the next animal to run over it slips and flips (except the fox) |
 | Watermelon | 380 | Bursts into a spray of seeds that each hit |
 | Bowling ball | 520 | Very heavy, rolls, never breaks; two animals in one roll is a STRIKE |
 | Balloon | 60 | Holding it makes you float and fall slowly; pops when hit |
@@ -337,7 +351,7 @@ Weapons are held at hand height, pointing the way you face. LIGHT uses them; the
 | Leaf Blower | hold LIGHT: a 68x36 wind cone shoves animals (1500 px/s^2 scaled by weight) and junk; recoil | 3 s of gas, then "OUT OF GAS!" and it is thrown away |
 | Cream Pie | throw it | kb 150; the victim is PIED: a cream splat on the face and 2.6 s confused (not if Unbothered) |
 | Lasso (v0.13) | LIGHT throws the loop (hold up to throw it high, down in the air to throw it low); the first animal it touches is YOINKED back toward and past the thrower | 3 throws, reach 150 px at 520 px/s, yoink kb 390 (a heavy hit, so it rattles); one loop out at a time |
-| Rake (v0.13) | not held as a weapon: throw it like junk (kb 360). A rake lying still arms itself tines up, and anyone who steps on the tines gets the handle in the face, the thrower included | kb 360 up and away, rattle 2; the rake flips, lands and re-arms, twice, then fades. It only triggers during the fight, not the round intro |
+| Rake (v0.13) | not held as a weapon: throw it like junk (kb 360). A rake lying still arms itself tines up, and anyone who steps on the tines gets the handle in the face, the thrower included (the fox tiptoes over it) | kb 360 up and away, rattle 2; the rake flips, lands and re-arms, twice, then fades. It only triggers during the fight, not the round intro |
 
 ## Revenge ghosts
 
@@ -354,7 +368,7 @@ Weapons are held at hand height, pointing the way you face. LIGHT uses them; the
 
 **Sudden death** starts when the timer runs out. Knockback goes to 1.5x, junk drops every 1.8 s, and everyone's rattle is set to half. Since v0.13 it escalates: every 8 s knockback rises another 15% ("HARDER! +15%", up to five steps, about 3x in total), because the v0.12 batch had sudden deaths lasting over 90 s. Golden Egg, Barn Ball and Mud Wallow use their own tie-breaks instead.
 
-**Tips.** Between rounds a one-line tip is dealt from a shuffled deck of 32 (`src/core/tips.gd`): under the scoreboard, or inside the round winner's row of the perk picker (the winner has nothing to pick, so the space is free).
+**Tips.** Between rounds a one-line tip is dealt from a shuffled deck of 34 (`src/core/tips.gd`): under the scoreboard, or inside the round winner's row of the perk picker (the winner has nothing to pick, so the space is free).
 
 **Results** shows a podium ordered by round wins, then KO difference. It also hands out up to three awards: Heavy Hitter, Gravity's Favorite, Quarterback, Space Program, Seeing Stars, Butter Hooves, Best Friends, Forklift, Junk Dealer. The winners dance.
 
@@ -397,11 +411,11 @@ Every farm uses the global pool plus its own extras. The farmer and each farm's 
 
 ## MC Hayseed
 
-MC Hayseed is a barn mouse in a backwards cap, shades and a gold chain with a hay-bale pendant; he is the IP-clean nod to Biggie Cheese. `data/announcer.json` holds 249 lines in 83 categories:
+MC Hayseed is a barn mouse in a backwards cap, shades and a gold chain with a hay-bale pendant; he is the IP-clean nod to Biggie Cheese. `data/announcer.json` holds 308 lines in 105 categories:
 
 - **Match flow:** match and round starts, mode intros and modifiers.
 - **Knockouts:** first blood, KO, star KO, self-KO, hazard KO, double and multi KO, last life.
-- **Moves and junk:** dizzy, grab, catch, team slap, steal, slime, confusion, sleep, rude awakenings, stink, the possum's surprise, digging, the donkey's buck, strikes, abductions and fireworks.
+- **Moves and junk:** dizzy, grab, catch, team slap, steal, slime, confusion, sleep, rude awakenings, stink, the possum's surprise, digging, the donkey's buck, the fox's sneak attack, the raccoon's snatch, strikes, abductions and fireworks.
 - **Barnyard Happenings:** every warning, FREEZE, each catch, all clear, and the hay crowning.
 - **Farm events:** every hazard warning and the prize wheel.
 - **Party modes:** golden egg pickups and near-wins, goals, hot egg passes and blasts.
@@ -439,7 +453,9 @@ Lines queue by priority: big moments interrupt small ones, and small ones are dr
   - The dog digs when its mouth is empty and the target is a few steps away, then throws what it found.
   - The donkey plants when someone is attacking it.
   - The hedgehog rolls at targets on the same floor and lets go before a ledge (mostly).
-  - The sheep floats and the skunk fart-jets as recoveries.
+  - The fox slips through targets on the same floor when there is ground beyond them, more often when she is nearer the edge than the target (so the kick sends it outward).
+  - The raccoon goes after whoever holds junk and swipes it at close range.
+  - The sheep floats and the skunk fart-jets as recoveries; the fox air-slips sideways once its air jump is spent.
 - **Modes.**
   - In Golden Egg it chases the egg or the holder, and flees while holding it.
   - In Barn Ball it lines up behind the ball toward the enemy goal.
@@ -458,11 +474,18 @@ Conditions (v0.11 to v0.13, 2026-09-29):
 - round modifiers and Happenings on Some, perk cards on;
 - all 14 farms at random.
 
-| Round win rate | Cow | Ram | Horse | Chicken | Pig | Goat | Goose | Llama | Bunny | Frog | Turkey | Cat | Sheep | Skunk | Possum | Dog | Donkey | Hedgehog |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v0.11, with perk cards (seed 10200, 899 rounds) | 26% | 24% | 32% | 21% | 27% | 24% | 25% | 17% | 22% | 20% | 27% | 23% | 20% | 26% | 28% | 19% | 34% | 26% |
-| v0.12, weapons and ghosts (seed 10300, 926 rounds) | 24% | 30% | 23% | 24% | 28% | 22% | 22% | 25% | 24% | 26% | 28% | 26% | 19% | 27% | 24% | 19% | 27% | 22% |
-| v0.13, lasso, rake, dog/sheep buffs (seed 10300, 913 rounds) | 22% | 29% | 18% | 29% | 23% | 25% | 23% | 22% | 28% | 24% | 31% | 28% | 25% | 28% | 27% | 14% | 22% | 22% |
+| Round win rate | Cow | Ram | Horse | Chicken | Pig | Goat | Goose | Llama | Bunny | Frog | Turkey | Cat | Sheep | Skunk | Possum | Dog | Donkey | Hedgehog | Fox | Raccoon |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v0.11, with perk cards (seed 10200, 899 rounds) | 26% | 24% | 32% | 21% | 27% | 24% | 25% | 17% | 22% | 20% | 27% | 23% | 20% | 26% | 28% | 19% | 34% | 26% | | |
+| v0.12, weapons and ghosts (seed 10300, 926 rounds) | 24% | 30% | 23% | 24% | 28% | 22% | 22% | 25% | 24% | 26% | 28% | 26% | 19% | 27% | 24% | 19% | 27% | 22% | | |
+| v0.13, lasso, rake, dog/sheep buffs (seed 10300, 913 rounds) | 22% | 29% | 18% | 29% | 23% | 25% | 23% | 22% | 28% | 24% | 31% | 28% | 25% | 28% | 27% | 14% | 22% | 22% | | |
+| v0.14, fox and raccoon added (64 matches, seed 1000, 395 rounds) | 32% | 34% | 21% | 27% | 27% | 23% | 29% | 19% | 26% | 30% | 25% | 24% | 19% | 34% | 24% | 13% | 31% | 18% | 26% | 21% |
+
+- **Fox and raccoon (v0.14).** The 64-match batch is small (`tools/sim_batch.py` defaults: first to 3 per match, 300 s cap, 20 animals), so each animal appeared in only 30 to 124 rounds (fox 42, raccoon 81) and the noise is wider than ±6. Two targeted batches put each one in every match against three random animals (`--with fox` / `--with raccoon`, 40 matches, seed 10300, 300 s cap):
+  - fox 21.5% of 237 appearances, 0.78 KOs per round, 12% of its falls self-KOs (the average is 9%);
+  - raccoon 20.4% of 284 appearances, 0.67 KOs per round, 7% self-KOs.
+  - Both sit inside the existing spread and within the noise of the 25% fair share, so neither was tuned. The raccoon came in near 21% in both batches and the fox at 26% and 21.5%; a human playtest should decide whether the snatch shove (half knockback) or the slip kick (kb 430) wants more.
+  - In single sims the CPUs used the moves often: about 4 slips (4 landing a sneak kick) and 3 snatches (2 from an animal, 1 loose junk) per 120 s.
 
 - **The dog is the outlier now.** It sat at 19% in v0.11 and v0.12, was buffed in v0.13 (light 220, fetch dive 440), and then scored 14% in the same seeded matchups, with the fewest KOs per round (69 in 152).
   - v0.14 tried two fixes, each measured with the dog against three random animals (42 matches, about 230 rounds, same seeds; noise about ±5 points):
@@ -489,9 +512,10 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - Filtering is nearest and transforms are pixel-snapped.
   - The two custom pixel fonts, `barnyard_small.ttf` (5x7) and `barnyard_big.ttf` (chunky caps), are built as TrueType so outlines and sizes work in Godot.
 - **Animals.**
-  - `tools/art/animals.py`, `animals_b.py`, `animals_c.py`, `animals_d.py` (sheep, skunk, possum) and `animals_e.py` (dog, donkey, hedgehog) draw each animal from outlined, shaded body parts posed per frame.
-  - Each animal has 47 to 51 frames: idle, run, jump, fall, hurt, tumble, dizzy, held, throw, dance, sleep, wall, and 3 to 5 frames per attack.
-  - Special anims: burrow, puff, float (sheep), dead and surprise (possum), dig (dog), plant (donkey), ball (hedgehog).
+  - `tools/art/animals.py`, `animals_b.py`, `animals_c.py`, `animals_d.py` (sheep, skunk, possum), `animals_e.py` (dog, donkey, hedgehog) and `animals_f.py` (fox, raccoon) draw each animal from outlined, shaded body parts posed per frame.
+  - Each animal has 46 to 51 frames: idle, run, jump, fall, hurt, tumble, dizzy, held, throw, dance, sleep, wall, and 3 to 5 frames per attack.
+  - Special anims: burrow, puff, float (sheep), dead and surprise (possum), dig (dog), plant (donkey), ball (hedgehog). The fox's slip loops its two low dash frames and holds the back kick through the recovery; in engine she is drawn see-through with afterimages while untouchable. The raccoon's swipe reaches a paw out past its chin, then clutches the loot.
+  - The fox and raccoon were drawn to the cleanup rules from the start, with four materials each (12 of the 22 skin slots) and one big identifying feature: the fox's tall dark-tipped ears, low white-tipped tail and dark stockings; the raccoon's bandit mask and ringed tail.
   - Cells are 48x40 with the feet at (24, 36). The sheet JSON stores each frame's head position and angle as the hat anchor.
   - Since v0.14 the animals follow the cleanup rules in `docs/art-process.md`: one closed ink outline around the silhouette (internal outlines become shadow shades), one light from above for the whole body, stray-pixel cleanup, eyes that read on every skin. `python tools/check_sprites.py` checks every sheet against the skin shader's exact-match rules.
 - **Hats.** `tools/art/hats.py` draws 18 hats. At runtime a Sprite2D follows the per-frame anchor and flips with facing. A knocked-off hat tumbles away as an effect and returns on respawn.
@@ -507,7 +531,8 @@ These numbers measure how well the CPU plays each animal as much as the animal i
   - Falling cows and stampeding chickens reuse the animal sheets.
 - **Audio.**
   - `tools/gen_audio.py` synthesizes everything: Karplus-Strong banjo, sawtooth fiddle, formant animal voices and noise percussion.
-  - That gives 210 WAV effects and voices, with eighteen animal voice sets.
+  - That gives 242 WAV effects and voices, with twenty animal voice sets.
+  - `voices4.py` holds the fox and raccoon voices (a hoarse "wow-WOW" bark, a stuttering gekker and the vixen scream; a chitter into a purr, a "hrrr-EEK" and a snarling screech) and the fox's slip whoosh.
   - `voices3.py` and `sfx3.py` hold the v0.10 additions:
     - the six new voices;
     - the lullaby (an original tune);
@@ -612,6 +637,9 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | No master-palette snap | Resurrect 64 snap: collapsed shading ramps and broke most skins in a test on 3 animals |
 | 2026-09-29 | Dog: CPU digs only when the fight is far and no junk is near; the dig's dirt kick is a real back-kick (kb 300, rattle 2) | Digging at every chance with a 150 kb kick; the dog had no ground finisher |
 | 2026-09-29 | Dog and sheep buffs (dog light 220, fetch dive 440; sheep light 215, wool cloud 245, lullaby cooldown 3.0 s) | The dog under 20% in two batches running, the sheep at 18.6% at v0.12 |
+| 2026-09-29 | Fox and Raccoon added at Joel's request for an even 20-animal select grid | 18 animals |
+| 2026-09-29 | Fox slip: an untouchable dash that stops once it has passed through an animal, then a back kick; the fox keeps facing forward and kicks behind | Turning round to hit the victim (reads as a plain dash attack, and flips the fox's facing mid-move); a dash that damages on contact (the ram and the cat already do that) |
+| 2026-09-29 | Raccoon steals with its heavy hit; an empty-handed victim just gets swiped, and loose or flying junk in reach is snatched | Digging up junk when the victim holds nothing (the dog's move); stealing hats (cosmetic, and changes nothing) |
 
 ## Not built, or next
 

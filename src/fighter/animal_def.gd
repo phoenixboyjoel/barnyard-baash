@@ -50,3 +50,5 @@ var catch_window := 0.2
 var stubborn := false
 ## Grabbing it hurts.
 var spiky := false
+## Steps right over banana peels and armed rakes (the fox).
+var light_footed := false

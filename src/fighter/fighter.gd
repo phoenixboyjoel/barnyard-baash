@@ -134,6 +134,9 @@ var _hop_cool := 0.0
 ## Dog: props this dog dug up and the charge of the current dig.
 var dug: Array = []
 var _dig_charge := 0.0
+## Fox: mid-slip, untouchable; which side of her each animal started on.
+var slipping := false
+var _slip_side: Dictionary = {}
 ## Held by a Barnyard Happening (the farmer's hand): physics and input are off.
 var event_lock := false
 ## Lobby panels: the animal keeps falling and can be bonked, but ignores its controller.
@@ -346,7 +349,7 @@ func is_alive() -> bool:
 
 
 func hittable_by(attacker_slot: int) -> bool:
-	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0 or burrowed or event_lock:
+	if st == St.KO or st == St.HELD or st == St.SPAWN or invuln > 0.0 or burrowed or event_lock or slipping:
 		return false
 	if attacker_slot >= 0 and attacker_slot != slot and Game.same_team(attacker_slot, slot):
 		return false
@@ -976,9 +979,9 @@ func _start_attack(heavy: bool) -> void:
 	if not def.moves.has(key):
 		return
 	var m: Dictionary = def.moves[key]
-	if (m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet") and air_special_used:
+	if (m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet" or m["special"] == "slip_air") and air_special_used:
 		return
-	if m["special"] in ["lullaby", "stink_bomb", "play_dead", "dig", "stubborn"] and ability_cool > 0.0:
+	if m["special"] in ["lullaby", "stink_bomb", "play_dead", "dig", "stubborn", "slip"] and ability_cool > 0.0:
 		return
 	if m["special"] == "egg_bomb" and is_instance_valid(egg_out):
 		key = "light_air"
@@ -1005,7 +1008,7 @@ func _start_attack(heavy: bool) -> void:
 		Audio.loop_start("charge%d" % slot, "charge", -8.0)
 	else:
 		phase = Ph.STARTUP
-	if m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet":
+	if m["special"] == "air_dash" or m["special"] == "wool_cloud" or m["special"] == "fart_jet" or m["special"] == "slip_air":
 		air_special_used = true
 	if m["special"] == "ground_pound" or m["special"] == "dive":
 		velocity = Vector2(velocity.x * 0.4, minf(velocity.y, 0.0) * 0.3)
@@ -1018,7 +1021,7 @@ func _tick_attack(delta: float) -> void:
 	var owns_vertical := false
 	if m["air"]:
 		_horizontal(delta, 0.75, false)
-	elif phase != Ph.ACTIVE or not (special in ["ram_charge", "zoomies", "burrow", "spin_ball"]):
+	elif phase != Ph.ACTIVE or not (special in ["ram_charge", "zoomies", "burrow", "spin_ball", "slip"]):
 		velocity.x = move_toward(velocity.x, 0.0, def.ground_friction * 0.8 * delta)
 	match phase:
 		Ph.CHARGE:
@@ -1072,7 +1075,7 @@ func _tick_attack(delta: float) -> void:
 		elif inp.pressed[InputFrame.HEAVY]:
 			attack_buf = ATTACK_BUFFER
 			attack_buf_heavy = true
-	if m["air"] and on_floor and phase != Ph.LANDING and not (special in ["dive", "ground_pound", "egg_bomb", "goose_dive", "bunny_stomp", "pounce", "tongue", "dead_drop", "fetch_dive", "spike_bomb"]):
+	if m["air"] and on_floor and phase != Ph.LANDING and not (special in ["dive", "ground_pound", "egg_bomb", "goose_dive", "bunny_stomp", "pounce", "tongue", "dead_drop", "fetch_dive", "spike_bomb", "slip_air"]):
 		phase = Ph.LANDING
 		move_t = 0.0
 		landing_len = float(m["landing_lag"])
@@ -1207,6 +1210,18 @@ func _begin_active() -> void:
 		"spike_bomb":
 			balled = true
 			velocity = Vector2(velocity.x * 0.4, 420.0)
+		"slip", "slip_air":
+			slipping = true
+			_slip_side.clear()
+			for o in arena.fighters:
+				if o != self and o.hittable_by(slot):
+					var side := signf(o.global_position.x - global_position.x)
+					_slip_side[o.slot] = side if side != 0.0 else float(facing)
+			active_len = float(m["dash_time"]) + float(m["dash_charge"]) * charge_pct
+			velocity.x = facing * float(m["dash_speed"])
+			if special == "slip_air":
+				velocity.y = -10.0
+			arena.fx.dust(global_position, 3)
 
 
 func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
@@ -1370,7 +1385,100 @@ func _special_active(_delta: float, special: String, on_floor: bool) -> bool:
 				velocity.y = -230.0
 				Audio.sfx("spike_poke", -6.0)
 			return true
+		"slip", "slip_air":
+			var air := special == "slip_air"
+			velocity.x = facing * float(move["dash_speed"])
+			if air:
+				velocity.y = -10.0
+			if on_floor and int(move_t * 24.0) != int((move_t - _delta) * 24.0):
+				arena.fx.dust(global_position, 1)
+			var passed := _slip_passed()
+			var edge := on_floor and not arena.stage.has_ground(global_position + Vector2(facing * 9.0, 0.0))
+			if passed != null or (move_t > 0.03 and is_on_wall()) or edge or move_t >= active_len:
+				_slip_kick(passed)
+			return air and phase == Ph.ACTIVE
 	return false
+
+
+## Fox: an animal that started ahead of her and is now a few px behind her,
+## at her height, has just been slipped through.
+func _slip_passed() -> Fighter:
+	var r := hurt_rect()
+	for o in arena.fighters:
+		if o == self or not o.hittable_by(slot) or not _slip_side.has(o.slot):
+			continue
+		if float(_slip_side[o.slot]) != float(facing):
+			continue
+		if (o.global_position.x - global_position.x) * facing > -6.0:
+			continue
+		var orr := o.hurt_rect()
+		if orr.position.y > r.end.y + 4.0 or orr.end.y < r.position.y - 4.0:
+			continue
+		return o
+	return null
+
+
+## Fox: the back kick that ends a slip, hitting whatever is right behind her.
+## An animal that faces away from her takes a SNEAK ATTACK.
+func _slip_kick(passed: Fighter) -> void:
+	var m := move
+	slipping = false
+	phase = Ph.RECOVERY
+	move_t = 0.0
+	var back := -facing
+	var a := deg_to_rad(float(m["kick_angle"]))
+	var dir := Vector2(cos(a) * back, -sin(a))
+	var kb := float(m["kick_kb"]) * (1.0 + CHARGE_KB * charge_pct) * perk_power
+	var r := Rect2(global_position + Vector2(back * 13.0 - 12.0, -17.0), Vector2(24.0, 18.0))
+	velocity.x = facing * 70.0
+	if m["special"] == "slip_air":
+		velocity.y = -60.0
+	var landed := 0
+	for o in arena.fighters:
+		if o == self or not o.hittable_by(slot) or not r.intersects(o.hurt_rect()):
+			continue
+		var sneak := o.facing == back and o.st != St.DIZZY
+		var k := kb * (float(m["sneak_mult"]) if sneak else 1.0)
+		if o.receive_hit(slot, k, dir, 2, true, (r.get_center() + o.center()) * 0.5, str(m["hit_sfx"])):
+			landed += 1
+			if sneak:
+				arena.fx.text_pop(o.center() + Vector2(0, -22), "SNEAK ATTACK!", Const.GOLD, true)
+			if sneak or o == passed:
+				Events.fox_sneak.emit(slot, o.slot)
+				arena.note_special(slot, &"sneak_kick")
+	for p in arena.props:
+		if is_instance_valid(p) and p.can_be_batted() and r.intersects(p.rect()):
+			p.batted(self, dir, kb * def.prop_bat_mult)
+	for hz in arena.hittables:
+		if is_instance_valid(hz) and r.intersects(hz.rect()):
+			hz.take_attack(self, dir, kb)
+	if landed == 0:
+		Audio.sfx("swing_light", -6.0)
+	arena.fx.dust(global_position + Vector2(back * 8.0, 0.0), 4)
+	visual.squash(Vector2(1.15, 0.9), 0.03, 0.12)
+	ability_cool = 0.6
+
+
+## Raccoon: the snatched prop ends up in his paws (or drops, if he was knocked
+## out of the swipe in the meantime).
+func _snatched(loot: Prop, victim: Fighter) -> void:
+	if not is_instance_valid(loot):
+		return
+	if st != St.ATTACK or held_prop != null:
+		loot.drop(self)
+		return
+	loot.pick_up(self)
+	held_prop = loot
+	Audio.sfx("steal")
+	arena.fx.text_pop(center() + Vector2(0, -20), "MINE!", Const.GOLD, true)
+	Events.raccoon_snatch.emit(slot, victim.slot if victim != null else -1)
+	arena.note_special(slot, &"snatched" if victim != null else &"snatched_junk")
+
+
+func _snatchable(p: Prop) -> bool:
+	if p.kind == &"barn_ball" or p.tongue_hold:
+		return false
+	return p.can_pickup() or (p.pst == Prop.PSt.THROWN and p.thrower != self)
 
 
 func _lullaby() -> void:
@@ -1592,6 +1700,7 @@ func _end_active() -> void:
 		balled = false
 	planted = false
 	playing_dead = false
+	slipping = false
 	if special == "flip":
 		visual.set_spin(0.0)
 	if special == "dive" or special == "ground_pound":
@@ -1603,6 +1712,7 @@ func _end_attack() -> void:
 	balled = false
 	planted = false
 	playing_dead = false
+	slipping = false
 	st = St.NORMAL
 	move = {}
 	move_name = ""
@@ -1629,6 +1739,7 @@ func _kb_dir(h: Dictionary) -> Vector2:
 
 func _check_hitboxes() -> void:
 	var boxes: Array = move["hitboxes"]
+	var snatch: bool = move["special"] == "snatch"
 	for h: Dictionary in boxes:
 		if move_t < float(h["t0"]) or move_t > float(h["t1"]):
 			continue
@@ -1642,12 +1753,28 @@ func _check_hitboxes() -> void:
 				continue
 			if r.intersects(f.hurt_rect()):
 				var pt := (r.get_center() + f.center()) * 0.5
-				if f.receive_hit(slot, kb, dir, int(h["rattle"]), bool(move["heavy"]), pt, str(move["hit_sfx"]), float(h["hitstop"])):
+				# raccoon: the swipe takes whatever they are holding, and only shoves them
+				var loot: Prop = null
+				var k := kb
+				if snatch and held_prop == null and f.held_prop != null and is_instance_valid(f.held_prop):
+					loot = f.held_prop
+					f.held_prop = null
+					f.grab_charging = false
+					k *= float(move["snatch_kb"])
+				if f.receive_hit(slot, k, dir, int(h["rattle"]), bool(move["heavy"]), pt, str(move["hit_sfx"]), float(h["hitstop"])):
 					done.append(f)
+					if loot != null:
+						_snatched(loot, f)
 					_on_hit_landed(f)
 					if st != St.ATTACK:
 						return
+				elif loot != null:
+					_snatched(loot, f)
 		for p in arena.props:
+			if snatch and held_prop == null and is_instance_valid(p) and not p in done and _snatchable(p) and r.intersects(p.rect()):
+				_snatched(p, null)
+				done.append(p)
+				continue
 			if is_instance_valid(p) and not p in done and p.can_be_batted() and r.intersects(p.rect()):
 				p.batted(self, dir, kb * def.prop_bat_mult)
 				done.append(p)
@@ -1842,6 +1969,7 @@ func _cancel_all() -> void:
 	balled = false
 	planted = false
 	playing_dead = false
+	slipping = false
 	if is_instance_valid(tongue):
 		tongue.queue_free()
 	tongue = null

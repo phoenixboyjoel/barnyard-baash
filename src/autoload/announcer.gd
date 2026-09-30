@@ -67,6 +67,8 @@ func _ready() -> void:
 	Events.possum_surprise.connect(func(a: int, b: int) -> void: _say_cat("surprise", 4, {"killer": _name(a), "victim": _name(b)}, 4.0))
 	Events.dug_up.connect(func(a: int, _k: StringName) -> void: _say_cat("dug", 2, {"killer": _name(a)}, 10.0))
 	Events.donkey_buck.connect(func(a: int, n: int) -> void: _say_cat("buck", 3 if n >= 2 else 2, {"killer": _name(a)}, 6.0))
+	Events.fox_sneak.connect(func(a: int, b: int) -> void: _say_cat("sneak", 3, {"killer": _name(a), "victim": _name(b)}, 6.0))
+	Events.raccoon_snatch.connect(func(a: int, b: int) -> void: _say_cat("snatch", 3 if b >= 0 else 2, {"killer": _name(a), "victim": _name(b) if b >= 0 else "somebody"}, 6.0))
 	Events.final_ko.connect(func(_s: int) -> void: _say_cat("final_ko", 6, {}, 0.0))
 	Events.happening.connect(_on_happening)
 	Events.perk_phase.connect(func() -> void: _say_cat("perk_phase", 3, {}, 0.0))

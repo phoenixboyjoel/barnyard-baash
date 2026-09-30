@@ -28,6 +28,10 @@ signal fighter_stinky(by_slot: int, victim_slot: int)
 signal possum_surprise(possum_slot: int, victim_slot: int)
 signal dug_up(dog_slot: int, kind: StringName)
 signal donkey_buck(donkey_slot: int, absorbed: int)
+## The fox's slip kick landed on an animal she slipped through or that faced away.
+signal fox_sneak(fox_slot: int, victim_slot: int)
+## The raccoon's swipe took something (victim_slot is -1 for loose junk).
+signal raccoon_snatch(raccoon_slot: int, victim_slot: int)
 ## Barnyard Happenings: phase is &"warn", &"start" or &"end"; data varies per event.
 signal happening(id: StringName, phase: StringName, data: Dictionary)
 signal final_ko(slot: int)
