@@ -5,9 +5,13 @@ into the generated art safely.
 
 - INPUT may be 1x (48x40) or an exact integer upscale of it (e.g. 384x320);
   upscales are shrunk by taking the most common colour of each block.
-- Alpha becomes on/off at 50%. Every opaque pixel snaps to the nearest colour
-  of the animal's palette (material ramps, ink, eye white, scarf keys) in
-  OKLab, so palette-swap skins keep working. The report says how much snapped.
+- Alpha becomes on/off at 50%. A pixel that came back within a small drift of
+  the generated frame's pixel keeps that exact colour. Every other opaque pixel
+  snaps, in OKLab, to the nearest colour of the materials that were already around that spot in the
+  generated frame (its 3x3 neighbourhood), plus ink and eye white. Snapping to
+  the nearest colour of the whole palette would pass the skin check but could
+  turn a cow spot into hoof colour, which then recolours wrongly on other
+  skins. Pixels outside the old silhouette may use any palette colour.
 - The silhouette is compared with the generated frame: hats and hitboxes are
   tuned to it, so anything more than 2 px away is reported.
 - Writes tools/art/touchup/animals/ANIMAL/ANIM_N.png, which tools/gen_art.py
@@ -27,10 +31,12 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from touchup_kit import palette  # noqa: E402
+from touchup_kit import palette, ramps  # noqa: E402
 
 SHEETS = ROOT / "assets" / "art" / "animals"
 TOUCHUP = ROOT / "tools" / "art" / "touchup" / "animals"
+## OKLab distance under which a pixel counts as unchanged (about 6 RGB units).
+KEEP = 0.03
 
 
 def _oklab(rgb: np.ndarray) -> np.ndarray:
@@ -92,15 +98,42 @@ def main() -> None:
     pal = palette(key)
     pal_rgb = np.array([[int(p[1:3], 16), int(p[3:5], 16), int(p[5:7], 16)] for p in pal], np.uint8)
     lab_pal = _oklab(pal_rgb)
-    px = a[opaque][:, :3]
-    dist = np.linalg.norm(_oklab(px)[:, None, :] - lab_pal[None, :, :], axis=2)
-    pick = dist.argmin(axis=1)
-    snapped = pal_rgb[pick]
-    moved = int((snapped != px).any(axis=1).sum())
-    worst = float(dist[np.arange(len(pick)), pick].max()) if len(pick) else 0.0
+    groups = ramps(key)
+    group_of: dict[str, set[str]] = {}
+    for g, cols in groups.items():
+        for c in cols:
+            group_of.setdefault(c, set()).add(g)
+    always = {groups["_ink"][0], groups["_eye"][0]}
+    orig = np.array(before)
+    ow, oh = orig.shape[1], orig.shape[0]
     out = np.zeros_like(a)
-    out[opaque, :3] = snapped
-    out[opaque, 3] = 255
+    moved = 0
+    worst = 0.0
+    for y, x in zip(*np.nonzero(opaque)):
+        # unchanged (within a small drift): keep the exact original colour, so
+        # near-twin colours (a pattern 1 unit off its body) never swap
+        if orig[y, x, 3] > 0:
+            drift = float(np.linalg.norm(_oklab(orig[y, x, :3][None, :])[0] - _oklab(a[y, x, :3][None, :])[0]))
+            if drift < KEEP:
+                out[y, x, :3] = orig[y, x, :3]
+                out[y, x, 3] = 255
+                if (orig[y, x, :3] != a[y, x, :3]).any():
+                    moved += 1
+                continue
+        near: set[str] = set()
+        for yy in range(max(0, y - 1), min(oh, y + 2)):
+            for xx in range(max(0, x - 1), min(ow, x + 2)):
+                if orig[yy, xx, 3] > 0:
+                    near |= group_of.get("#%02x%02x%02x" % tuple(orig[yy, xx, :3]), set())
+        allowed = pal if not near else sorted({c for g in near for c in groups[g]} | always)
+        idx = [pal.index(c) for c in allowed]
+        d = np.linalg.norm(lab_pal[idx] - _oklab(a[y, x, :3][None, :])[0], axis=1)
+        best = int(idx[int(d.argmin())])
+        worst = max(worst, float(d.min()))
+        if (pal_rgb[best] != a[y, x, :3]).any():
+            moved += 1
+        out[y, x, :3] = pal_rgb[best]
+        out[y, x, 3] = 255
     result = Image.fromarray(out, "RGBA")
     # silhouette drift against the generated frame
     old = np.array(before)[:, :, 3] > 0

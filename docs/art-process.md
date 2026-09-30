@@ -51,6 +51,56 @@ Joel chose PixelLab for touch-ups on 2026-09-29, with Aseprite as the hand tool.
 
 A touch-up is fixed pixel art: if the generator later changes that animal, redo or delete its touch-ups.
 
+`touchup_apply.py` snaps carefully because some colours are deliberate near-twins. A cow's "pattern" white is one unit off its body white, so skins can recolour them separately. Any tool drifts colours slightly, so:
+- a pixel that comes back within about 6 RGB units of the original keeps the exact original colour;
+- a changed pixel may only take a colour of the body parts already around that spot, plus ink and eye white.
+
+Tested on a cow frame: with ±3 colour noise every pixel is recovered; with ±9 noise, 18 of 705 change.
+
+## PixelLab (researched 2026-09-29, Tier 2)
+
+The PixelLab MCP server is registered at user scope, so every Claude Code session has it. Jobs are asynchronous: poll them, or use `wait_for_jobs`. The server cannot read local files, so send images as base64 or data URLs; a 48x40 PNG is fine, a 480x270 backdrop may get cut off.
+
+Tier 2 includes 5,000 images a month, up to 10 jobs at once, edits up to 512x512, commercial use, and no training on the output.
+
+Tools for touch-ups, lowest drift first. Every result then goes through `touchup_apply.py`.
+
+| Tool | Use | Cost |
+|---|---|---|
+| `correct_pixelart`, strength about 0.1 | tidy all frames of one animal in one call; keeps size and alpha | 0.1 gen |
+| `create_image_pixflux` with `init_image` | redraw one frame at 48x40 with our palette (`color_image` = the kit's palette.png), `outline: single color black outline`, `shading: flat` or `basic`, `detail: low detail`, `view: side`, `direction: east`, `no_background: true`, fixed seed. The init-strength scale is inconsistent in their docs: sweep it on one frame first | 1 gen per frame |
+| `inpaint_image` with a mask | fix one spot (the frog's folded leg); everything outside the mask stays pixel-exact | 20 to 40 gens |
+| `edit_image` | the same instruction over up to 16 same-size frames at once ("simplify, keep 3-tone shading and the 1px dark outline") | 20 to 40 gens per call |
+
+Avoid `create_character`, `create_image_pro` without a style image, and `image_to_pixelart`: they redraw from scratch in PixelLab's own, more detailed style.
+
+Other assets:
+- **Props (6 to 22 px):** most tools need 32 px or 1024 px of area. Pad them onto 32x32, then crop.
+- **24 px perk icons:** use `create_image_pixen` or style-reference tools with our existing icons.
+- **Logo:** use `edit_image`.
+- **UI panels:** these are drawn by code, not images, so PixelLab can't touch them without first turning them into sprites.
+
+Pitfalls:
+- The style options are only weak hints, so expect added detail.
+- "Forced palette" is not documented as exact, which is why we always re-snap.
+- Download links are public UUID links, and retention varies, so download results right away.
+- Quadruped animation templates only cover bear, cat, dog, horse and lion.
+
+**Pilot, before any wide use:**
+1. Run `get_balance`.
+2. Export `touchup_kit.py` kits for the cow, chicken and frog.
+3. Run `correct_pixelart` at 0.1 on the cow's idle, run and heavy frames.
+4. Run pixflux img2img on 3 key frames, with a strength sweep.
+5. Fix the frog's hind leg with `inpaint_image`.
+6. Run every result through `touchup_apply.py --preview`. Make before/after sheets and look at them in game.
+7. Joel judges. Adopt a tool only if the result is clearly cleaner and still our style.
+
+The pilot should cost well under 200 of the month's 5,000 generations.
+
+**Aseprite:** the PixelLab extension needs paid Aseprite 1.3.7 or later. It adds inpainting with hand-drawn masks, and Force Colors and Target palette options. It's the better tool for hand-picked spots; the MCP plus `touchup_apply.py` is better for anything repeatable.
+
+Sources: api.pixellab.ai/mcp/docs, api.pixellab.ai/v2/llms.txt, pixellab.ai/pricing, pixellab.ai/docs (tools and options pages).
+
 ## Decided against
 
 - **Snapping everything to a master palette (Resurrect 64).** Tested on the cow, horse and frog:

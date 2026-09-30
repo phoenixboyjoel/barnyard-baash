@@ -34,6 +34,20 @@ def _hex(c) -> str:
     return "#%02x%02x%02x" % tuple(c[:3])
 
 
+def ramps(key: str) -> dict[str, list[str]]:
+    """Each material's ramp (base, highlight, shadow) as hex, plus the fixed
+    colours as their own groups."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from art.pixel import Material  # noqa: E402
+    import gen_art  # noqa: E402
+    cls = {c.key: c for c in gen_art.all_animals()}[key]
+    out = {name: [_hex(c) for c in Material(hx).colors()] for name, hx in cls.materials.items()}
+    out["_ink"] = [FIXED[0]]
+    out["_eye"] = [FIXED[1]]
+    out["_scarf"] = FIXED[2:]
+    return out
+
+
 def palette(key: str) -> list[str]:
     sys.path.insert(0, str(ROOT / "tools"))
     from art.pixel import Material  # noqa: E402
