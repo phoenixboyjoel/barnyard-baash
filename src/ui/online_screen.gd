@@ -1,16 +1,21 @@
 extends Node2D
-## PLAY ONLINE (the silo in the yard). Host a barn on this machine, or join a
-## friend's by address. Hosting tries to open the port on the router (UPnP)
-## and shows the addresses friends can use. Joining takes an address typed on
-## the keyboard, or picked on the keypad with a pad.
+## PLAY ONLINE (the silo in the yard). Host a barn, or join a friend's.
+## - By BARN CODE (WebRTC through the matchmaker): works across the internet
+##   with no router settings, in the browser build and on desktop.
+## - By ADDRESS (ENet, desktop only): same house / Wi-Fi, or a forwarded port.
+## Codes and addresses are typed on the keyboard or picked on a keypad.
 
-const MAIN := ["HOST A BARN", "JOIN A BARN", "BACK"]
 const HOSTING := ["GO TO THE BARN", "CLOSE THE BARN", "BACK"]
 const KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "DEL", "JOIN"]
+const CODE_KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "DEL", "JOIN"]
 const KEY_COLS := 7
+const CODE_LEN := 5
 
 var _sel := 0
 var _typing := false
+## what the keypad is for: "code" or "address"
+var _entry := "code"
+var _code := ""
 var _key := 0
 var _addr := ""
 var _t := 0.0
@@ -22,7 +27,19 @@ func _ready() -> void:
 
 
 func _items() -> Array:
-	return HOSTING if Net.is_host() else MAIN
+	if Net.is_host():
+		return HOSTING
+	var out: Array = []
+	if Net.can_use_codes():
+		out.append_array(["HOST WITH A CODE", "JOIN WITH A CODE"])
+	if Net.can_use_address():
+		out.append_array(["HOST BY ADDRESS", "JOIN BY ADDRESS"])
+	out.append("BACK")
+	return out
+
+
+func _keys() -> Array:
+	return CODE_KEYS if _entry == "code" else KEYS
 
 
 func _process(delta: float) -> void:
@@ -46,7 +63,10 @@ func _process(delta: float) -> void:
 		return
 	Audio.sfx("ui_confirm")
 	match str(items[_sel]):
-		"HOST A BARN":
+		"HOST WITH A CODE":
+			Net.host_code()
+			_sel = 0
+		"HOST BY ADDRESS":
 			if Net.host() == OK:
 				_sel = 0
 		"GO TO THE BARN":
@@ -54,7 +74,12 @@ func _process(delta: float) -> void:
 		"CLOSE THE BARN":
 			Net.leave()
 			_sel = 0
-		"JOIN A BARN":
+		"JOIN WITH A CODE":
+			_entry = "code"
+			_typing = true
+			_key = 0
+		"JOIN BY ADDRESS":
+			_entry = "address"
 			_typing = true
 			_key = KEYS.size() - 1
 		"BACK":
@@ -66,21 +91,35 @@ func _keypad_input() -> void:
 		_typing = false
 		Audio.sfx("ui_back")
 		return
+	var keys := _keys()
 	if Controls.menu_any(Controls.M.LEFT):
-		_key = (_key + KEYS.size() - 1) % KEYS.size()
+		_key = (_key + keys.size() - 1) % keys.size()
 		Audio.sfx("ui_move", -6.0)
 	if Controls.menu_any(Controls.M.RIGHT):
-		_key = (_key + 1) % KEYS.size()
+		_key = (_key + 1) % keys.size()
 		Audio.sfx("ui_move", -6.0)
 	if Controls.menu_any(Controls.M.UP):
-		_key = (_key + KEYS.size() - KEY_COLS) % KEYS.size()
+		_key = (_key + keys.size() - KEY_COLS) % keys.size()
 	if Controls.menu_any(Controls.M.DOWN):
-		_key = (_key + KEY_COLS) % KEYS.size()
+		_key = (_key + KEY_COLS) % keys.size()
 	if Controls.menu_any(Controls.M.CONFIRM):
-		_press(str(KEYS[_key]))
+		_press(str(keys[_key]))
 
 
 func _press(k: String) -> void:
+	if _entry == "code":
+		match k:
+			"DEL":
+				_code = _code.left(maxi(0, _code.length() - 1))
+			"JOIN":
+				_join()
+			_:
+				if _code.length() < CODE_LEN:
+					_code += k
+					if _code.length() == CODE_LEN:
+						_key = CODE_KEYS.size() - 1
+		Audio.sfx("ui_move", -4.0)
+		return
 	match k:
 		"DEL":
 			_addr = _addr.left(maxi(0, _addr.length() - 1))
@@ -103,11 +142,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_join()
 	else:
 		var ch := char(e.unicode) if e.unicode > 0 else ""
-		if ch != "" and "0123456789.:".contains(ch) and _addr.length() < 21:
+		if _entry == "code":
+			if ch != "" and "0123456789".contains(ch) and _code.length() < CODE_LEN:
+				_code += ch
+		elif ch != "" and "0123456789.:".contains(ch) and _addr.length() < 21:
 			_addr += ch
 
 
 func _join() -> void:
+	if _entry == "code":
+		if _code.length() == CODE_LEN:
+			_typing = false
+			Net.join_code(_code)
+		return
 	var host := _addr.strip_edges()
 	if host == "":
 		return
@@ -128,7 +175,15 @@ func _draw() -> void:
 	var r := Rect2(70, 48, 340, 178)
 	TextDraw.panel(self, r, Color(Const.INK, 0.82), Const.CREAM)
 	var y := r.position.y + 16.0
-	if Net.is_host():
+	if Net.is_host() and Net.barn_code != "":
+		TextDraw.centered(self, font, 240.0, y, "YOUR BARN IS OPEN. FRIENDS JOIN WITH", 8, Const.GOLD)
+		y += 22.0
+		TextDraw.centered(self, Art.font_big, 240.0, y, Net.barn_code, 16, Color.WHITE)
+		y += 14.0
+		TextDraw.centered(self, font, 240.0, y, "silo > PLAY ONLINE > JOIN WITH A CODE", 8, Const.CREAM)
+		y += 12.0
+		TextDraw.centered(self, font, 240.0, y, "%d friend(s) connected" % Net.peers.size(), 8, Color("9fe8ff"))
+	elif Net.is_host():
 		TextDraw.centered(self, font, 240.0, y, "YOUR BARN IS OPEN  -  port %d" % Net.PORT, 8, Const.GOLD)
 		y += 14.0
 		TextDraw.centered(self, font, 240.0, y, "Same house / Wi-Fi: friends join  %s" % Net.lan_address(), 8, Const.CREAM)
@@ -136,6 +191,26 @@ func _draw() -> void:
 		TextDraw.centered(self, font, 240.0, y, Net.internet_line(), 8, Color(Const.CREAM, 0.85))
 		y += 12.0
 		TextDraw.centered(self, font, 240.0, y, "%d friend(s) connected" % Net.peers.size(), 8, Color("9fe8ff"))
+	elif _typing and _entry == "code":
+		TextDraw.centered(self, font, 240.0, y, "THE BARN CODE (5 numbers)", 8, Const.GOLD)
+		y += 16.0
+		for i in CODE_LEN:
+			var box := Rect2(240.0 - CODE_LEN * 13.0 + i * 26.0, y - 12.0, 22, 18)
+			draw_rect(box.grow(1.0), Const.INK)
+			draw_rect(box, Color("f4ecd8"))
+			var ch := _code[i] if i < _code.length() else ("_" if i == _code.length() and int(_t * 2.0) % 2 == 0 else "")
+			TextDraw.centered(self, Art.font_big, box.get_center().x, box.end.y - 4.0, ch, 8, Const.INK, Color(0, 0, 0, 0))
+		y += 18.0
+		for i in CODE_KEYS.size():
+			var kw := 36.0
+			var kx := 240.0 - (KEY_COLS * (kw + 4.0) - 4.0) * 0.5 + (i % KEY_COLS) * (kw + 4.0)
+			var ky := y + int(i / KEY_COLS) * 18.0
+			var kr := Rect2(kx, ky, kw, 14)
+			var sel := i == _key
+			draw_rect(kr.grow(1.0), Const.INK)
+			draw_rect(kr, Color("c0392f") if sel else Color(Const.INK, 0.6))
+			TextDraw.centered(self, font, kr.get_center().x, kr.end.y - 3.0, str(CODE_KEYS[i]), 8, Color.WHITE if sel else Const.CREAM)
+		TextDraw.centered(self, font, 240.0, r.end.y - 8.0, "Ask the host for their barn code. BACK cancels.", 8, Color(Const.CREAM, 0.6))
 	elif _typing:
 		TextDraw.centered(self, font, 240.0, y, "THE HOST'S ADDRESS (type it, or pick keys)", 8, Const.GOLD)
 		y += 16.0
@@ -160,11 +235,11 @@ func _draw() -> void:
 		y += 11.0
 		TextDraw.centered(self, font, 240.0, y, "your couch players keep playing as normal.", 8, Const.CREAM)
 		y += 11.0
-		TextDraw.centered(self, font, 240.0, y, "Join: type the host's address to play in their barn.", 8, Const.CREAM)
+		TextDraw.centered(self, font, 240.0, y, "A barn code works anywhere; an address needs the same Wi-Fi.", 8, Const.CREAM)
 	if not _typing:
 		var items := _items()
 		for i in items.size():
-			var iy := r.position.y + 96.0 + i * 18.0
+			var iy := r.position.y + (96.0 if items.size() <= 3 else 72.0) + i * 18.0
 			var sel := i == _sel
 			var br := Rect2(160, iy - 10.0, 160, 14)
 			if not Art.draw_hslice(self, "plaque_red" if sel else "plaque_wood", br):

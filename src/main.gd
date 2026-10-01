@@ -132,6 +132,12 @@ func _setup_net(how: String) -> void:
 	elif how.begins_with("join:"):
 		Net.join(how.substr(5), port)
 		show_screen(&"title", {}, true)
+	elif how == "host_code":
+		Net.host_code()
+		show_screen(&"lobby", {}, true)
+	elif how.begins_with("join_code:"):
+		Net.join_code(how.substr(10))
+		show_screen(&"title", {}, true)
 
 
 func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = false) -> void:

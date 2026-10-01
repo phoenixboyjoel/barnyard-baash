@@ -12,6 +12,9 @@ extends Node
 enum Role { OFFLINE, HOST, CLIENT }
 
 const PORT := 24680
+## The matchmaker for barn codes (tools/signal). Set once it is deployed;
+## --signal=ws://127.0.0.1:8787/ws points tests at `npm run dev` instead.
+const SIGNAL_URL := "wss://barnyard-baash-signal.REPLACE-ME.workers.dev/ws"
 ## Remote machines a host accepts. Player slots are still capped at four.
 const MAX_PEERS := 3
 const BUTTONS := 4
@@ -27,10 +30,15 @@ var peers: Dictionary = {}
 var remote: Dictionary = {}
 
 var _peer: ENetMultiplayerPeer
+## Online by barn code (WebRTC); null when hosting or joining by address.
+var _link: RtcLink
+## The current barn code ("" when playing by address or offline).
+var barn_code := ""
 var _next_index := 1
 ## Client: devices this machine has used. Once active they keep reporting
 ## (their releases too); idle pads nobody touched stay quiet.
 var _sent_active: Dictionary = {}
+var _in_seq := 0
 ## Host: the router's answer to "open the port" (UPnP), and the public
 ## address it reports. "" until it answers.
 var upnp_state := ""
@@ -74,6 +82,9 @@ func _notification(what: int) -> void:
 		if _peer != null:
 			_peer.close()
 		_peer = null
+		if _link != null:
+			_link.close()
+		_link = null
 		role = Role.OFFLINE
 		_finish_router_thread()
 
@@ -144,6 +155,10 @@ func leave() -> void:
 	if _peer != null:
 		_peer.close()
 	_peer = null
+	if _link != null:
+		_link.close()
+	_link = null
+	barn_code = ""
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	role = Role.OFFLINE
 	peers.clear()
@@ -162,8 +177,8 @@ func leave() -> void:
 
 ## Host: drop one friend (their pause menu's LEAVE GAME).
 func kick(id: int) -> void:
-	if role == Role.HOST and _peer != null and peers.has(id):
-		_peer.disconnect_peer(id)
+	if role == Role.HOST and peers.has(id):
+		multiplayer.multiplayer_peer.disconnect_peer(id)
 
 
 ## The peer id a remote device belongs to ("r2:kb1" -> 2), or 0.
@@ -275,9 +290,10 @@ func _draw_overlay() -> void:
 	# in a match only the essentials, so the corner stays clear
 	var in_match := str(Game.main.current_name) == "match"
 	if role == Role.HOST:
+		var where := ("CODE %s" % barn_code) if barn_code != "" else lan_address()
 		txt = "HOSTING  -  %d friend%s" % [peers.size(), "" if peers.size() == 1 else "s"]
 		if not in_match:
-			txt = "HOSTING  %s  -  %d friend%s" % [lan_address(), peers.size(), "" if peers.size() == 1 else "s"]
+			txt = "HOSTING  %s  -  %d friend%s" % [where, peers.size(), "" if peers.size() == 1 else "s"]
 	elif mirror:
 		txt = "ONLINE  -  %s" % ("%d ms" % ping_ms if ping_ms >= 0 else "...")
 		if not in_match:
@@ -340,6 +356,8 @@ func _drop_players(id: int) -> void:
 
 func _on_connected() -> void:
 	_set_status("Connected")
+	if _link != null and Game.autotest.has("net"):
+		print("NET channels %s" % _link.channel_report(1))
 	_own_state = {"players": Game.players.duplicate(true), "rules": Game.rules.duplicate(true)}
 
 
@@ -378,6 +396,96 @@ func _welcome(id: int) -> void:
 	_rx_screen.rpc_id(id, str(tgt), var_to_bytes(Game.main.target_params if tgt == Game.main.target_name else Game.main.current_params))
 	if scr is Match and not (scr as Match).net_round.is_empty():
 		_rx_round.rpc_id(id, var_to_bytes((scr as Match).net_round))
+
+
+# ================================================================== barn codes
+
+## Browsers can't open ports, and a desktop needs the webrtc-native plugin
+## for this; ENet direct IP is the other way, desktop only.
+func can_use_codes() -> bool:
+	return OS.has_feature("web") or _rtc_works()
+
+
+func can_use_address() -> bool:
+	return not OS.has_feature("web")
+
+
+var _rtc_checked := -1
+
+
+func _rtc_works() -> bool:
+	if _rtc_checked < 0:
+		_rtc_checked = 1 if WebRTCPeerConnection.new().initialize({}) == OK else 0
+	return _rtc_checked == 1
+
+
+func signal_url() -> String:
+	return str(Game.autotest.get("signal", SIGNAL_URL))
+
+
+## Open a barn that friends join with a code (works across the internet
+## without router settings: the players connect peer to peer, or through
+## the matchmaker's TURN relay).
+func host_code() -> void:
+	leave()
+	_link = RtcLink.new()
+	_link.joined.connect(_on_link_joined)
+	_link.failed.connect(_on_link_failed)
+	_link.closed.connect(_on_server_gone)
+	_link.fast_packet.connect(_on_fast)
+	_set_status("Getting a barn code...")
+	_link.host(signal_url())
+
+
+func join_code(code: String) -> void:
+	leave()
+	_link = RtcLink.new()
+	_link.joined.connect(_on_link_joined)
+	_link.failed.connect(_on_link_failed)
+	_link.closed.connect(_on_server_gone)
+	_link.fast_packet.connect(_on_fast)
+	_set_status("Looking for barn %s..." % code)
+	_link.join(signal_url(), code)
+
+
+func _on_link_joined(code: String, id: int) -> void:
+	barn_code = code
+	multiplayer.multiplayer_peer = _link.rtc
+	if id == 1:
+		role = Role.HOST
+		_next_index = 1
+		_set_status("Barn code: %s" % code)
+		if Game.autotest.has("net"):
+			print("NET code=%s" % code)
+	else:
+		role = Role.CLIENT
+		_set_status("Connecting to barn %s..." % code)
+
+
+## Fast-channel packets: first byte 1 = a client's inputs, 2 = a snapshot.
+const FAST_INPUT := 1
+const FAST_SNAP := 2
+
+
+func _on_fast(from: int, data: PackedByteArray) -> void:
+	if data.is_empty():
+		return
+	var body := data.slice(1)
+	match data[0]:
+		FAST_INPUT:
+			if role == Role.HOST:
+				_on_input(from, body)
+		FAST_SNAP:
+			if role == Role.CLIENT:
+				_on_snap(body)
+
+
+func _on_link_failed(msg: String) -> void:
+	var was_client := role == Role.CLIENT
+	leave()
+	_set_status(msg)
+	if was_client and Game.main != null and str(Game.main.current_name) != "online":
+		Game.main.show_screen(&"title")
 
 
 # ================================================================== remote input
@@ -467,7 +575,14 @@ func _send_inputs() -> void:
 			_sent_active[d] = true
 		pack.append([d, snappedf(f.move.x, 0.01), snappedf(f.move.y, 0.01), bits])
 	if not pack.is_empty():
-		_rx_input.rpc_id(1, var_to_bytes(pack))
+		_in_seq += 1
+		var bytes := var_to_bytes([_in_seq, pack])
+		if _link != null and _link.has_fast(1):
+			var out := PackedByteArray([FAST_INPUT])
+			out.append_array(bytes)
+			_link.send_fast(1, out)
+		else:
+			_rx_input.rpc_id(1, bytes)
 
 
 
@@ -475,10 +590,21 @@ func _send_inputs() -> void:
 func _rx_input(data: PackedByteArray) -> void:
 	if role != Role.HOST:
 		return
-	var id := multiplayer.get_remote_sender_id()
+	_on_input(multiplayer.get_remote_sender_id(), data)
+
+
+func _on_input(id: int, data: PackedByteArray) -> void:
 	if not peers.has(id):
 		return
-	var pack: Variant = bytes_to_var(data)
+	var msg: Variant = bytes_to_var(data)
+	if typeof(msg) != TYPE_ARRAY or (msg as Array).size() != 2:
+		return
+	# the fast channel is unordered: a late, older packet must not undo a newer one
+	var seq := int(msg[0])
+	if seq <= int(peers[id].get("seq", 0)):
+		return
+	peers[id]["seq"] = seq
+	var pack: Variant = msg[1]
 	if typeof(pack) != TYPE_ARRAY:
 		return
 	for e in pack:
@@ -544,6 +670,8 @@ func now_ms() -> int:
 
 func _process(delta: float) -> void:
 	_overlay.queue_redraw()
+	if _link != null:
+		_link.poll(delta)
 	if role == Role.CLIENT and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		_ping_t -= delta
 		if _ping_t <= 0.0:
@@ -758,7 +886,14 @@ func _send_snapshot() -> void:
 		_stat_max = maxi(_stat_max, bytes.size())
 		if _stat_n % 150 == 0:
 			print("NET snapshot bytes avg=%d max=%d (%s)" % [_stat_sum / _stat_n, _stat_max, Game.main.current_name])
-	_rx_snap.rpc(bytes)
+	if _link == null:
+		_rx_snap.rpc(bytes)
+		return
+	var out := PackedByteArray([FAST_SNAP])
+	out.append_array(bytes)
+	for id in peers:
+		if not _link.send_fast(int(id), out):
+			_rx_snap.rpc_id(int(id), bytes)
 
 
 var _stat_n := 0
@@ -768,6 +903,10 @@ var _stat_max := 0
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
 func _rx_snap(data: PackedByteArray) -> void:
+	_on_snap(data)
+
+
+func _on_snap(data: PackedByteArray) -> void:
 	if role != Role.CLIENT:
 		return
 	var s: Variant = bytes_to_var(data)
@@ -782,7 +921,14 @@ func _rx_snap(data: PackedByteArray) -> void:
 		_clock_set = true
 	else:
 		_clock_off = lerpf(_clock_off, off, 0.01)
-	_snaps.append(snap)
+	# unordered delivery: keep the buffer sorted by host time, drop repeats
+	var t := float(snap["t"])
+	var at := _snaps.size()
+	while at > 0 and float(_snaps[at - 1]["t"]) > t:
+		at -= 1
+	if at > 0 and float(_snaps[at - 1]["t"]) == t:
+		return
+	_snaps.insert(at, snap)
 	if _snaps.size() > 30:
 		_snaps.pop_front()
 

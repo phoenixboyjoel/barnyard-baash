@@ -97,6 +97,15 @@ func _parse_args() -> void:
 		if arg.begins_with("--"):
 			var kv := arg.substr(2).split("=", true, 1)
 			autotest[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	# the browser build takes the same test settings from the page address
+	# (?autotest=flow&net=join_code:12345...), but only when served locally
+	if OS.has_feature("web"):
+		var host_name := str(JavaScriptBridge.eval("window.location.hostname", true))
+		if host_name == "localhost" or host_name == "127.0.0.1":
+			var q := str(JavaScriptBridge.eval("window.location.search", true)).trim_prefix("?")
+			for pair in q.split("&", false):
+				var kv2 := pair.split("=", true, 1)
+				autotest[kv2[0].uri_decode()] = kv2[1].uri_decode() if kv2.size() > 1 else "1"
 
 
 func reset_players() -> void:
