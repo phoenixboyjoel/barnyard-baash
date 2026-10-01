@@ -23,6 +23,11 @@ var hat_sprite: Sprite2D
 var _hat_data: Array = []
 var _anim_meta: Dictionary = {}
 var hat_lost := false
+## Online: the flash this frame (the host sends it to its mirrors), and on a
+## mirror, whether the fighter is carrying something (the tag sits higher).
+var net_flash := 0.0
+var net_flash_white := false
+var net_carrying := false
 
 
 func setup(p_f: Fighter) -> void:
@@ -222,6 +227,8 @@ func tick(delta: float) -> void:
 		fl = 0.85
 	elif charge_shake:
 		fl = 0.35 * (0.5 + 0.5 * sin(_time * 30.0)) + (0.3 if f.charge_t >= float(f.move.get("charge_max", 99.0)) else 0.0)
+	net_flash = fl
+	net_flash_white = _flash_t > 0.0
 	if mat != null:
 		mat.set_shader_parameter("flash", fl)
 		mat.set_shader_parameter("flash_color", Color.WHITE if _flash_t > 0.0 else Const.GOLD)
@@ -267,8 +274,34 @@ func _special_anim() -> StringName:
 	return &""
 
 
+## Online mirror: show the host's frame exactly (no local animation).
+func net_show(anim: StringName, frame: int, sprite_mod: Color, flash_amt: float, white: bool) -> void:
+	if sprite.animation != anim or sprite.is_playing():
+		sprite.stop()
+		sprite.animation = anim
+	sprite.frame = frame
+	_anim = anim
+	sprite.modulate = sprite_mod
+	if mat != null:
+		mat.set_shader_parameter("flash", flash_amt)
+		mat.set_shader_parameter("flash_color", Color.WHITE if white else Const.GOLD)
+		mat.set_shader_parameter("outline_color", Color(f.color, 0.85) if Game.settings.get("outlines", true) else Color(0, 0, 0, 0))
+	_update_hat()
+
+
+## Online mirror: an afterimage the host's fighter left (see _spawn_ghost).
+func net_ghost(anim: StringName, frame: int, pos: Vector2, offset: Vector2, rot: float, flip: bool, color: Color) -> void:
+	if not Net.cos("V%d" % f.slot, &"net_ghost", [anim, frame, pos, offset, rot, flip, color]):
+		return
+	var tex := sprite.sprite_frames.get_frame_texture(anim, frame) if has_sheet else null
+	if tex != null and f.arena != null:
+		f.arena.fx.ghost(tex, pos, offset, rot, flip, color)
+
+
 ## Big hits knock the hat off; it tumbles away and comes back on respawn.
 func knock_hat(vel: Vector2) -> void:
+	if not Net.cos("V%d" % f.slot, &"knock_hat", [vel]):
+		return
 	if hat_sprite == null or hat_lost or not hat_sprite.visible:
 		return
 	hat_lost = true
@@ -308,6 +341,8 @@ func _spawn_ghost() -> void:
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if tex == null:
 		return
+	if Net.is_host():
+		Net.cos("V%d" % f.slot, &"net_ghost", [sprite.animation, sprite.frame, sprite.global_position, sprite.offset, pivot.global_rotation, scale.x < 0.0, f.color])
 	f.arena.fx.ghost(tex, sprite.global_position, sprite.offset, pivot.global_rotation, scale.x < 0.0, f.color)
 
 
@@ -398,7 +433,7 @@ func _draw_overlays() -> void:
 			draw_rect(Rect2(dp2.x, dp2.y, 1.0, 2.0), Color("8fd7ff"))
 	if f.st != Fighter.St.KO and f.st != Fighter.St.HELD:
 		var tag_y := -h - 12.0 - f.def.hold_height * 0.0
-		if f.held_prop != null or f.held_fighter != null:
+		if f.held_prop != null or f.held_fighter != null or net_carrying:
 			tag_y -= 14.0
 		var tri := PackedVector2Array([Vector2(-2.0, tag_y), Vector2(2.0, tag_y), Vector2(0.0, tag_y + 2.0)])
 		draw_colored_polygon(tri, f.color)
@@ -406,7 +441,7 @@ func _draw_overlays() -> void:
 		var pct := f.grab_charge / Fighter.GRAB_CHARGE_MAX
 		var bw := 14.0
 		var by := -h - 20.0
-		if f.held_prop != null or f.held_fighter != null:
+		if f.held_prop != null or f.held_fighter != null or net_carrying:
 			by -= 12.0
 		draw_rect(Rect2(-bw * 0.5 - 1.0, by - 1.0, bw + 2.0, 4.0), Const.INK)
 		draw_rect(Rect2(-bw * 0.5, by, bw * pct, 2.0), Const.GOLD if pct >= 1.0 else f.color)

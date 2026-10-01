@@ -56,6 +56,11 @@ func is_client() -> bool:
 	return role == Role.CLIENT
 
 
+## True on a client while it follows the host (its own game is switched off).
+func mirroring() -> bool:
+	return role == Role.CLIENT and mirror
+
+
 func _set_status(text: String) -> void:
 	status = text
 	status_changed.emit(text)
@@ -96,6 +101,7 @@ func join(address: String, port: int = PORT) -> Error:
 
 
 func leave() -> void:
+	var was_mirror := mirroring()
 	if _peer != null:
 		_peer.close()
 	_peer = null
@@ -103,7 +109,14 @@ func leave() -> void:
 	role = Role.OFFLINE
 	peers.clear()
 	remote.clear()
+	mirror = false
+	_snaps.clear()
+	_ev_queue.clear()
+	_clock_set = false
+	pending_round = {}
 	_set_status("")
+	if was_mirror:
+		_restore_own()
 
 
 func _on_peer_connected(id: int) -> void:
@@ -112,6 +125,7 @@ func _on_peer_connected(id: int) -> void:
 	peers[id] = {"index": _next_index, "ping": 0.0}
 	_next_index += 1
 	_set_status("Friend %d connected" % int(peers[id]["index"]))
+	_welcome(id)
 
 
 func _on_peer_disconnected(id: int) -> void:
@@ -126,6 +140,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 func _on_connected() -> void:
 	_set_status("Connected")
+	_own_state = {"players": Game.players.duplicate(true), "rules": Game.rules.duplicate(true)}
 
 
 func _on_failed() -> void:
@@ -136,6 +151,32 @@ func _on_failed() -> void:
 func _on_server_gone() -> void:
 	leave()
 	_set_status("The host closed the barn")
+
+
+## Client: back from someone else's barn to our own picks and rules.
+var _own_state: Dictionary = {}
+
+
+func _restore_own() -> void:
+	Engine.time_scale = 1.0
+	Audio.stop_all_loops()
+	if not _own_state.is_empty():
+		Game.players.assign(_own_state["players"])
+		Game.rules = _own_state["rules"]
+	_own_state = {}
+	if Game.main != null:
+		Game.main.show_screen(&"title")
+
+
+## Host: a friend just connected; bring them to where we are.
+func _welcome(id: int) -> void:
+	if Game.main == null:
+		return
+	_rx_game.rpc_id(id, var_to_bytes(game_state()))
+	var scr: Node = Game.main.current
+	_rx_screen.rpc_id(id, str(Game.main.current_name), var_to_bytes(Game.main.current_params))
+	if scr is Match and not (scr as Match).net_round.is_empty():
+		_rx_round.rpc_id(id, var_to_bytes((scr as Match).net_round))
 
 
 # ================================================================== remote input
@@ -263,3 +304,259 @@ func _rx_input(data: PackedByteArray) -> void:
 			r["menu"][i] = on2
 			if on2:
 				r["mlatch"][i] = true
+
+
+# ================================================================== mirror
+# The host runs the only game. Clients follow its screens with the simulation
+# switched off ("mirror" mode) and draw what the host sends:
+# - the screen and its params, and each round's setup (reliable),
+# - Game's shared state (players, rules, perks, scores) whenever it changes,
+# - a snapshot of the current screen 30 times a second (unreliable),
+# - every sound, effect, shake, banner and announcer line as an event
+#   (reliable), played when the client's view reaches that moment.
+# Clients show the host's past by INTERP_MS so two snapshots are always there
+# to blend between.
+
+const SNAP_HZ := 30.0
+const INTERP_MS := 100.0
+
+## Client: following the host's screens (no local simulation).
+var mirror := false
+## Client: device id -> label, as the host names them ("ONLINE 1", "PAD 1").
+var labels: Dictionary = {}
+## Client: the last round setup, kept until the match screen is ready for it.
+var pending_round: Dictionary = {}
+
+var _last_snap_ms := 0
+var _events: Array = []
+var _last_game := PackedByteArray()
+var _snaps: Array = []
+var _ev_queue: Array = []
+var _clock_off := 0.0
+var _clock_set := false
+var _replay_key := ""
+
+
+func now_ms() -> int:
+	return Time.get_ticks_msec()
+
+
+func _process(_delta: float) -> void:
+	if role == Role.HOST:
+		if not peers.is_empty():
+			if now_ms() - _last_snap_ms >= int(1000.0 / SNAP_HZ):
+				_last_snap_ms = now_ms()
+				_send_snapshot()
+			_flush_events()
+	elif role == Role.CLIENT and mirror:
+		_mirror_tick()
+
+
+# ------------------------------------------------------------------ cosmetics
+
+## Every sound, effect, shake, banner and announcer line goes through here
+## first. Offline it just says yes. The host records the call for its clients
+## and plays it. A mirroring client plays only the exact call being replayed,
+## so nothing its own (switched-off) game would do plays twice.
+func cos(target: String, method: StringName, args: Array = []) -> bool:
+	if role == Role.HOST:
+		if not peers.is_empty():
+			_events.append([now_ms(), target, method, args])
+		return true
+	if role == Role.CLIENT and mirror:
+		return _replay_key == target + "." + str(method)
+	return true
+
+
+## Client: run one cosmetic call locally as if the host had sent it (the
+## music when a mirrored screen opens, before any event arrives).
+func as_replay(target: String, method: StringName, fn: Callable) -> void:
+	var was := _replay_key
+	_replay_key = target + "." + str(method)
+	fn.call()
+	_replay_key = was
+
+
+func _flush_events() -> void:
+	if _events.is_empty():
+		return
+	_rx_events.rpc(var_to_bytes(_events))
+	_events.clear()
+
+
+@rpc("authority", "call_remote", "reliable", 0)
+func _rx_events(data: PackedByteArray) -> void:
+	var evs: Variant = bytes_to_var(data)
+	if typeof(evs) == TYPE_ARRAY:
+		_ev_queue.append_array(evs)
+
+
+func _replay(e: Array) -> void:
+	var target := str(e[1])
+	var method := StringName(str(e[2]))
+	var obj: Object = _resolve(target)
+	if obj == null or not obj.has_method(method):
+		return
+	_replay_key = target + "." + str(method)
+	obj.callv(method, e[3])
+	_replay_key = ""
+
+
+## A cosmetic target by its short name: A audio, J juice, N announcer, and on
+## the current screen F effects, H the HUD, V<slot> a fighter's visual.
+func _resolve(target: String) -> Object:
+	match target:
+		"A":
+			return Audio
+		"J":
+			return Juice
+		"N":
+			return Announcer
+	var scr: Node = Game.main.current if Game.main != null else null
+	if scr == null:
+		return null
+	if target == "F":
+		return scr.get("fx")
+	if target == "H":
+		return scr.get("hud")
+	if target.begins_with("V") and scr is Match:
+		var f: Fighter = (scr as Match).fighter_for_slot(int(target.substr(1)))
+		return f.visual if f != null else null
+	return null
+
+
+# ------------------------------------------------------------------ shared state
+
+## What every machine needs to agree on outside the current screen.
+func game_state() -> Dictionary:
+	var lab := {}
+	for p in Game.players:
+		var d := str(p["device"])
+		if d != "":
+			lab[d] = Controls.device_label(d)
+	return {
+		"players": Game.players, "rules": Game.rules, "perks": Game.perks, "stats": Game.stats,
+		"round_wins": Game.round_wins, "team_wins": Game.team_wins, "round_number": Game.round_number,
+		"last_winner": Game.last_winner, "round_mode": Game.round_mode, "labels": lab,
+	}
+
+
+@rpc("authority", "call_remote", "reliable", 0)
+func _rx_game(data: PackedByteArray) -> void:
+	var g: Variant = bytes_to_var(data)
+	if typeof(g) != TYPE_DICTIONARY:
+		return
+	var d: Dictionary = g
+	Game.players.assign(d["players"])
+	Game.rules = d["rules"]
+	Game.perks = d["perks"]
+	Game.stats.assign(d["stats"])
+	Game.round_wins.assign(d["round_wins"])
+	Game.team_wins.assign(d["team_wins"])
+	Game.round_number = int(d["round_number"])
+	Game.last_winner = int(d["last_winner"])
+	Game.round_mode = str(d["round_mode"])
+	labels = d["labels"]
+
+
+# ------------------------------------------------------------------ screens
+
+## Host: main switched screens; clients follow.
+func host_screen(screen: StringName, params: Dictionary) -> void:
+	if role != Role.HOST or peers.is_empty():
+		return
+	_send_game(true)
+	_rx_screen.rpc(str(screen), var_to_bytes(params))
+
+
+## Host: a match round began; clients build the same farm.
+func host_round(setup: Dictionary) -> void:
+	if role != Role.HOST or peers.is_empty():
+		return
+	_send_game(true)
+	_rx_round.rpc(var_to_bytes(setup))
+
+
+@rpc("authority", "call_remote", "reliable", 0)
+func _rx_screen(screen: String, params: PackedByteArray) -> void:
+	if role != Role.CLIENT:
+		return
+	var pr: Variant = bytes_to_var(params)
+	_snaps.clear()
+	mirror = true
+	pending_round = {}
+	Game.main.show_screen(StringName(screen), pr if typeof(pr) == TYPE_DICTIONARY else {})
+
+
+@rpc("authority", "call_remote", "reliable", 0)
+func _rx_round(data: PackedByteArray) -> void:
+	var s: Variant = bytes_to_var(data)
+	if typeof(s) != TYPE_DICTIONARY:
+		return
+	pending_round = s
+	var scr: Node = Game.main.current
+	if scr != null and scr.has_method("mirror_round"):
+		scr.call("mirror_round")
+
+
+func _send_game(force: bool = false) -> void:
+	var gs := var_to_bytes(game_state())
+	if force or gs != _last_game:
+		_last_game = gs
+		_rx_game.rpc(gs)
+
+
+func _send_snapshot() -> void:
+	_send_game()
+	var scr: Node = Game.main.current if Game.main != null else null
+	if scr == null:
+		return
+	var snap := {"t": now_ms(), "ts": Engine.time_scale, "s": str(Game.main.current_name)}
+	if scr.has_method("net_pack"):
+		snap["d"] = scr.call("net_pack")
+	_rx_snap.rpc(var_to_bytes(snap))
+
+
+@rpc("authority", "call_remote", "unreliable_ordered", 2)
+func _rx_snap(data: PackedByteArray) -> void:
+	if role != Role.CLIENT:
+		return
+	var s: Variant = bytes_to_var(data)
+	if typeof(s) != TYPE_DICTIONARY:
+		return
+	var snap: Dictionary = s
+	# host clock minus ours, minus the trip: the largest value seen is the
+	# closest to the true offset, so jump up to it and drift down slowly
+	var off := float(snap["t"]) - now_ms()
+	if not _clock_set or off > _clock_off:
+		_clock_off = off
+		_clock_set = true
+	else:
+		_clock_off = lerpf(_clock_off, off, 0.01)
+	_snaps.append(snap)
+	if _snaps.size() > 30:
+		_snaps.pop_front()
+
+
+func _mirror_tick() -> void:
+	if not _clock_set:
+		return
+	var view := now_ms() + _clock_off - INTERP_MS
+	while not _ev_queue.is_empty() and float(_ev_queue[0][0]) <= view:
+		_replay(_ev_queue.pop_front())
+	if _snaps.is_empty():
+		return
+	var a: Dictionary = _snaps[0]
+	var b: Dictionary = _snaps[0]
+	for i in _snaps.size():
+		if float(_snaps[i]["t"]) <= view:
+			a = _snaps[i]
+			b = _snaps[mini(i + 1, _snaps.size() - 1)]
+	var span := float(b["t"]) - float(a["t"])
+	var k := clampf((view - float(a["t"])) / span, 0.0, 1.0) if span > 0.0 else 0.0
+	Engine.time_scale = float(a["ts"])
+	var scr: Node = Game.main.current
+	if scr == null or str(Game.main.current_name) != str(a["s"]) or not scr.has_method("net_apply") or not a.has("d"):
+		return
+	var bd: Dictionary = b["d"] if str(b["s"]) == str(a["s"]) and b.has("d") else a["d"]
+	scr.call("net_apply", a["d"], bd, k)

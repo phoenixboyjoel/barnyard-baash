@@ -41,7 +41,22 @@ func take_attack(by: Fighter, dir: Vector2, kb: float) -> void:
 	arena.fx.text_pop(top, word, Const.GOLD if _combo > 2 else Const.CREAM, _combo > 2 or kb > 380.0)
 
 
+func net_pack() -> Array:
+	return [snappedf(_angle, 0.01), _combo, snappedf(_combo_t, 0.01), _best, snappedf(_flash, 0.01)]
+
+
+func net_apply(a: Array) -> void:
+	_angle = float(a[0])
+	_combo = int(a[1])
+	_combo_t = float(a[2])
+	_best = int(a[3])
+	_flash = float(a[4])
+	queue_redraw()
+
+
 func _physics_process(delta: float) -> void:
+	if Net.mirroring():
+		return
 	_combo_t = maxf(0.0, _combo_t - delta)
 	_flash = maxf(0.0, _flash - delta)
 	# a springy post: angle pulls back to upright, wobble dies out

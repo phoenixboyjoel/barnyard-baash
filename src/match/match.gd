@@ -102,6 +102,11 @@ var _last_ko_pos := Vector2(-1, -1)
 var _last_ko_time := -100.0
 var _cam_tw: Tween
 var _picker: PerkPicker
+## Online: this round's setup as the host chose it (sent to clients).
+var net_round: Dictionary = {}
+## Online client: host prop id -> local puppet.
+var _net_props: Dictionary = {}
+var _pause: PauseMenu
 ## Autotest only: signature moves used per slot, and Barnyard Happenings seen.
 var special_log: Dictionary = {}
 var event_log: Array[String] = []
@@ -124,9 +129,16 @@ func _ready() -> void:
 	hud = MatchHud.new()
 	add_child(hud)
 	hud.setup(self)
-	var pm := PauseMenu.new()
-	add_child(pm)
-	pm.setup(self)
+	_pause = PauseMenu.new()
+	add_child(_pause)
+	_pause.setup(self)
+	if Net.mirroring():
+		# an online client draws the host's match: no rolls, no rules of its own
+		mode = ModeRules.create(str(Game.rules.get("mode", "ffa")))
+		mode.setup(self)
+		Announcer.set_match(self)
+		mirror_round()
+		return
 	Game.new_match_stats()
 	Game.round_mode = ""
 	mode = ModeRules.create(str(Game.rules.get("mode", "ffa")))
@@ -136,7 +148,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if mode != null:
+	if mode != null and not Net.mirroring():
 		mode.cleanup()
 	Announcer.set_match(null)
 	Audio.stop_all_loops()
@@ -200,6 +212,9 @@ func start_round() -> void:
 	if int(Game.rules.get("shuffle", 0)) > 0 and Game.round_number > 1:
 		_shuffle_animals()
 	_spawn_fighters()
+	net_round = {"stage": str(sid), "mod": str(modifier.get("id", "")), "shuffled": shuffled,
+		"mode": Game.mode_id(), "hazards": stage.hazards_on}
+	Net.host_round(net_round)
 	var pi := int(Game.rules.get("props", 1))
 	prop_interval = float(modifier.get("prop_interval", PROP_INTERVALS[clampi(pi, 0, 3)]))
 	prop_max = int(modifier.get("prop_max", PROP_MAXES[clampi(pi, 0, 3)]))
@@ -346,6 +361,8 @@ func _spawn_fighters() -> void:
 
 func _physics_process(delta: float) -> void:
 	time += delta
+	if Net.mirroring():
+		return
 	_phase_t += delta
 	if Game.demo and time > 0.5 and Controls.any_key_pressed():
 		Game.end_demo()
@@ -804,6 +821,161 @@ func has_tractor() -> bool:
 		if c is Tractor:
 			return true
 	return false
+
+
+# ================================================================== online mirror
+
+## Client: build the round the host just started (Net.pending_round).
+func mirror_round() -> void:
+	var s: Dictionary = Net.pending_round
+	if s.is_empty() or world == null:
+		return
+	Net.pending_round = {}
+	net_round = s
+	if _picker != null and is_instance_valid(_picker):
+		_picker.queue_free()
+	_picker = null
+	if mode == null or str(mode.id) != str(s["mode"]):
+		mode = ModeRules.create(str(s["mode"]))
+		mode.setup(self)
+	for c in world.get_children():
+		c.queue_free()
+	fighters.clear()
+	props.clear()
+	hittables.clear()
+	_net_props.clear()
+	fx.clear_all()
+	camera.zoom = Vector2.ONE
+	camera.position = Const.VIEW * 0.5
+	modifier = {}
+	for md in MODIFIERS:
+		if str(md["id"]) == str(s["mod"]):
+			modifier = md
+	shuffled = bool(s["shuffled"])
+	var sid := StringName(str(s["stage"]))
+	stage = (STAGES.get(sid, STAGES[&"barnyard"]) as GDScript).new() as Stage
+	stage.hazards_on = bool(s["hazards"])
+	world.add_child(stage)
+	stage.build(self)
+	if modifier.get("slip", false):
+		for b in stage.blocks:
+			var r: Rect2 = b["rect"]
+			stage.add_zone(Rect2(r.position.x, r.position.y - 3.0, r.size.x, 4.0), &"slip", Color("fff2a8"))
+	if modifier.get("bouncy", false):
+		for b in stage.blocks:
+			var r2: Rect2 = b["rect"]
+			stage.add_bounce(Rect2(r2.position.x, r2.position.y - 2.0, r2.size.x, 3.0), 250.0)
+	phase = Phase.INTRO
+	fighting = false
+	Net.as_replay("A", &"music", func() -> void: Audio.music(stage.music))
+
+
+## Host: what this match looks like right now, for Net's snapshots.
+func net_pack() -> Dictionary:
+	var fs: Array = []
+	for f in fighters:
+		if is_instance_valid(f):
+			fs.append([f.slot, str(f.def.id), f.skin, f.team, f.net_pack(), str(Game.players[f.slot].get("hat", ""))])
+	var ps: Array = []
+	for c in world.get_children():
+		if c is Prop and not c.is_queued_for_deletion():
+			ps.append([c.get_instance_id(), str((c as Prop).kind), (c as Prop).net_pack()])
+	var d := {
+		"m": [phase, snappedf(_phase_t, 0.01), fighting, snappedf(round_time, 0.01), sudden, camera.zoom, camera.position,
+			round_winner, round_winner_team, is_draw, hud.tip],
+		"f": fs,
+		"p": ps,
+		"pa": _pause.net_pack(),
+	}
+	if _picker != null and is_instance_valid(_picker):
+		d["pk"] = _picker.net_pack()
+	return d
+
+
+## Client: show snapshot a, blending positions toward b by k.
+func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
+	if stage == null:
+		return
+	var m: Array = a["m"]
+	phase = int(m[0])
+	_phase_t = float(m[1])
+	fighting = m[2]
+	round_time = float(m[3])
+	sudden = m[4]
+	camera.zoom = m[5]
+	camera.position = m[6]
+	round_winner = int(m[7])
+	round_winner_team = int(m[8])
+	is_draw = m[9]
+	hud.tip = str(m[10])
+	_net_fighters(a["f"], b.get("f", []), k)
+	_net_props_apply(a["p"], b.get("p", []), k)
+	_pause.net_apply(a["pa"])
+	if a.has("pk"):
+		if _picker == null or not is_instance_valid(_picker):
+			_picker = PerkPicker.new()
+			add_child(_picker)
+			_picker.net_setup(self)
+		_picker.net_apply(a["pk"])
+	elif _picker != null and is_instance_valid(_picker) and _picker.puppet:
+		_picker.queue_free()
+		_picker = null
+
+
+func _net_fighters(fa: Array, fb: Array, k: float) -> void:
+	var nxt := {}
+	for e in fb:
+		nxt[int(e[0])] = e[4]
+	var seen := {}
+	for e in fa:
+		var slot := int(e[0])
+		seen[slot] = true
+		var f := fighter_for_slot(slot)
+		# a new animal, look, team or hat: rebuild the puppet (the hat is read at setup)
+		var look := "%s|%s|%s|%s" % [e[1], e[2], e[3], e[5] if e.size() > 5 else ""]
+		if f != null and str(f.get_meta("net_look", "")) != look:
+			fighters.erase(f)
+			f.queue_free()
+			f = null
+		if f == null:
+			f = Fighter.new()
+			f.name = "Fighter%d" % slot
+			world.add_child(f)
+			f.setup(slot, Animals.get_def(StringName(str(e[1]))), int(e[2]), "", int(e[3]), self)
+			f.puppet = true
+			f.collision_layer = 0
+			f.collision_mask = 0
+			f.set_meta("net_look", look)
+			fighters.append(f)
+		f.net_apply(e[4], nxt.get(slot, e[4]), k)
+	for f in fighters.duplicate():
+		if not seen.has(f.slot):
+			fighters.erase(f)
+			f.queue_free()
+
+
+func _net_props_apply(pa: Array, pb: Array, k: float) -> void:
+	var nxt := {}
+	for e in pb:
+		nxt[int(e[0])] = e[2]
+	var seen := {}
+	for e in pa:
+		var id := int(e[0])
+		seen[id] = true
+		var p: Prop = _net_props.get(id, null)
+		if p == null or not is_instance_valid(p):
+			p = Prop.new()
+			p.setup(StringName(str(e[1])), self)
+			p.net_puppet()
+			world.add_child(p)
+			_net_props[id] = p
+		p.net_apply(e[2], nxt.get(id, e[2]), k)
+	for id in _net_props.keys():
+		if not seen.has(id):
+			var p: Prop = _net_props[id]
+			if is_instance_valid(p):
+				p.queue_free()
+			_net_props.erase(id)
 
 
 func fighter_for_slot(s: int) -> Fighter:

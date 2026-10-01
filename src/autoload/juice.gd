@@ -19,6 +19,8 @@ func _ready() -> void:
 
 
 func hitstop(seconds: float) -> void:
+	if Net.is_client() and Net.mirror:
+		return
 	if seconds <= 0.0:
 		return
 	var until := Time.get_ticks_msec() + int(seconds * 1000.0)
@@ -27,11 +29,15 @@ func hitstop(seconds: float) -> void:
 
 
 func slowmo(scale: float, real_seconds: float) -> void:
+	if Net.is_client() and Net.mirror:
+		return
 	_slow_scale = scale
 	_slow_until_ms = Time.get_ticks_msec() + int(real_seconds * 1000.0)
 
 
 func shake(amount: float) -> void:
+	if not Net.cos("J", &"shake", [amount]):
+		return
 	trauma = clampf(trauma + amount * Game.settings.get("shake", 1.0), 0.0, 1.0)
 
 

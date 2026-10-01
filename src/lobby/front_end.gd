@@ -30,6 +30,7 @@ var _quit_armed := -1.0
 var _pick_voice_cool := 0.0
 var _parade: Array[Dictionary] = []
 var _sign_hits: Array = []
+var _dummy: TrainingDummy
 
 
 func configure(params: Dictionary) -> void:
@@ -59,6 +60,10 @@ func _ready() -> void:
 	mode.setup(self)
 	if room == &"barn":
 		Announcer.set_match(self)
+	if Net.mirroring():
+		# an online client draws the host's yard or barn
+		_mirror_room()
+		return
 	for i in Const.MAX_PLAYERS:
 		var p: Dictionary = Game.players[i]
 		p["ready"] = false
@@ -118,6 +123,7 @@ func start_round() -> void:
 		world.add_child(dummy)
 		dummy.setup(self, Vector2(312, StageBarn.LOFT_Y))
 		hittables.append(dummy)
+		_dummy = dummy
 		_mode_toy()
 	else:
 		prop_interval = 9.0
@@ -266,7 +272,7 @@ func _balanced_team(except_slot: int) -> int:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if not is_inside_tree() or stage == null:
+	if not is_inside_tree() or stage == null or Net.mirroring():
 		return
 	for s in _unlock_next:
 		var uf := fighter_of(s)
@@ -630,6 +636,70 @@ func _restyle(slot: int, poof: bool = true) -> void:
 		fx.poof(f.center())
 
 
+# ------------------------------------------------------------------ online mirror
+
+## Client: the host's room with nothing of our own in it; fighters, toys and
+## the dummy's swing all come from the host's snapshots.
+func _mirror_room() -> void:
+	for c in world.get_children():
+		c.queue_free()
+	stage = StageYard.new() if room == &"yard" else StageBarn.new()
+	stage.hazards_on = true
+	world.add_child(stage)
+	stage.build(self)
+	if room == &"barn":
+		_dummy = TrainingDummy.new()
+		world.add_child(_dummy)
+		_dummy.setup(self, Vector2(312, StageBarn.LOFT_Y))
+	else:
+		_make_parade()
+	prop_max = 0
+	_prop_t = INF
+	phase = Phase.FIGHT
+	fighting = true
+	Net.as_replay("A", &"music", func() -> void: Audio.music(stage.music))
+
+
+func net_pack() -> Dictionary:
+	var fs: Array = []
+	for f in fighters:
+		if is_instance_valid(f):
+			fs.append([f.slot, str(f.def.id), f.skin, f.team, f.net_pack(), str(Game.players[f.slot].get("hat", ""))])
+	var ps: Array = []
+	for c in world.get_children():
+		if c is Prop and not c.is_queued_for_deletion():
+			ps.append([c.get_instance_id(), str((c as Prop).kind), (c as Prop).net_pack()])
+	var swings: Array = []
+	if stage is StageBarn:
+		for s in (stage as StageBarn).signs:
+			swings.append(snappedf(float(s["swing"]), 0.01))
+	return {
+		"l": [panels, rules_owner, snappedf(_countdown, 0.01), _door_t, swings],
+		"f": fs,
+		"p": ps,
+		"dm": _dummy.net_pack() if _dummy != null and is_instance_valid(_dummy) else [],
+	}
+
+
+func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
+	if stage == null:
+		return
+	var l: Array = a["l"]
+	panels = l[0]
+	rules_owner = int(l[1])
+	_countdown = float(l[2])
+	_door_t.assign(l[3])
+	if stage is StageBarn:
+		var sw: Array = l[4]
+		var signs: Array = (stage as StageBarn).signs
+		for i in mini(sw.size(), signs.size()):
+			signs[i]["swing"] = float(sw[i])
+	_net_fighters(a["f"], b.get("f", []), k)
+	_net_props_apply(a["p"], b.get("p", []), k)
+	if _dummy != null and not (a["dm"] as Array).is_empty():
+		_dummy.net_apply(a["dm"])
+
+
 ## A toy that previews the mode: Golden Egg drops a golden egg into the barn,
 ## Barn Ball a ball. Swapping modes takes the old toy away.
 var _toy: Prop = null
@@ -733,7 +803,7 @@ func door_amount(slot: int) -> float:
 
 
 func in_wagon(f: Fighter) -> bool:
-	return f != null and f.is_on_floor() and (stage as StageBarn).wagon_zone.has_point(f.global_position)
+	return f != null and f.on_floor() and (stage as StageBarn).wagon_zone.has_point(f.global_position)
 
 
 func is_ready(slot: int) -> bool:
@@ -779,7 +849,7 @@ func headbutt_hint(sid: StringName) -> bool:
 			continue
 		var r: Rect2 = s["rect"]
 		for f in fighters:
-			if f.brain == null and f.is_on_floor() and absf(f.global_position.x - r.get_center().x) < r.size.x * 0.5 and f.global_position.y - r.end.y < 60.0 and f.global_position.y > r.end.y:
+			if not Game.players[f.slot]["cpu"] and f.on_floor() and absf(f.global_position.x - r.get_center().x) < r.size.x * 0.5 and f.global_position.y - r.end.y < 60.0 and f.global_position.y > r.end.y:
 				return true
 	return false
 

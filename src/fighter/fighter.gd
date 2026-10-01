@@ -186,6 +186,9 @@ const DIG_COMMON := {&"cream_pie": 2, &"egg": 3, &"horseshoe": 3, &"rubber_chick
 const DIG_RARE := {&"bowling_ball": 3, &"firework": 3, &"air_horn": 2, &"hot_egg": 2, &"pitchfork": 1, &"beehive": 1, &"slingshot": 2, &"corn_cannon": 2, &"lasso": 2}
 
 var visual: FighterVisual
+## Online mirror: a puppet only shows what the host's fighter looks like.
+var puppet := false
+var net_floor := true
 var _shape: CollisionShape2D
 
 
@@ -320,6 +323,65 @@ func set_size_mult(m: float) -> void:
 		visual.scale = Vector2.ONE * m
 
 
+## is_on_floor() that also works on an online mirror's puppets.
+func on_floor() -> bool:
+	return net_floor if puppet else is_on_floor()
+
+
+# ------------------------------------------------------------------ online mirror
+
+## Host: how this fighter looks right now (Net snapshot). Index 0 is the
+## position (blended between snapshots on the client).
+func net_pack() -> Array:
+	var v := visual
+	var a: Array = [global_position, facing, st, v.scale, v.visible, v.modulate.a, v.body.position, v.body.scale,
+		v.pivot.rotation, is_on_floor(), move_name, phase, confused_t > 0.0, pied_t > 0.0, stinky_t > 0.0,
+		slimed_t > 0.0, burrowed, asleep, dizzy_pending, snappedf(rattle, 0.01), held_prop != null or held_fighter != null,
+		grab_charging, snappedf(grab_charge, 0.01), stocks, eliminated, velocity.round(), v.hat_lost]
+	if v.has_sheet:
+		a.append_array([v.sprite.animation, v.sprite.frame, v.sprite.modulate, v.net_flash, v.net_flash_white])
+	return a
+
+
+## Client: become the host's fighter as of snapshot a, blended toward b by k.
+func net_apply(a: Array, b: Array, k: float) -> void:
+	global_position = (a[0] as Vector2).lerp(b[0], k) if b.size() == a.size() else a[0]
+	facing = int(a[1])
+	st = int(a[2])
+	var v := visual
+	v.scale = a[3]
+	v.visible = a[4]
+	v.modulate.a = float(a[5])
+	v.body.position = a[6]
+	v.body.scale = a[7]
+	v.pivot.rotation = float(a[8])
+	net_floor = bool(a[9])
+	if move_name != str(a[10]):
+		move_name = str(a[10])
+		move = def.moves.get(move_name, {})
+	phase = int(a[11])
+	confused_t = 1.0 if a[12] else 0.0
+	pied_t = 1.0 if a[13] else 0.0
+	stinky_t = 1.0 if a[14] else 0.0
+	slimed_t = 1.0 if a[15] else 0.0
+	burrowed = a[16]
+	asleep = a[17]
+	dizzy_pending = a[18]
+	rattle = float(a[19])
+	grab_charging = a[21]
+	grab_charge = float(a[22])
+	stocks = int(a[23])
+	eliminated = a[24]
+	velocity = a[25]
+	v.net_carrying = a[20]
+	v.hat_lost = a[26]
+	# overlays (dizzy stars, zzz, stink) animate on the visual's own clock
+	v._time = Time.get_ticks_msec() / 1000.0
+	if v.has_sheet and a.size() > 27:
+		v.net_show(StringName(str(a[27])), int(a[28]), a[29], float(a[30]), bool(a[31]))
+	v.queue_redraw()
+
+
 func body_h() -> float:
 	return def.body_size.y * size_mult
 
@@ -359,7 +421,7 @@ func hittable_by(attacker_slot: int) -> bool:
 # ================================================================== tick
 
 func _physics_process(delta: float) -> void:
-	if arena == null or st == St.KO:
+	if puppet or arena == null or st == St.KO:
 		return
 	if event_lock:
 		visual.tick(delta)

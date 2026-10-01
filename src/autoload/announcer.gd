@@ -95,6 +95,8 @@ func clear() -> void:
 
 
 func say(text: String, priority: int = 1) -> void:
+	if not Net.cos("N", &"say", [text, priority]):
+		return
 	if text == "":
 		return
 	if _text != "" and _shown < _text.length() + CHARS_PER_SEC * HOLD * 0.5:
@@ -108,6 +110,8 @@ func say(text: String, priority: int = 1) -> void:
 
 
 func say_category(cat: String, priority: int = 1, vars: Dictionary = {}) -> void:
+	if not Net.cos("N", &"say_category", [cat, priority, vars]):
+		return
 	_say_cat(cat, priority, vars, 0.0)
 
 

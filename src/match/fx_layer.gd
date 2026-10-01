@@ -96,6 +96,8 @@ func _rv(speed_min: float, speed_max: float, ang_min: float = 0.0, ang_max: floa
 
 
 func dust(pos: Vector2, count: int) -> void:
+	if not Net.cos("F", &"dust", [pos, count]):
+		return
 	for i in count:
 		var v := Vector2(_rng.randf_range(-40.0, 40.0), _rng.randf_range(-30.0, -5.0))
 		var c := Color(0.86, 0.78, 0.62, 0.9) if _rng.randf() < 0.7 else Color(0.7, 0.6, 0.45, 0.9)
@@ -104,6 +106,8 @@ func dust(pos: Vector2, count: int) -> void:
 
 
 func puff_ring(pos: Vector2, color: Color, feathery: bool) -> void:
+	if not Net.cos("F", &"puff_ring", [pos, color, feathery]):
+		return
 	for i in 8:
 		var a := i * TAU / 8.0
 		var v := Vector2(cos(a) * 50.0, sin(a) * 18.0 + 10.0)
@@ -113,45 +117,61 @@ func puff_ring(pos: Vector2, color: Color, feathery: bool) -> void:
 
 
 func feathers(pos: Vector2, count: int) -> void:
+	if not Net.cos("F", &"feathers", [pos, count]):
+		return
 	for i in count:
 		var p := _add(pos, _rv(20.0, 60.0, PI, TAU), _rng.randf_range(0.6, 1.0), Vector2(2, 1), Color("fff8ea"), 60.0, 3.0)
 		p.fade = true
 
 
 func hay(pos: Vector2, count: int) -> void:
+	if not Net.cos("F", &"hay", [pos, count]):
+		return
 	for i in count:
 		var c := Color("e8c25a") if _rng.randf() < 0.6 else Color("c79a35")
 		_add(pos, _rv(40.0, 140.0, PI * 1.05, PI * 1.95), _rng.randf_range(0.5, 0.9), Vector2(_rng.randi_range(1, 3), 1), c, 260.0, 1.0)
 
 
 func splash(pos: Vector2, color: Color, count: int) -> void:
+	if not Net.cos("F", &"splash", [pos, color, count]):
+		return
 	for i in count:
 		_add(pos, _rv(40.0, 150.0, PI * 1.1, PI * 1.9), _rng.randf_range(0.35, 0.6), Vector2(2, 2), color, 420.0, 0.5)
 
 
 func chunks(pos: Vector2, color: Color, count: int) -> void:
+	if not Net.cos("F", &"chunks", [pos, color, count]):
+		return
 	for i in count:
 		var c := color.darkened(_rng.randf_range(0.0, 0.3))
 		_add(pos, _rv(60.0, 160.0, PI * 1.1, PI * 1.9), _rng.randf_range(0.5, 0.8), Vector2(3, 2), c, 480.0, 0.3)
 
 
 func poof(pos: Vector2) -> void:
+	if not Net.cos("F", &"poof", [pos]):
+		return
 	for i in 10:
 		var p := _add(pos, _rv(15.0, 45.0), _rng.randf_range(0.3, 0.5), Vector2(3, 3), Color(1, 1, 1, 0.85), -10.0, 3.0)
 		p.shrink = true
 
 
 func sparkle(pos: Vector2, color: Color) -> void:
+	if not Net.cos("F", &"sparkle", [pos, color]):
+		return
 	for i in 6:
 		_add(pos, _rv(30.0, 70.0), 0.35, Vector2(1, 1), color, 0.0, 3.0)
 
 
 func stars(pos: Vector2) -> void:
+	if not Net.cos("F", &"stars", [pos]):
+		return
 	for i in 5:
 		_add(pos, _rv(30.0, 80.0, PI * 1.1, PI * 1.9), 0.5, Vector2(2, 2), Const.GOLD, 200.0, 1.0)
 
 
 func hit_spark(pos: Vector2, heavy: bool, color: Color) -> void:
+	if not Net.cos("F", &"hit_spark", [pos, heavy, color]):
+		return
 	var n := 12 if heavy else 6
 	for i in n:
 		var c := Color.WHITE if i % 2 == 0 else color.lightened(0.3)
@@ -161,6 +181,8 @@ func hit_spark(pos: Vector2, heavy: bool, color: Color) -> void:
 
 
 func ring(pos: Vector2, radius: float, color: Color) -> void:
+	if not Net.cos("F", &"ring", [pos, radius, color]):
+		return
 	var r := Ring.new()
 	r.pos = pos
 	r.radius = radius
@@ -171,6 +193,8 @@ func ring(pos: Vector2, radius: float, color: Color) -> void:
 
 
 func text_pop(pos: Vector2, text: String, color: Color, big: bool = false) -> void:
+	if not Net.cos("F", &"text_pop", [pos, text, color, big]):
+		return
 	var w := Word.new()
 	w.pos = pos
 	w.text = text
@@ -185,6 +209,8 @@ func text_pop(pos: Vector2, text: String, color: Color, big: bool = false) -> vo
 
 
 func impact_word(pos: Vector2, speed: float) -> void:
+	if not Net.cos("F", &"impact_word", [pos, speed]):
+		return
 	if speed < 260.0:
 		return
 	var word: String = WORDS_HEAVY[_rng.randi() % WORDS_HEAVY.size()] if speed > 380.0 else WORDS_LIGHT[_rng.randi() % WORDS_LIGHT.size()]
@@ -206,6 +232,8 @@ func ghost(tex: Texture2D, pos: Vector2, offset: Vector2, rot: float, flip: bool
 
 
 func ko_blast(pos: Vector2, dir: Vector2, color: Color) -> void:
+	if not Net.cos("F", &"ko_blast", [pos, dir, color]):
+		return
 	var b := Beam.new()
 	b.pos = pos
 	b.dir = dir.normalized()
@@ -223,6 +251,8 @@ func ko_blast(pos: Vector2, dir: Vector2, color: Color) -> void:
 
 
 func honk_waves(pos: Vector2, dir: int) -> void:
+	if not Net.cos("F", &"honk_waves", [pos, dir]):
+		return
 	for i in 3:
 		var r := Ring.new()
 		r.pos = pos + Vector2(dir * i * 7.0, 0.0)
@@ -238,6 +268,8 @@ func honk_waves(pos: Vector2, dir: int) -> void:
 
 ## The sheep's lullaby: soft blue rings and drifting music notes.
 func sleep_wave(pos: Vector2, radius: float) -> void:
+	if not Net.cos("F", &"sleep_wave", [pos, radius]):
+		return
 	for i in 3:
 		var r := Ring.new()
 		r.pos = pos
@@ -253,6 +285,8 @@ func sleep_wave(pos: Vector2, radius: float) -> void:
 
 ## Dirt flung backwards by a digging dog.
 func dirt(pos: Vector2, dir: float) -> void:
+	if not Net.cos("F", &"dirt", [pos, dir]):
+		return
 	for i in 3:
 		var v := Vector2(dir * _rng.randf_range(60.0, 150.0), _rng.randf_range(-170.0, -60.0))
 		var c := Color("8e5c34") if _rng.randf() < 0.6 else Color("6b4424")
@@ -260,12 +294,16 @@ func dirt(pos: Vector2, dir: float) -> void:
 
 
 func popcorn(pos: Vector2, count: int) -> void:
+	if not Net.cos("F", &"popcorn", [pos, count]):
+		return
 	for i in count:
 		var c := Color("fff2b0") if i % 3 else Color("ffd23a")
 		_add(pos, _rv(80.0, 220.0, PI * 1.05, PI * 1.95), _rng.randf_range(0.5, 0.9), Vector2(2, 2), c, 420.0, 0.6)
 
 
 func confetti(pos: Vector2, count: int) -> void:
+	if not Net.cos("F", &"confetti", [pos, count]):
+		return
 	var cols := [Color("e8413c"), Color("3d86ee"), Color("3fc35a"), Color("f2c230"), Color.WHITE, Color("ff8ad8")]
 	for i in count:
 		_add(pos, _rv(60.0, 220.0, PI * 1.05, PI * 1.95), _rng.randf_range(1.2, 2.2), Vector2(2, 1), cols[i % cols.size()], 140.0, 1.4)

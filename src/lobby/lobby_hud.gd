@@ -57,7 +57,7 @@ func _draw_barn(fe: FrontEnd) -> void:
 	var font := Art.font_small
 	# station prompts over each human's head
 	for f in fe.fighters:
-		if f.brain != null or fe.panels.has(f.slot) or not f.is_on_floor():
+		if Game.players[f.slot]["cpu"] or fe.panels.has(f.slot) or not f.on_floor():
 			continue
 		var st := fe.station_at(f)
 		var tip := ""

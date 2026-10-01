@@ -14,6 +14,9 @@ const SCREENS := {
 
 var current: Node = null
 var current_name: StringName = &""
+var current_params: Dictionary = {}
+## Online client: a screen change that arrived mid-transition, done after it.
+var _queued: Array = []
 var _door: DoorTransition
 var _busy := false
 
@@ -111,7 +114,10 @@ func _setup_net(how: String) -> void:
 
 func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = false) -> void:
 	if _busy:
+		if Net.mirroring():
+			_queued = [screen, params]
 		return
+	Net.host_screen(screen, params)
 	if instant or str(Game.autotest.get("autotest", "")) in ["sim", "screen"]:
 		_swap(screen, params)
 		return
@@ -120,6 +126,10 @@ func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = fa
 	_swap(screen, params)
 	await _door.open()
 	_busy = false
+	if not _queued.is_empty():
+		var q := _queued
+		_queued = []
+		show_screen(q[0], q[1])
 
 
 func _swap(screen: StringName, params: Dictionary) -> void:
@@ -132,6 +142,7 @@ func _swap(screen: StringName, params: Dictionary) -> void:
 	var script: GDScript = SCREENS.get(screen, SCREENS[&"title"])
 	current = script.new()
 	current_name = screen
+	current_params = params
 	if current.has_method("configure"):
 		current.configure(params)
 	add_child(current)

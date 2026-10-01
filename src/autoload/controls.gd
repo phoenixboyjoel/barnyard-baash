@@ -62,6 +62,9 @@ func pad_id(device: String) -> int:
 
 
 func device_label(device: String) -> String:
+	if Net.mirroring():
+		# a mirror shows the host's names for the host's devices
+		return str(Net.labels.get(device, "CPU" if device == "" else device.to_upper()))
 	if device == KB1:
 		return "KEYS 1"
 	if device == KB2:

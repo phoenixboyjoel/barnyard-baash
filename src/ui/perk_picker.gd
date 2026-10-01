@@ -18,6 +18,8 @@ var _done_t := -1.0
 var _c: Node2D
 var _icons: Texture2D
 var _tip_drawn := false
+## Online mirror: shows the host's picker, no input or rolls of its own.
+var puppet := false
 
 
 func setup(p_m: Match, pickers: Array[int]) -> void:
@@ -46,7 +48,35 @@ func setup(p_m: Match, pickers: Array[int]) -> void:
 	Audio.sfx("modifier_reveal", -4.0)
 
 
+func net_pack() -> Array:
+	var rs: Array = []
+	for r in rows:
+		rs.append([r["slot"], r["picks"], r["hand"], r["sel"], r["picked"], r["cpu"], r["device"]])
+	return [rs, snappedf(_t, 0.01), snappedf(_done_t, 0.01)]
+
+
+func net_setup(p_m: Match) -> void:
+	m = p_m
+	layer = 5
+	puppet = true
+	_icons = Art.tex("res://assets/art/ui/perk_icons.png")
+	_c = Node2D.new()
+	add_child(_c)
+	_c.draw.connect(_draw_all)
+
+
+func net_apply(a: Array) -> void:
+	rows.clear()
+	for r in a[0]:
+		rows.append({"slot": r[0], "picks": r[1], "hand": r[2], "sel": r[3], "picked": r[4], "cpu": r[5], "device": r[6], "think": 0.0})
+	_t = float(a[1])
+	_done_t = float(a[2])
+	_c.queue_redraw()
+
+
 func _process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	if _done_t >= 0.0:
 		_done_t += delta

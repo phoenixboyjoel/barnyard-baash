@@ -272,7 +272,7 @@ func _physics_process(delta: float) -> void:
 				continue
 		i += 1
 	refresh_moving_nav()
-	if hazards_on and arena != null and arena.fighting:
+	if hazards_on and arena != null and arena.fighting and not Net.mirroring():
 		_hazard_tick(delta * hazard_rate)
 	queue_redraw()
 	_fg.queue_redraw()

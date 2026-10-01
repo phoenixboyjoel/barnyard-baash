@@ -121,7 +121,7 @@ func apply_settings() -> void:
 
 
 func save_all() -> void:
-	if not autotest.is_empty():
+	if not autotest.is_empty() or Net.is_client():
 		return
 	var picks: Array = []
 	for p in players:

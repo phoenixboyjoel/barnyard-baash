@@ -76,6 +76,8 @@ func has_sfx(sfx_name: String) -> bool:
 
 ## Plays a one-shot. Returns the player so callers may stop it early.
 func sfx(sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0, pitch_var: float = 0.06, bus: String = "SFX") -> AudioStreamPlayer:
+	if not Net.cos("A", &"sfx", [sfx_name, volume_db, pitch, pitch_var, bus]):
+		return null
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_play.get(sfx_name, -1.0)) < MIN_REPEAT:
 		return null
@@ -117,6 +119,8 @@ func _next_player() -> AudioStreamPlayer:
 
 
 func loop_start(key: String, sfx_name: String, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	if not Net.cos("A", &"loop_start", [key, sfx_name, volume_db, pitch]):
+		return
 	if _loops.has(key):
 		var existing: AudioStreamPlayer = _loops[key]
 		existing.volume_db = volume_db
@@ -142,6 +146,8 @@ func loop_start(key: String, sfx_name: String, volume_db: float = 0.0, pitch: fl
 
 
 func loop_set(key: String, volume_db: float, pitch: float = 1.0) -> void:
+	if not Net.cos("A", &"loop_set", [key, volume_db, pitch]):
+		return
 	if _loops.has(key):
 		var p: AudioStreamPlayer = _loops[key]
 		p.volume_db = volume_db
@@ -149,6 +155,8 @@ func loop_set(key: String, volume_db: float, pitch: float = 1.0) -> void:
 
 
 func loop_stop(key: String) -> void:
+	if not Net.cos("A", &"loop_stop", [key]):
+		return
 	if not _loops.has(key):
 		return
 	var p: AudioStreamPlayer = _loops[key]
@@ -164,6 +172,8 @@ func stop_all_loops() -> void:
 
 
 func music(track: String, fade: float = 0.8) -> void:
+	if not Net.cos("A", &"music", [track, fade]):
+		return
 	if track == music_name and _music_current.playing:
 		return
 	music_name = track
@@ -187,11 +197,15 @@ func music(track: String, fade: float = 0.8) -> void:
 
 
 func music_stop(fade: float = 0.6) -> void:
+	if not Net.cos("A", &"music_stop", [fade]):
+		return
 	music_name = ""
 	_fade_out(_music_current, fade)
 
 
 func music_duck(amount_db: float, seconds: float) -> void:
+	if not Net.cos("A", &"music_duck", [amount_db, seconds]):
+		return
 	var tw := create_tween()
 	tw.set_ignore_time_scale(true)
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

@@ -24,7 +24,23 @@ func setup(p_m: Match) -> void:
 	_c.visible = false
 
 
+func net_pack() -> Array:
+	return [_open, _sel, _owner, _lost]
+
+
+## Online mirror: show the host's pause menu (it pauses the host's game).
+func net_apply(a: Array) -> void:
+	_open = a[0]
+	_sel = int(a[1])
+	_owner = str(a[2])
+	_lost = str(a[3])
+	_c.visible = _open
+	_c.queue_redraw()
+
+
 func _process(_delta: float) -> void:
+	if Net.mirroring():
+		return
 	if not _open:
 		if m.phase == Match.Phase.FIGHT or m.phase == Match.Phase.INTRO:
 			var d := Controls.menu_any_device(Controls.M.START)

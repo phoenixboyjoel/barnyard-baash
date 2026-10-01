@@ -34,6 +34,8 @@ func setup(p_m: Match) -> void:
 ## Round intro, Duck Game style: the farm, then the party mode (when it
 ## changes), then this round's rule or CLASSIC ROUND, one quick card each.
 func on_round_start() -> void:
+	if not Net.cos("H", &"on_round_start", []):
+		return
 	_elim.clear()
 	_board_t = -1.0
 	_count = -1
@@ -61,6 +63,8 @@ var _queue_t := 0.0
 
 
 func banner(text: String, sub: String, col: Color, length: float = 1.8) -> void:
+	if not Net.cos("H", &"banner", [text, sub, col, length]):
+		return
 	_banner = text
 	_banner_sub = sub
 	_banner_col = col
@@ -69,15 +73,21 @@ func banner(text: String, sub: String, col: Color, length: float = 1.8) -> void:
 
 
 func countdown(n: int) -> void:
+	if not Net.cos("H", &"countdown", [n]):
+		return
 	_count = n
 	_count_t = 0.0
 
 
 func eliminated(slot: int) -> void:
+	if not Net.cos("H", &"eliminated", [slot]):
+		return
 	_elim[slot] = true
 
 
 func round_over() -> void:
+	if not Net.cos("H", &"round_over", []):
+		return
 	if m.is_draw:
 		banner("DRAW!", "Nobody wins. Everybody loses.", Const.CREAM, 2.4)
 	elif Game.is_teams():
@@ -93,6 +103,8 @@ var tip := ""
 
 
 func scoreboard() -> void:
+	if not Net.cos("H", &"scoreboard", []):
+		return
 	_board_t = 0.0
 	_banner_t = -1.0
 

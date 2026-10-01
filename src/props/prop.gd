@@ -71,6 +71,8 @@ var _rake_smacks := RAKE_SMACKS
 var _loop: LassoLoop = null
 var fuel := 3.0
 var _blow_t := -1.0
+## Online mirror: shows the host's prop, no physics or rules of its own.
+var puppet := false
 
 
 func setup(p_kind: StringName, p_arena: Match) -> void:
@@ -114,6 +116,26 @@ func setup(p_kind: StringName, p_arena: Match) -> void:
 	add_child(sprite)
 	body_entered.connect(_on_body_entered)
 	z_index = 5
+
+
+func net_pack() -> Array:
+	return [global_position, snappedf(rotation, 0.01), sprite.modulate, sprite.flip_h, visible]
+
+
+func net_puppet() -> void:
+	puppet = true
+	freeze = true
+	collision_layer = 0
+	collision_mask = 0
+	contact_monitor = false
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	global_position = (a[0] as Vector2).lerp(b[0], k)
+	rotation = lerp_angle(float(a[1]), float(b[1]), k)
+	sprite.modulate = a[2]
+	sprite.flip_h = a[3]
+	visible = a[4]
 
 
 func rect() -> Rect2:
@@ -309,6 +331,8 @@ func batted(f: Fighter, dir: Vector2, kb: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_age += delta
 	_grace = maxf(0.0, _grace - delta)
 	if fuse > 0.0:
