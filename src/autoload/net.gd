@@ -12,9 +12,9 @@ extends Node
 enum Role { OFFLINE, HOST, CLIENT }
 
 const PORT := 24680
-## The matchmaker for barn codes (tools/signal). Set once it is deployed;
+## The matchmaker for barn codes (tools/signal, deployed to Cloudflare);
 ## --signal=ws://127.0.0.1:8787/ws points tests at `npm run dev` instead.
-const SIGNAL_URL := "wss://barnyard-baash-signal.REPLACE-ME.workers.dev/ws"
+const SIGNAL_URL := "wss://barnyard-baash-signal.barnyard-baash-signal.workers.dev/ws"
 ## Remote machines a host accepts. Player slots are still capped at four.
 const MAX_PEERS := 3
 const BUTTONS := 4
