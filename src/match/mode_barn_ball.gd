@@ -47,6 +47,7 @@ func respawn_delay() -> float:
 func round_start() -> void:
 	goals = [0, 0]
 	_golden = false
+	_reset_t = -1.0
 	_spawn_ball()
 
 
