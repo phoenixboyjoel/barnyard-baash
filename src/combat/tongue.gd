@@ -18,6 +18,11 @@ var grappling := false
 var _prop: Prop = null
 var _anchor := Vector2.ZERO
 var _grapple_t := 0.0
+## Online mirror: only draws the host's tongue, from its two ends.
+var puppet := false
+## Online: the two ends as last sent (host) or shown (client).
+var _net_a := Vector2.ZERO
+var _net_b := Vector2.ZERO
 
 
 func setup(p_owner: Fighter, p_arena: Match, p_dir: Vector2) -> void:
@@ -37,6 +42,8 @@ func tip() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	if owner_f == null or not is_instance_valid(owner_f) or owner_f.st != Fighter.St.ATTACK:
 		_release()
 		return
@@ -111,11 +118,44 @@ func _release() -> void:
 	queue_free()
 
 
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: the mouth end and the tip, in world coordinates (8 bytes). The client
+## blends both, so the root stays on its (equally blended) frog.
+func net_pack() -> PackedByteArray:
+	if owner_f != null and is_instance_valid(owner_f):
+		_net_a = origin()
+		_net_b = tip()
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, _net_a)
+	NetBits.put_pos(b, _net_b)
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 11
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	_net_a = NetBits.pos_at(a, b, k)
+	_net_b = NetBits.pos_at(a, b, k, 4)
+	queue_redraw()
+
+
 func _draw() -> void:
-	if owner_f == null or not is_instance_valid(owner_f):
-		return
-	var a := origin()
-	var b := tip()
+	var a := _net_a
+	var b := _net_b
+	if not puppet:
+		if owner_f == null or not is_instance_valid(owner_f):
+			return
+		a = origin()
+		b = tip()
 	draw_line(a, b, Const.INK, 4.0)
 	draw_line(a, b, Color("ff7aa8"), 2.0)
 	draw_circle(b, 3.0, Const.INK)

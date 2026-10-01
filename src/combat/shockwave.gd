@@ -12,6 +12,8 @@ var angle := 78.0
 var height := 1.0
 var _t := 0.0
 var _hit: Array = []
+## Online mirror: only draws what the host's wave looks like.
+var puppet := false
 
 
 func setup(p_owner: Fighter, p_arena: Match, p_dir: int, p_kb: float, p_angle: float, p_life: float, p_height: float) -> void:
@@ -33,6 +35,8 @@ func rect() -> Rect2:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	var nx := global_position.x + dir * speed * delta
 	if not arena.stage.has_ground(Vector2(nx, global_position.y)):
@@ -57,6 +61,37 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if _t >= life:
 		queue_free()
+
+
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: position, fade, and direction times height (6 bytes).
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, global_position)
+	b.put_u8(NetBits.unit(1.0 - _t / life))
+	b.put_8(dir * clampi(roundi(height * 50.0), 1, 127))
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	life = 1.0
+	z_index = 8
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
+	_t = 1.0 - NetBits.unit_at(a, b, k, 4)
+	var hd := a.decode_s8(5)
+	dir = 1 if hd >= 0 else -1
+	height = absi(hd) / 50.0
+	queue_redraw()
 
 
 func _draw() -> void:

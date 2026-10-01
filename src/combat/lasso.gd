@@ -17,6 +17,11 @@ var dir := Vector2.RIGHT
 var length := 0.0
 var lst: int = LSt.OUT
 var _t := 0.0
+## Online mirror: only draws the host's rope, from its two ends.
+var puppet := false
+## Online: the two ends as last sent (host) or shown (client).
+var _net_a := Vector2.ZERO
+var _net_b := Vector2.ZERO
 
 
 func setup(p_owner: Fighter, p_arena: Match, p_prop: Prop, p_dir: Vector2) -> void:
@@ -38,6 +43,8 @@ func tip() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	if owner_f == null or not is_instance_valid(owner_f) or not owner_f.is_alive() \
 			or prop == null or not is_instance_valid(prop) or owner_f.held_prop != prop:
@@ -75,11 +82,47 @@ func _yoink(f: Fighter) -> void:
 	arena.note_special(owner_f.slot, &"lasso_yoink")
 
 
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: the hand end and the loop, in world coordinates, and which way the
+## loop faces (9 bytes). The rope's sag and spin run on the client's clock.
+func net_pack() -> PackedByteArray:
+	if owner_f != null and is_instance_valid(owner_f):
+		_net_a = origin()
+		_net_b = tip()
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, _net_a)
+	NetBits.put_pos(b, _net_b)
+	b.put_u8(1 if dir.x < 0.0 else 0)
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 11
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	_net_a = NetBits.pos_at(a, b, k)
+	_net_b = NetBits.pos_at(a, b, k, 4)
+	dir = Vector2.LEFT if a.decode_u8(8) == 1 else Vector2.RIGHT
+	_t = Time.get_ticks_msec() / 1000.0
+	queue_redraw()
+
+
 func _draw() -> void:
-	if owner_f == null or not is_instance_valid(owner_f):
-		return
-	var a := origin()
-	var b := tip()
+	var a := _net_a
+	var b := _net_b
+	if not puppet:
+		if owner_f == null or not is_instance_valid(owner_f):
+			return
+		a = origin()
+		b = tip()
 	# a little sag in the rope while it flies
 	var mid := (a + b) * 0.5 + Vector2(0, 4.0 + sin(_t * 18.0) * 1.5)
 	var pts := PackedVector2Array([a, mid, b])

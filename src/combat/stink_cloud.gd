@@ -10,6 +10,8 @@ var radius := 30.0
 var life := 4.0
 var _t := 0.0
 var _seed := 0.0
+## Online mirror: only draws what the host's cloud looks like.
+var puppet := false
 
 
 func setup(p_owner: Fighter, p_arena: Match, p_radius: float, p_life: float) -> void:
@@ -28,6 +30,8 @@ func size_now() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	if _t >= life:
 		queue_free()
@@ -51,10 +55,45 @@ func _physics_process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	if arena != null:
+	if arena != null and not puppet:
 		arena.clouds.erase(self)
 		if arena.clouds.is_empty():
 			Audio.loop_stop("stink")
+
+
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: position, radius, life, age and swirl seed (9 bytes). The age is
+## blended on the client, so the swell, fade and swirl run smoothly.
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, global_position)
+	b.put_u8(clampi(roundi(radius * 4.0), 0, 255))
+	b.put_u8(clampi(roundi(life * 20.0), 0, 255))
+	b.put_u16(clampi(roundi(_t * 1000.0), 0, 65535))
+	b.put_u8(clampi(roundi(_seed * 25.0), 0, 255))
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 12
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
+	radius = a.decode_u8(4) / 4.0
+	life = a.decode_u8(5) / 20.0
+	_t = a.decode_u16(6) / 1000.0
+	if b.size() >= 8:
+		_t = lerpf(_t, b.decode_u16(6) / 1000.0, k)
+	_seed = a.decode_u8(8) / 25.0
+	queue_redraw()
 
 
 func _draw() -> void:

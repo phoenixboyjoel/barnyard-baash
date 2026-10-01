@@ -11,6 +11,8 @@ var _target: Fighter = null
 var _retarget := 0.0
 var _vel := Vector2.ZERO
 var _loop_key := ""
+## Online mirror: only draws what the host's swarm looks like.
+var puppet := false
 
 
 func setup(p_arena: Match, p_owner_slot: int) -> void:
@@ -22,6 +24,8 @@ func setup(p_arena: Match, p_owner_slot: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	_retarget -= delta
 	_sting_t -= delta
@@ -59,6 +63,31 @@ func _pick_target() -> Fighter:
 	return best
 
 
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: just the position (4 bytes); the bees buzz on the client's clock.
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, global_position)
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 12
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
+	_t = Time.get_ticks_msec() / 1000.0
+	queue_redraw()
+
+
 func _draw() -> void:
 	for i in 7:
 		var a := _t * (9.0 + i) + i * 1.7
@@ -71,4 +100,5 @@ func _draw() -> void:
 
 
 func _exit_tree() -> void:
-	Audio.loop_stop(_loop_key)
+	if not puppet:
+		Audio.loop_stop(_loop_key)

@@ -7,6 +7,8 @@ var arena: Match
 var vel := Vector2(0, 60)
 var _t := 0.0
 var _done := false
+## Online mirror: only draws what the host's egg looks like.
+var puppet := false
 
 
 func setup(p_owner: Fighter, p_arena: Match) -> void:
@@ -17,7 +19,7 @@ func setup(p_owner: Fighter, p_arena: Match) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _done:
+	if _done or puppet:
 		return
 	_t += delta
 	vel.y = minf(vel.y + 700.0 * delta, 420.0)
@@ -64,6 +66,29 @@ func _burst() -> void:
 	arena.fx.ring(c, radius, Color("fff5de"))
 	arena.stage.add_puddle(c, 22.0, &"slip", 4.0, Color("ffd23a"))
 	queue_free()
+
+
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: just the position (4 bytes); the egg always looks the same.
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, global_position)
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 9
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
 
 
 func _draw() -> void:

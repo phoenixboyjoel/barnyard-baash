@@ -9,6 +9,8 @@ var arena: Match
 var vel := Vector2.ZERO
 var _t := 0.0
 var _tex: Texture2D
+## Online mirror: only draws what the host's shot looks like.
+var puppet := false
 
 
 func setup(owner_f: Fighter, p_arena: Match, p_kind: StringName, p_vel: Vector2, pos: Vector2) -> void:
@@ -18,6 +20,10 @@ func setup(owner_f: Fighter, p_arena: Match, p_kind: StringName, p_vel: Vector2,
 	vel = p_vel
 	global_position = pos
 	z_index = 12
+	_load_tex()
+
+
+func _load_tex() -> void:
 	_tex = Art.tex("res://assets/art/props/%s.png" % ("pebble" if kind == &"pebble" else "corn_shot"))
 
 
@@ -26,6 +32,8 @@ func _half() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	vel.y += (140.0 if kind == &"pebble" else 420.0) * delta
 	var nxt := global_position + vel * delta
@@ -81,6 +89,40 @@ func _impact(f: Fighter) -> void:
 			d.y = minf(d.y, -8.0)
 			o.receive_hit(owner_slot, 380.0, d.normalized(), 2, true, o.center(), "hit_heavy", 0.0, &"prop")
 	queue_free()
+
+
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: position and kind (5 bytes), plus the cob's spin angle (6).
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, global_position)
+	b.put_u8(0 if kind == &"pebble" else 1)
+	if kind != &"pebble":
+		b.put_u8(NetBits.angle(vel.angle()))
+	return b.data_array
+
+
+func net_puppet_setup(m: Match, _args: Array) -> void:
+	puppet = true
+	arena = m
+	z_index = 12
+	_load_tex()
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
+	var kd: StringName = &"pebble" if a.decode_u8(4) == 0 else &"corn"
+	if kd != kind:
+		kind = kd
+		_load_tex()
+	if a.size() > 5:
+		vel = Vector2.from_angle(NetBits.angle_of(a.decode_u8(5)))
+	queue_redraw()
 
 
 func _draw() -> void:
