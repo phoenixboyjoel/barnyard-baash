@@ -679,6 +679,7 @@ func net_pack() -> Dictionary:
 		"l": [panels, rules_owner, snappedf(_countdown, 0.01), _door_t, swings],
 		"f": fs,
 		"p": ps,
+		"x": net_pack_extras(),
 		"dm": _dummy.net_pack() if _dummy != null and is_instance_valid(_dummy) else [],
 	}
 
@@ -698,6 +699,7 @@ func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
 			signs[i]["swing"] = float(sw[i])
 	_net_fighters(_unpack_fighters(a["f"]), _unpack_fighters(b.get("f", PackedByteArray())), k)
 	_net_props_apply(_unpack_props(a["p"]), _unpack_props(b.get("p", PackedByteArray())), k)
+	_net_extras_apply(a.get("x", []), b.get("x", []), k)
 	if _dummy != null and not (a["dm"] as Array).is_empty():
 		_dummy.net_apply(a["dm"])
 

@@ -1038,30 +1038,63 @@ func _net_fighters(fa: Array, fb: Array, k: float) -> void:
 ## Host: every other world entity that can show itself on a mirror: it has
 ## net_kind() (its script and spawn args), net_pack() and, on the client,
 ## net_puppet_setup(match, args) and net_apply(a, b, k).
+## Sent as [kinds, bytes]: each distinct net_kind() once, then per entity a
+## u16 net id, a u8 index into kinds, a u8 payload size and the payload.
 func net_pack_extras() -> Array:
-	var out: Array = []
+	var kinds: Array = []
+	var b := StreamPeerBuffer.new()
 	for c in world.get_children():
 		if c is Prop or c is Fighter or c is Stage or c is Happenings or c.is_queued_for_deletion():
 			continue
-		if c.has_method("net_kind") and c.has_method("net_pack"):
-			out.append([c.get_instance_id(), c.call("net_kind"), c.call("net_pack")])
-	return out
+		if not (c.has_method("net_kind") and c.has_method("net_pack")):
+			continue
+		if not c.has_meta("net_id"):
+			_net_next_id = (_net_next_id + 1) & 0xFFFF
+			c.set_meta("net_id", _net_next_id)
+		var kind: Array = c.call("net_kind")
+		var ki := kinds.find(kind)
+		if ki < 0:
+			ki = kinds.size()
+			kinds.append(kind)
+		var pay: PackedByteArray = c.call("net_pack")
+		b.put_u16(int(c.get_meta("net_id")))
+		b.put_u8(ki)
+		b.put_u8(pay.size())
+		b.put_data(pay)
+	if kinds.is_empty():
+		return []
+	return [kinds, b.data_array]
 
 
 var _net_extras: Dictionary = {}
+var _net_next_id := 0
+
+
+## net id -> [kind, payload] from one snapshot's extras.
+func _net_extras_read(x: Array) -> Dictionary:
+	var out := {}
+	if x.size() < 2:
+		return out
+	var kinds: Array = x[0]
+	var data: PackedByteArray = x[1]
+	var i := 0
+	while i + 4 <= data.size():
+		var n := data[i + 3]
+		out[data.decode_u16(i)] = [kinds[data[i + 2]], data.slice(i + 4, i + 4 + n)]
+		i += 4 + n
+	return out
 
 
 func _net_extras_apply(xa: Array, xb: Array, k: float) -> void:
-	var nxt := {}
-	for e in xb:
-		nxt[int(e[0])] = e[2]
-	var seen := {}
-	for e in xa:
-		var id := int(e[0])
-		seen[id] = true
-		var n: Node = _net_extras.get(id, null)
-		if n == null or not is_instance_valid(n):
-			var kind: Array = e[1]
+	var cur := _net_extras_read(xa)
+	var nxt := _net_extras_read(xb)
+	for id: int in cur:
+		var e: Array = cur[id]
+		# a puppet freed by someone else (a rebuilt round) must not be typed as a Node
+		var held: Variant = _net_extras.get(id)
+		var n: Node = held if is_instance_valid(held) else null
+		if n == null:
+			var kind: Array = e[0]
 			var scr: Variant = load(str(kind[0]))
 			if not scr is GDScript:
 				continue
@@ -1072,9 +1105,9 @@ func _net_extras_apply(xa: Array, xb: Array, k: float) -> void:
 			n.call("net_puppet_setup", self, kind.slice(1))
 			world.add_child(n)
 			_net_extras[id] = n
-		n.call("net_apply", e[2], nxt.get(id, e[2]), k)
+		n.call("net_apply", e[1], (nxt[id] as Array)[1] if nxt.has(id) else e[1], k)
 	for id in _net_extras.keys():
-		if not seen.has(id):
+		if not cur.has(id):
 			var n2: Node = _net_extras[id]
 			if is_instance_valid(n2):
 				n2.queue_free()

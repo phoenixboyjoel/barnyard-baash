@@ -365,7 +365,11 @@ func net_pack() -> PackedByteArray:
 	if v.has_sheet:
 		b.put_utf8_string(str(v.sprite.animation))
 		b.put_u8(v.sprite.frame)
-		b.put_32(v.sprite.modulate.to_rgba32())
+		# tints go above 1.0 (slime brightens green), so no 8-bit packing
+		var mod := v.sprite.modulate
+		b.put_half(mod.r)
+		b.put_half(mod.g)
+		b.put_half(mod.b)
 		b.put_u8(int(clampf(v.net_flash, 0.0, 1.0) * 255.0))
 	return b.data_array
 
@@ -418,7 +422,7 @@ func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
 	if sheet and v.has_sheet:
 		var anim := StringName(r.get_utf8_string())
 		var fr := r.get_u8()
-		var mod := Color.hex(r.get_u32())
+		var mod := Color(r.get_half(), r.get_half(), r.get_half())
 		v.net_show(anim, fr, mod, r.get_u8() / 255.0, white)
 	v.queue_redraw()
 

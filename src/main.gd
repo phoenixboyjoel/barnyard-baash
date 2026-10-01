@@ -116,6 +116,17 @@ func _setup_net(how: String) -> void:
 	if Game.autotest.has("mode"):
 		Game.rules["mode"] = str(Game.autotest["mode"])
 	if how == "host":
+		# --animals=cow,fox picks per slot; --cpu_slots=2,3 adds CPUs there
+		if Game.autotest.has("animals"):
+			var picks: Array = str(Game.autotest["animals"]).split(",", false)
+			for i in mini(picks.size(), Const.MAX_PLAYERS):
+				Game.players[i]["animal"] = StringName(picks[i])
+		if Game.autotest.has("cpu_slots"):
+			for c in str(Game.autotest["cpu_slots"]).split(",", false):
+				var cp: Dictionary = Game.players[int(c)]
+				cp["joined"] = true
+				cp["cpu"] = true
+				cp["device"] = ""
 		Net.host(port)
 		show_screen(&"lobby", {}, true)
 	elif how.begins_with("join:"):

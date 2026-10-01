@@ -48,11 +48,21 @@ func setup(p_m: Match, pickers: Array[int]) -> void:
 	Audio.sfx("modifier_reveal", -4.0)
 
 
-func net_pack() -> Array:
-	var rs: Array = []
+## Online: per row slot, flags, selection, pick and the hand as perk indexes.
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_half(_t)
+	b.put_half(_done_t)
 	for r in rows:
-		rs.append([r["slot"], r["picks"], r["hand"], r["sel"], r["picked"], r["cpu"], r["device"]])
-	return [rs, snappedf(_t, 0.01), snappedf(_done_t, 0.01)]
+		b.put_u8(int(r["slot"]))
+		b.put_u8((1 if r["picks"] else 0) | (2 if r["cpu"] else 0))
+		b.put_u8(int(r["sel"]))
+		b.put_8(int(r["picked"]))
+		var hand: Array = r["hand"]
+		b.put_u8(hand.size())
+		for id in hand:
+			b.put_u8(maxi(0, Perks.ORDER.find(StringName(str(id)))))
+	return b.data_array
 
 
 func net_setup(p_m: Match) -> void:
@@ -65,12 +75,22 @@ func net_setup(p_m: Match) -> void:
 	_c.draw.connect(_draw_all)
 
 
-func net_apply(a: Array) -> void:
+func net_apply(a: PackedByteArray) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	_t = r.get_half()
+	_done_t = r.get_half()
 	rows.clear()
-	for r in a[0]:
-		rows.append({"slot": r[0], "picks": r[1], "hand": r[2], "sel": r[3], "picked": r[4], "cpu": r[5], "device": r[6], "think": 0.0})
-	_t = float(a[1])
-	_done_t = float(a[2])
+	while r.get_position() < a.size():
+		var slot := r.get_u8()
+		var fl := r.get_u8()
+		var sel := r.get_u8()
+		var picked := r.get_8()
+		var hand: Array = []
+		for i in r.get_u8():
+			hand.append(Perks.ORDER[clampi(r.get_u8(), 0, Perks.ORDER.size() - 1)])
+		rows.append({"slot": slot, "picks": fl & 1 != 0, "hand": hand, "sel": sel, "picked": picked, "cpu": fl & 2 != 0,
+			"device": str(Game.players[slot]["device"]), "think": 0.0})
 	_c.queue_redraw()
 
 

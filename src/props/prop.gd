@@ -123,7 +123,8 @@ func net_pack() -> PackedByteArray:
 	b.put_float(global_position.x)
 	b.put_float(global_position.y)
 	b.put_half(rotation)
-	b.put_32(sprite.modulate.to_rgba32())
+	var mod := sprite.modulate.clamp()
+	b.put_32(mod.to_rgba32())
 	b.put_u8((1 if sprite.flip_h else 0) | (2 if visible else 0))
 	return b.data_array
 
