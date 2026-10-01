@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS := {
 	"announcer_voice": true,
 	"outlines": true,
 	"rumble": true,
+	"last_join": "",
 }
 
 ## Short, punchy rounds (Stick Fight pacing): one life, first to five.

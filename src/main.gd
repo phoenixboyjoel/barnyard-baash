@@ -10,11 +10,17 @@ const SCREENS := {
 	&"settings": preload("res://src/ui/settings_screen.gd"),
 	&"howto": preload("res://src/ui/howto_screen.gd"),
 	&"records": preload("res://src/ui/records_screen.gd"),
+	&"online": preload("res://src/ui/online_screen.gd"),
+	&"net_wait": preload("res://src/ui/net_wait_screen.gd"),
 }
 
 var current: Node = null
 var current_name: StringName = &""
 var current_params: Dictionary = {}
+## The screen being switched to (equals current once the doors open); online
+## welcomes use it so a friend who connects mid-transition lands right.
+var target_name: StringName = &""
+var target_params: Dictionary = {}
 ## Online client: a screen change that arrived mid-transition, done after it.
 var _queued: Array = []
 var _door: DoorTransition
@@ -122,6 +128,8 @@ func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = fa
 		if Net.mirroring():
 			_queued = [screen, params]
 		return
+	target_name = screen
+	target_params = params
 	Net.host_screen(screen, params)
 	if instant or str(Game.autotest.get("autotest", "")) in ["sim", "screen"]:
 		_swap(screen, params)

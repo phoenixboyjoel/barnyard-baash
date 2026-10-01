@@ -326,6 +326,11 @@ func _free_input(slot: int, d: String) -> void:
 	if not Controls.menu(d, Controls.M.UP) or not f.is_on_floor():
 		return
 	var st := station_at(f)
+	# online, the host's machine is the host's: friends can't quit it or open
+	# its menus
+	if Net.is_remote(d) and st in [&"quit", &"settings", &"records", &"howto", &"online"]:
+		hud.banner("HOST ONLY", "That door is for the host's controllers.", Const.CREAM, 1.2)
+		return
 	match st:
 		&"wardrobe":
 			panels[slot] = {"kind": &"wardrobe", "row": 0}
@@ -353,6 +358,9 @@ func _free_input(slot: int, d: String) -> void:
 		&"settings":
 			Audio.sfx("ui_confirm")
 			Game.go(&"settings")
+		&"online":
+			Audio.sfx("ui_confirm")
+			Game.go(&"online")
 		&"quit":
 			if _quit_armed > 0.0:
 				Game.save_all()

@@ -31,6 +31,20 @@ var _next_index := 1
 ## Client: devices this machine has used. Once active they keep reporting
 ## (their releases too); idle pads nobody touched stay quiet.
 var _sent_active: Dictionary = {}
+## Host: the router's answer to "open the port" (UPnP), and the public
+## address it reports. "" until it answers.
+var upnp_state := ""
+var public_ip := ""
+## Client: round trip to the host in milliseconds (-1 until measured).
+var ping_ms := -1
+var _upnp: UPNP
+var _upnp_thread: Thread
+var _port := PORT
+var _ping_t := 0.0
+var _leave_hold := 0.0
+var _overlay: Control
+## The screens a client mirrors; any other host screen shows "waiting".
+const SHARED_SCREENS := ["title", "lobby", "match", "results"]
 
 
 func _ready() -> void:
@@ -42,6 +56,26 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(_on_failed)
 	multiplayer.server_disconnected.connect(_on_server_gone)
+	var layer := CanvasLayer.new()
+	layer.layer = 95
+	add_child(layer)
+	_overlay = Control.new()
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.draw.connect(_draw_overlay)
+	layer.add_child(_overlay)
+
+
+## Quitting while online: say goodbye properly and give the router port back.
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE) and role != Role.OFFLINE:
+		if role == Role.HOST:
+			_close_router()
+		if _peer != null:
+			_peer.close()
+		_peer = null
+		role = Role.OFFLINE
+		_finish_router_thread()
 
 
 func is_online() -> bool:
@@ -81,7 +115,10 @@ func host(port: int = PORT) -> Error:
 	multiplayer.multiplayer_peer = p
 	role = Role.HOST
 	_next_index = 1
+	_port = port
 	_set_status("Hosting on port %d" % port)
+	if Game.autotest.is_empty():
+		_open_router(port)
 	return OK
 
 
@@ -102,6 +139,8 @@ func join(address: String, port: int = PORT) -> Error:
 
 func leave() -> void:
 	var was_mirror := mirroring()
+	if role == Role.HOST:
+		_close_router()
 	if _peer != null:
 		_peer.close()
 	_peer = null
@@ -114,9 +153,147 @@ func leave() -> void:
 	_ev_queue.clear()
 	_clock_set = false
 	pending_round = {}
+	ping_ms = -1
+	_leave_hold = 0.0
 	_set_status("")
 	if was_mirror:
 		_restore_own()
+
+
+## Host: drop one friend (their pause menu's LEAVE GAME).
+func kick(id: int) -> void:
+	if role == Role.HOST and _peer != null and peers.has(id):
+		_peer.disconnect_peer(id)
+
+
+## The peer id a remote device belongs to ("r2:kb1" -> 2), or 0.
+func peer_of(device: String) -> int:
+	if not is_remote(device):
+		return 0
+	return int(device.substr(1, device.find(":") - 1))
+
+
+## This machine's address on the home network (what friends on the same
+## Wi-Fi type in).
+## Home routers hand out 192.168.x (sometimes 10.x); 172.16-31.x is usually a
+## virtual adapter (WSL, Hyper-V, Docker), so it comes last.
+func lan_address() -> String:
+	var best := ""
+	var best_rank := 99
+	for a in IP.get_local_addresses():
+		var rank := 99
+		if a.begins_with("192.168."):
+			rank = 0
+		elif a.begins_with("10."):
+			rank = 1
+		elif a.begins_with("172."):
+			var second := int(a.get_slice(".", 1))
+			if second >= 16 and second <= 31:
+				rank = 2
+		if rank < best_rank:
+			best_rank = rank
+			best = a
+	return best if best != "" else "127.0.0.1"
+
+
+func internet_line() -> String:
+	match upnp_state:
+		"open":
+			return "Over the internet: %s (router opened port %d)" % [public_ip, _port]
+		"trying":
+			return "Asking the router to open port %d..." % _port
+		"failed":
+			return "Internet friends: forward UDP %d on the router, or use Tailscale" % _port
+	return ""
+
+
+# ------------------------------------------------------------------ router (UPnP)
+## Asks the router to forward the game's port, on a thread (discovery blocks
+## for a second or two). Many routers say no or have UPnP off; then friends
+## outside the house need a manual port forward or a VPN like Tailscale.
+func _open_router(port: int) -> void:
+	_finish_router_thread()
+	upnp_state = "trying"
+	public_ip = ""
+	_upnp_thread = Thread.new()
+	_upnp_thread.start(_router_work.bind(port))
+
+
+func _router_work(port: int) -> void:
+	var u := UPNP.new()
+	var ok := false
+	var ip := ""
+	if u.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and u.get_gateway() != null and u.get_gateway().is_valid_gateway():
+		# a two-hour lease, so a mapping we fail to remove expires by itself
+		ok = u.add_port_mapping(port, port, "Barnyard Baash", "UDP", 7200) == UPNP.UPNP_RESULT_SUCCESS
+		ip = u.query_external_address()
+	_router_done.call_deferred(ok, ip, u)
+
+
+func _router_done(ok: bool, ip: String, u: UPNP) -> void:
+	_finish_router_thread()
+	if role != Role.HOST:
+		return
+	_upnp = u if ok else null
+	upnp_state = "open" if ok else "failed"
+	public_ip = ip
+
+
+func _close_router() -> void:
+	if _upnp != null:
+		_upnp.delete_port_mapping(_port, "UDP")
+	_upnp = null
+	upnp_state = ""
+	public_ip = ""
+
+
+func _finish_router_thread() -> void:
+	if _upnp_thread != null and _upnp_thread.is_started():
+		_upnp_thread.wait_to_finish()
+	_upnp_thread = null
+
+
+# ------------------------------------------------------------------ ping and overlay
+
+@rpc("any_peer", "call_remote", "unreliable", 3)
+func _rx_ping(t: int) -> void:
+	if role == Role.HOST:
+		_rx_pong.rpc_id(multiplayer.get_remote_sender_id(), t)
+
+
+@rpc("authority", "call_remote", "unreliable", 3)
+func _rx_pong(t: int) -> void:
+	ping_ms = now_ms() - t
+
+
+## Small online status line in the corner, and the leave meter on clients.
+func _draw_overlay() -> void:
+	if role == Role.OFFLINE or Game.main == null:
+		return
+	var font := Art.font_small
+	var txt := ""
+	# in a match only the essentials, so the corner stays clear
+	var in_match := str(Game.main.current_name) == "match"
+	if role == Role.HOST:
+		txt = "HOSTING  -  %d friend%s" % [peers.size(), "" if peers.size() == 1 else "s"]
+		if not in_match:
+			txt = "HOSTING  %s  -  %d friend%s" % [lan_address(), peers.size(), "" if peers.size() == 1 else "s"]
+	elif mirror:
+		txt = "ONLINE  -  %s" % ("%d ms" % ping_ms if ping_ms >= 0 else "...")
+		if not in_match:
+			txt += "  -  hold START to leave"
+	if txt == "":
+		return
+	var w := TextDraw.width(font, txt, 8) + 8.0
+	var r := Rect2(476.0 - w, 2.0, w, 11.0)
+	_overlay.draw_rect(r, Color(Const.INK, 0.55))
+	TextDraw.draw(_overlay, font, Vector2(r.position.x + 4.0, r.end.y - 2.0), txt, 8, Color(Const.CREAM, 0.8), Color(0, 0, 0, 0))
+	if _leave_hold > 0.05:
+		var k := clampf(_leave_hold / 1.2, 0.0, 1.0)
+		var bar := Rect2(180, 120, 120, 26)
+		_overlay.draw_rect(bar, Color(Const.INK, 0.85))
+		TextDraw.centered(_overlay, font, 240.0, 132.0, "LEAVING THE BARN...", 8, Const.GOLD)
+		_overlay.draw_rect(Rect2(186, 137, 108.0 * k, 4), Const.GOLD)
 
 
 func _on_peer_connected(id: int) -> void:
@@ -174,7 +351,8 @@ func _welcome(id: int) -> void:
 		return
 	_rx_game.rpc_id(id, var_to_bytes(game_state(true)))
 	var scr: Node = Game.main.current
-	_rx_screen.rpc_id(id, str(Game.main.current_name), var_to_bytes(Game.main.current_params))
+	var tgt: StringName = Game.main.target_name if Game.main.target_name != &"" else Game.main.current_name
+	_rx_screen.rpc_id(id, str(tgt), var_to_bytes(Game.main.target_params if tgt == Game.main.target_name else Game.main.current_params))
 	if scr is Match and not (scr as Match).net_round.is_empty():
 		_rx_round.rpc_id(id, var_to_bytes((scr as Match).net_round))
 
@@ -341,7 +519,23 @@ func now_ms() -> int:
 	return Time.get_ticks_msec()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_overlay.queue_redraw()
+	if role == Role.CLIENT and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_ping_t -= delta
+		if _ping_t <= 0.0:
+			_ping_t = 1.0
+			_rx_ping.rpc_id(1, now_ms())
+		# hold START (or Esc) to leave someone else's barn
+		var holding := false
+		for d in Controls.local_devices():
+			if Controls.menu_held(d, Controls.M.START):
+				holding = true
+		_leave_hold = _leave_hold + delta / maxf(Engine.time_scale, 0.03) if holding else 0.0
+		if _leave_hold > 1.2:
+			leave()
+			_set_status("You left the barn")
+			return
 	if role == Role.HOST:
 		if not peers.is_empty():
 			if now_ms() - _last_snap_ms >= int(1000.0 / SNAP_HZ):
@@ -416,7 +610,8 @@ func _resolve(target: String) -> Object:
 	if scr == null:
 		return null
 	if target == "F":
-		return scr.get("fx")
+		var fxl: Variant = scr.get("fx")
+		return fxl if fxl != null else scr.get("_fx")
 	if target == "H":
 		return scr.get("hud")
 	if target.begins_with("V") and scr is Match:
@@ -491,6 +686,9 @@ func _rx_screen(screen: String, params: PackedByteArray) -> void:
 	_snaps.clear()
 	mirror = true
 	pending_round = {}
+	if not screen in SHARED_SCREENS:
+		Game.main.show_screen(&"net_wait", {})
+		return
 	Game.main.show_screen(StringName(screen), pr if typeof(pr) == TYPE_DICTIONARY else {})
 
 

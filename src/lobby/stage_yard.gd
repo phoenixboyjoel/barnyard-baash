@@ -43,6 +43,9 @@ func _layout() -> void:
 		{"id": &"settings", "label": "SETTINGS", "rect": Rect2(180, 177, 56, 45), "sprite": "shed"},
 		{"id": &"records", "label": "RECORDS", "rect": Rect2(260, 177, 32, 45), "sprite": "trophy"},
 		{"id": &"quit", "label": "QUIT", "rect": Rect2(318, 187, 56, 35), "sprite": "gate"},
+		# the silo: play online (host a barn or join one); its sign sits low on
+		# the silo, near the animal, not up at the dome
+		{"id": &"online", "label": "ONLINE", "rect": Rect2(SILO_X - 28.0, 74, 56, 148), "label_y": 168.0},
 	]
 	spawns = [Vector2(168, FLOOR_Y), Vector2(248, FLOOR_Y), Vector2(306, FLOOR_Y), Vector2(396, FLOOR_Y)]
 	respawns = [Vector2(240, 60)]
@@ -120,7 +123,7 @@ func _draw_label(d: Dictionary, fe: FrontEnd) -> void:
 				here = true
 	var label: String = d["label"]
 	var w := TextDraw.width(Art.font_small, label, 8) + 14.0
-	var y := r.position.y - 16.0 - (2.0 * absf(sin(_anim * 5.0)) if here else 0.0)
+	var y := float(d.get("label_y", r.position.y)) - 16.0 - (2.0 * absf(sin(_anim * 5.0)) if here else 0.0)
 	var box := Rect2(roundf(r.get_center().x - w * 0.5), roundf(y), w, 13.0)
 	if not Art.draw_hslice(self, "nameplate", box):
 		draw_rect(box, Color("8e5c32"))

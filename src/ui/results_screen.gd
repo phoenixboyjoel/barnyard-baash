@@ -92,20 +92,38 @@ func _compute_awards() -> void:
 			break
 
 
+## Online: the host's cursor and clock for its mirrors.
+func net_pack() -> Array:
+	return [_sel, snappedf(_t, 0.01)]
+
+
+func net_apply(a: Array, _b: Array, _k: float) -> void:
+	_sel = int(a[0])
+	_t = float(a[1])
+
+
 func _process(delta: float) -> void:
+	if Net.mirroring():
+		for i in _sprites.size():
+			if _is_winner(_order[i]):
+				_sprites[i].position.y = _podium_positions()[i].y - absf(sin(_t * 5.0)) * 6.0
+		queue_redraw()
+		return
 	_t += delta
 	_confetti_t -= delta
 	if _confetti_t <= 0.0 and _t < 6.0:
 		_confetti_t = 0.5
 		_fx.confetti(Vector2(randf_range(120, 360), -4), 12)
+	# online, the host's own controllers run this menu (a friend can't send
+	# the host to the main menu)
 	if _t > 1.0:
-		if Controls.menu_any(Controls.M.LEFT) or Controls.menu_any(Controls.M.UP):
+		if Controls.menu_any_local(Controls.M.LEFT) or Controls.menu_any_local(Controls.M.UP):
 			_sel = (_sel + ITEMS.size() - 1) % ITEMS.size()
 			Audio.sfx("ui_move")
-		if Controls.menu_any(Controls.M.RIGHT) or Controls.menu_any(Controls.M.DOWN):
+		if Controls.menu_any_local(Controls.M.RIGHT) or Controls.menu_any_local(Controls.M.DOWN):
 			_sel = (_sel + 1) % ITEMS.size()
 			Audio.sfx("ui_move")
-		if Controls.menu_any(Controls.M.CONFIRM):
+		if Controls.menu_any_local(Controls.M.CONFIRM):
 			Audio.sfx("ui_confirm")
 			match _sel:
 				0:

@@ -307,6 +307,14 @@ func menu_any(action: int) -> bool:
 	return false
 
 
+## Any of this machine's own devices (never a remote player's): host-only menus.
+func menu_any_local(action: int) -> bool:
+	for d in local_devices():
+		if menu(d, action):
+			return true
+	return false
+
+
 func menu_any_device(action: int) -> String:
 	for d in devices():
 		if menu(d, action):

@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Start or Esc pauses. Whoever paused drives the menu.
 
 const ITEMS := ["RESUME", "RESTART MATCH", "QUIT TO MENU"]
+## Online, a friend who paused can't restart or end the host's match.
+const REMOTE_ITEMS := ["RESUME", "LEAVE GAME"]
 
 var m: Match
 var _c: Control
@@ -64,17 +66,26 @@ func _process(_delta: float) -> void:
 		_c.queue_redraw()
 		return
 	var dev := _owner
+	# a friend who paused and then dropped off: give the game back
+	if Net.is_remote(dev) and not Controls.is_connected_device(dev):
+		_set_open(false, "")
+		return
 	if Controls.menu(dev, Controls.M.START) or Controls.menu(dev, Controls.M.BACK) and dev.begins_with("pad"):
 		_set_open(false, "")
 		return
 	if Controls.menu(dev, Controls.M.UP):
-		_sel = (_sel + ITEMS.size() - 1) % ITEMS.size()
+		_sel = (_sel + _items().size() - 1) % _items().size()
 		Audio.sfx("ui_move")
 	if Controls.menu(dev, Controls.M.DOWN):
-		_sel = (_sel + 1) % ITEMS.size()
+		_sel = (_sel + 1) % _items().size()
 		Audio.sfx("ui_move")
 	if Controls.menu(dev, Controls.M.CONFIRM):
 		Audio.sfx("ui_confirm")
+		if Net.is_remote(dev):
+			_set_open(false, "")
+			if _sel == 1:
+				Net.kick(Net.peer_of(dev))
+			return
 		match _sel:
 			0:
 				_set_open(false, "")
@@ -85,6 +96,10 @@ func _process(_delta: float) -> void:
 				_set_open(false, "")
 				Game.go(&"title")
 	_c.queue_redraw()
+
+
+func _items() -> Array:
+	return REMOTE_ITEMS if Net.is_remote(_owner) else ITEMS
 
 
 func _set_open(v: bool, dev: String) -> void:
@@ -103,12 +118,13 @@ func _draw_menu() -> void:
 	var r := Rect2(160, 70, 160, 110)
 	TextDraw.panel(_c, r, Color("2a1f33"), Const.CREAM)
 	TextDraw.centered(_c, Art.font_big, 240.0, 92.0, "PAUSED", 16, Const.GOLD)
-	for i in ITEMS.size():
+	var items := _items()
+	for i in items.size():
 		var y := 118.0 + i * 16.0
 		var sel := i == _sel
 		if sel:
 			_c.draw_rect(Rect2(r.position.x + 10.0, y - 9.0, r.size.x - 20.0, 12.0), Color(Const.GOLD, 0.25))
-		TextDraw.centered(_c, Art.font_small, 240.0, y, ("> " if sel else "") + ITEMS[i] + (" <" if sel else ""), 8, Const.GOLD if sel else Const.CREAM)
+		TextDraw.centered(_c, Art.font_small, 240.0, y, ("> " if sel else "") + str(items[i]) + (" <" if sel else ""), 8, Const.GOLD if sel else Const.CREAM)
 	if _lost != "":
 		TextDraw.centered(_c, Art.font_small, 240.0, 196.0, _lost + ". Reconnect it, then press A / ENTER.", 8, Color("ff8a6a"))
 	else:
