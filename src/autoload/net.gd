@@ -172,7 +172,7 @@ func _restore_own() -> void:
 func _welcome(id: int) -> void:
 	if Game.main == null:
 		return
-	_rx_game.rpc_id(id, var_to_bytes(game_state()))
+	_rx_game.rpc_id(id, var_to_bytes(game_state(true)))
 	var scr: Node = Game.main.current
 	_rx_screen.rpc_id(id, str(Game.main.current_name), var_to_bytes(Game.main.current_params))
 	if scr is Match and not (scr as Match).net_round.is_empty():
@@ -428,17 +428,22 @@ func _resolve(target: String) -> Object:
 # ------------------------------------------------------------------ shared state
 
 ## What every machine needs to agree on outside the current screen.
-func game_state() -> Dictionary:
+## Match stats (hits, throws...) change on every hit, so they only travel with
+## screen changes and round starts (the results screen is where they show).
+func game_state(with_stats: bool = false) -> Dictionary:
 	var lab := {}
 	for p in Game.players:
 		var d := str(p["device"])
 		if d != "":
 			lab[d] = Controls.device_label(d)
-	return {
-		"players": Game.players, "rules": Game.rules, "perks": Game.perks, "stats": Game.stats,
+	var g := {
+		"players": Game.players, "rules": Game.rules, "perks": Game.perks,
 		"round_wins": Game.round_wins, "team_wins": Game.team_wins, "round_number": Game.round_number,
 		"last_winner": Game.last_winner, "round_mode": Game.round_mode, "labels": lab,
 	}
+	if with_stats:
+		g["stats"] = Game.stats
+	return g
 
 
 @rpc("authority", "call_remote", "reliable", 0)
@@ -450,7 +455,8 @@ func _rx_game(data: PackedByteArray) -> void:
 	Game.players.assign(d["players"])
 	Game.rules = d["rules"]
 	Game.perks = d["perks"]
-	Game.stats.assign(d["stats"])
+	if d.has("stats"):
+		Game.stats.assign(d["stats"])
 	Game.round_wins.assign(d["round_wins"])
 	Game.team_wins.assign(d["team_wins"])
 	Game.round_number = int(d["round_number"])
@@ -495,7 +501,9 @@ func _rx_round(data: PackedByteArray) -> void:
 		return
 	pending_round = s
 	var scr: Node = Game.main.current
-	if scr != null and scr.has_method("mirror_round"):
+	# the barn is a Match too, but a round setup is only for the match screen
+	# (it may arrive while the client is still walking out of the barn)
+	if scr != null and str(Game.main.current_name) == "match" and scr.has_method("mirror_round"):
 		scr.call("mirror_round")
 
 
@@ -503,7 +511,7 @@ func _send_game(force: bool = false) -> void:
 	var gs := var_to_bytes(game_state())
 	if force or gs != _last_game:
 		_last_game = gs
-		_rx_game.rpc(gs)
+		_rx_game.rpc(var_to_bytes(game_state(true)) if force else gs)
 
 
 func _send_snapshot() -> void:

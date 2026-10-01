@@ -110,5 +110,14 @@ func draw_hud(_c: Control) -> void:
 	pass
 
 
+## Online: whatever this mode's HUD and drawing need on a mirror.
+func net_pack() -> Array:
+	return []
+
+
+func net_apply(_a: Array) -> void:
+	pass
+
+
 func cleanup() -> void:
 	pass

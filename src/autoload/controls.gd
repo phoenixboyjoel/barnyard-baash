@@ -262,7 +262,10 @@ func _update_menu(device: String, delta: float) -> void:
 	var prev: Array = _menu_prev.get(device, [])
 	if prev.is_empty():
 		prev.resize(MENU_COUNT)
-		prev.fill(true)
+		# a pad that just appeared counts as already holding everything (no
+		# phantom presses), but a remote controller first shows up because a
+		# button went down, and that press must count
+		prev.fill(not Net.is_remote(device))
 	var just: Array[bool] = []
 	just.resize(MENU_COUNT)
 	var hold: Array = _menu_hold_time.get(device, [])

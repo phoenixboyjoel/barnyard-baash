@@ -844,6 +844,7 @@ func mirror_round() -> void:
 	props.clear()
 	hittables.clear()
 	_net_props.clear()
+	_net_extras.clear()
 	fx.clear_all()
 	camera.zoom = Vector2.ONE
 	camera.position = Const.VIEW * 0.5
@@ -865,6 +866,9 @@ func mirror_round() -> void:
 		for b in stage.blocks:
 			var r2: Rect2 = b["rect"]
 			stage.add_bounce(Rect2(r2.position.x, r2.position.y - 2.0, r2.size.x, 3.0), 250.0)
+	happenings = Happenings.new()
+	world.add_child(happenings)
+	happenings.net_setup(self)
 	phase = Phase.INTRO
 	fighting = false
 	Net.as_replay("A", &"music", func() -> void: Audio.music(stage.music))
@@ -885,6 +889,10 @@ func net_pack() -> Dictionary:
 			round_winner, round_winner_team, is_draw, hud.tip],
 		"f": fs,
 		"p": ps,
+		"x": net_pack_extras(),
+		"st": stage.net_pack() if stage != null else [],
+		"hp": happenings.net_pack() if happenings != null and is_instance_valid(happenings) else [],
+		"mo": mode.net_pack() if mode != null else [],
 		"pa": _pause.net_pack(),
 	}
 	if _picker != null and is_instance_valid(_picker):
@@ -910,6 +918,13 @@ func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
 	hud.tip = str(m[10])
 	_net_fighters(a["f"], b.get("f", []), k)
 	_net_props_apply(a["p"], b.get("p", []), k)
+	_net_extras_apply(a.get("x", []), b.get("x", []), k)
+	if not (a.get("st", []) as Array).is_empty():
+		stage.net_apply(a["st"], b.get("st", a["st"]), k)
+	if happenings != null and is_instance_valid(happenings) and not (a.get("hp", []) as Array).is_empty():
+		happenings.net_apply(a["hp"], b.get("hp", a["hp"]), k)
+	if mode != null and not (a.get("mo", []) as Array).is_empty():
+		mode.net_apply(a["mo"])
 	_pause.net_apply(a["pa"])
 	if a.has("pk"):
 		if _picker == null or not is_instance_valid(_picker):
@@ -952,6 +967,52 @@ func _net_fighters(fa: Array, fb: Array, k: float) -> void:
 		if not seen.has(f.slot):
 			fighters.erase(f)
 			f.queue_free()
+
+
+## Host: every other world entity that can show itself on a mirror: it has
+## net_kind() (its script and spawn args), net_pack() and, on the client,
+## net_puppet_setup(match, args) and net_apply(a, b, k).
+func net_pack_extras() -> Array:
+	var out: Array = []
+	for c in world.get_children():
+		if c is Prop or c is Fighter or c is Stage or c is Happenings or c.is_queued_for_deletion():
+			continue
+		if c.has_method("net_kind") and c.has_method("net_pack"):
+			out.append([c.get_instance_id(), c.call("net_kind"), c.call("net_pack")])
+	return out
+
+
+var _net_extras: Dictionary = {}
+
+
+func _net_extras_apply(xa: Array, xb: Array, k: float) -> void:
+	var nxt := {}
+	for e in xb:
+		nxt[int(e[0])] = e[2]
+	var seen := {}
+	for e in xa:
+		var id := int(e[0])
+		seen[id] = true
+		var n: Node = _net_extras.get(id, null)
+		if n == null or not is_instance_valid(n):
+			var kind: Array = e[1]
+			var scr: Variant = load(str(kind[0]))
+			if not scr is GDScript:
+				continue
+			n = (scr as GDScript).new()
+			if not n.has_method("net_puppet_setup"):
+				n.free()
+				continue
+			n.call("net_puppet_setup", self, kind.slice(1))
+			world.add_child(n)
+			_net_extras[id] = n
+		n.call("net_apply", e[2], nxt.get(id, e[2]), k)
+	for id in _net_extras.keys():
+		if not seen.has(id):
+			var n2: Node = _net_extras[id]
+			if is_instance_valid(n2):
+				n2.queue_free()
+			_net_extras.erase(id)
 
 
 func _net_props_apply(pa: Array, pb: Array, k: float) -> void:

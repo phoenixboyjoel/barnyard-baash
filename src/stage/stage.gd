@@ -283,6 +283,24 @@ func _hazard_tick(_delta: float) -> void:
 	pass
 
 
+# ---------------------------------------------------------------- online mirror
+## Host: this farm's moving parts for Net's snapshots (subclasses add theirs
+## after the base list). Client: net_apply shows them; _hazard_tick never
+## runs on a mirror.
+func net_pack() -> Array:
+	var zs: Array = []
+	for z in zones:
+		zs.append([z["rect"], z["type"], z["color"], z["t"]])
+	return [snappedf(_t, 0.01), zs]
+
+
+func net_apply(a: Array, _b: Array, _k: float) -> void:
+	_t = float(a[0])
+	zones.clear()
+	for z in a[1]:
+		zones.append({"rect": z[0], "type": z[1], "color": z[2], "t": z[3]})
+
+
 # ---------------------------------------------------------------- drawing
 
 func _draw_background() -> void:

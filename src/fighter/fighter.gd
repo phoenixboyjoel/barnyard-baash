@@ -332,53 +332,94 @@ func on_floor() -> bool:
 
 ## Host: how this fighter looks right now (Net snapshot). Index 0 is the
 ## position (blended between snapshots on the client).
-func net_pack() -> Array:
+func net_pack() -> PackedByteArray:
 	var v := visual
-	var a: Array = [global_position, facing, st, v.scale, v.visible, v.modulate.a, v.body.position, v.body.scale,
-		v.pivot.rotation, is_on_floor(), move_name, phase, confused_t > 0.0, pied_t > 0.0, stinky_t > 0.0,
-		slimed_t > 0.0, burrowed, asleep, dizzy_pending, snappedf(rattle, 0.01), held_prop != null or held_fighter != null,
-		grab_charging, snappedf(grab_charge, 0.01), stocks, eliminated, velocity.round(), v.hat_lost]
+	var b := StreamPeerBuffer.new()
+	b.put_float(global_position.x)
+	b.put_float(global_position.y)
+	b.put_8(facing)
+	b.put_u8(st)
+	b.put_u8(phase)
+	b.put_u8(clampi(stocks, 0, 255))
+	var flags := 0
+	var bits := [v.visible, is_on_floor(), confused_t > 0.0, pied_t > 0.0, stinky_t > 0.0, slimed_t > 0.0, burrowed,
+		asleep, dizzy_pending, held_prop != null or held_fighter != null, grab_charging, eliminated, v.hat_lost,
+		v.net_flash_white, v.has_sheet]
+	for i in bits.size():
+		if bits[i]:
+			flags |= 1 << i
+	b.put_u16(flags)
+	b.put_half(v.scale.x)
+	b.put_half(v.scale.y)
+	b.put_u8(int(clampf(v.modulate.a, 0.0, 1.0) * 255.0))
+	b.put_8(int(v.body.position.x))
+	b.put_8(int(v.body.position.y))
+	b.put_half(v.body.scale.x)
+	b.put_half(v.body.scale.y)
+	b.put_half(v.pivot.rotation)
+	b.put_half(rattle)
+	b.put_u8(int(clampf(grab_charge / GRAB_CHARGE_MAX, 0.0, 1.0) * 255.0))
+	b.put_half(velocity.x)
+	b.put_half(velocity.y)
+	b.put_utf8_string(move_name)
 	if v.has_sheet:
-		a.append_array([v.sprite.animation, v.sprite.frame, v.sprite.modulate, v.net_flash, v.net_flash_white])
-	return a
+		b.put_utf8_string(str(v.sprite.animation))
+		b.put_u8(v.sprite.frame)
+		b.put_32(v.sprite.modulate.to_rgba32())
+		b.put_u8(int(clampf(v.net_flash, 0.0, 1.0) * 255.0))
+	return b.data_array
 
 
 ## Client: become the host's fighter as of snapshot a, blended toward b by k.
-func net_apply(a: Array, b: Array, k: float) -> void:
-	global_position = (a[0] as Vector2).lerp(b[0], k) if b.size() == a.size() else a[0]
-	facing = int(a[1])
-	st = int(a[2])
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	var pos := Vector2(r.get_float(), r.get_float())
+	if b.size() >= 8:
+		var rb := StreamPeerBuffer.new()
+		rb.data_array = b
+		pos = pos.lerp(Vector2(rb.get_float(), rb.get_float()), k)
+	global_position = pos
+	facing = r.get_8()
+	st = r.get_u8()
+	phase = r.get_u8()
+	stocks = r.get_u8()
+	var flags := r.get_u16()
 	var v := visual
-	v.scale = a[3]
-	v.visible = a[4]
-	v.modulate.a = float(a[5])
-	v.body.position = a[6]
-	v.body.scale = a[7]
-	v.pivot.rotation = float(a[8])
-	net_floor = bool(a[9])
-	if move_name != str(a[10]):
-		move_name = str(a[10])
+	v.visible = flags & 1 != 0
+	net_floor = flags & 2 != 0
+	confused_t = 1.0 if flags & 4 else 0.0
+	pied_t = 1.0 if flags & 8 else 0.0
+	stinky_t = 1.0 if flags & 16 else 0.0
+	slimed_t = 1.0 if flags & 32 else 0.0
+	burrowed = flags & 64 != 0
+	asleep = flags & 128 != 0
+	dizzy_pending = flags & 256 != 0
+	v.net_carrying = flags & 512 != 0
+	grab_charging = flags & 1024 != 0
+	eliminated = flags & 2048 != 0
+	v.hat_lost = flags & 4096 != 0
+	var white := flags & 8192 != 0
+	var sheet := flags & 16384 != 0
+	v.scale = Vector2(r.get_half(), r.get_half())
+	v.modulate.a = r.get_u8() / 255.0
+	v.body.position = Vector2(r.get_8(), r.get_8())
+	v.body.scale = Vector2(r.get_half(), r.get_half())
+	v.pivot.rotation = r.get_half()
+	rattle = r.get_half()
+	grab_charge = r.get_u8() / 255.0 * GRAB_CHARGE_MAX
+	velocity = Vector2(r.get_half(), r.get_half())
+	var mn := r.get_utf8_string()
+	if move_name != mn:
+		move_name = mn
 		move = def.moves.get(move_name, {})
-	phase = int(a[11])
-	confused_t = 1.0 if a[12] else 0.0
-	pied_t = 1.0 if a[13] else 0.0
-	stinky_t = 1.0 if a[14] else 0.0
-	slimed_t = 1.0 if a[15] else 0.0
-	burrowed = a[16]
-	asleep = a[17]
-	dizzy_pending = a[18]
-	rattle = float(a[19])
-	grab_charging = a[21]
-	grab_charge = float(a[22])
-	stocks = int(a[23])
-	eliminated = a[24]
-	velocity = a[25]
-	v.net_carrying = a[20]
-	v.hat_lost = a[26]
 	# overlays (dizzy stars, zzz, stink) animate on the visual's own clock
 	v._time = Time.get_ticks_msec() / 1000.0
-	if v.has_sheet and a.size() > 27:
-		v.net_show(StringName(str(a[27])), int(a[28]), a[29], float(a[30]), bool(a[31]))
+	if sheet and v.has_sheet:
+		var anim := StringName(r.get_utf8_string())
+		var fr := r.get_u8()
+		var mod := Color.hex(r.get_u32())
+		v.net_show(anim, fr, mod, r.get_u8() / 255.0, white)
 	v.queue_redraw()
 
 

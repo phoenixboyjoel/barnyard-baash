@@ -118,8 +118,14 @@ func setup(p_kind: StringName, p_arena: Match) -> void:
 	z_index = 5
 
 
-func net_pack() -> Array:
-	return [global_position, snappedf(rotation, 0.01), sprite.modulate, sprite.flip_h, visible]
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_float(global_position.x)
+	b.put_float(global_position.y)
+	b.put_half(rotation)
+	b.put_32(sprite.modulate.to_rgba32())
+	b.put_u8((1 if sprite.flip_h else 0) | (2 if visible else 0))
+	return b.data_array
 
 
 func net_puppet() -> void:
@@ -130,12 +136,22 @@ func net_puppet() -> void:
 	contact_monitor = false
 
 
-func net_apply(a: Array, b: Array, k: float) -> void:
-	global_position = (a[0] as Vector2).lerp(b[0], k)
-	rotation = lerp_angle(float(a[1]), float(b[1]), k)
-	sprite.modulate = a[2]
-	sprite.flip_h = a[3]
-	visible = a[4]
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	var pos := Vector2(r.get_float(), r.get_float())
+	var rot := r.get_half()
+	if b.size() >= 10:
+		var rb := StreamPeerBuffer.new()
+		rb.data_array = b
+		pos = pos.lerp(Vector2(rb.get_float(), rb.get_float()), k)
+		rot = lerp_angle(rot, rb.get_half(), k)
+	global_position = pos
+	rotation = rot
+	sprite.modulate = Color.hex(r.get_u32())
+	var fl := r.get_u8()
+	sprite.flip_h = fl & 1 != 0
+	visible = fl & 2 != 0
 
 
 func rect() -> Rect2:

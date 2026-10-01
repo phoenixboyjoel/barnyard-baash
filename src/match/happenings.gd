@@ -166,6 +166,10 @@ func danger_for(f: Fighter) -> int:
 # ================================================================== tick
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		queue_redraw()
+		_back.queue_redraw()
+		return
 	_spotted_t = maxf(0.0, _spotted_t - delta)
 	_bell_ring = maxf(0.0, _bell_ring - delta)
 	if _peek_out:
@@ -754,6 +758,25 @@ func _draw_back() -> void:
 	var shown_y := _peek_ground - 74.0
 	var pos := Vector2(_peek_x - src.size.x * 0.5, lerpf(hidden_y, shown_y, e))
 	_back.draw_texture_rect_region(d["tex"], Rect2(pos.round(), src.size), src)
+
+
+# ---------------------------------------------------------------- online mirror
+## Host: what the current Happening looks like (Net snapshots). Client:
+## net_setup makes a puppet that only draws; net_apply shows the host's.
+var puppet := false
+
+
+func net_setup(p_m: Match) -> void:
+	setup(p_m)
+	puppet = true
+
+
+func net_pack() -> Array:
+	return []
+
+
+func net_apply(_a: Array, _b: Array, _k: float) -> void:
+	pass
 
 
 func _draw() -> void:

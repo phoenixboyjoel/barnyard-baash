@@ -104,6 +104,9 @@ func _setup_autotest() -> void:
 ## one (optionally --port=N). Run one of each.
 func _setup_net(how: String) -> void:
 	var port := int(Game.autotest.get("port", str(Net.PORT)))
+	for key in ["rounds_to_win", "stocks", "time_limit"]:
+		if Game.autotest.has(key):
+			Game.rules[key] = int(Game.autotest[key])
 	if how == "host":
 		Net.host(port)
 		show_screen(&"lobby", {}, true)
