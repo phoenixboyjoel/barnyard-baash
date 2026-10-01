@@ -13,6 +13,7 @@ const MUD := Color("5a3a22")
 const MUD_MID := Color("7a5230")
 const MUD_TOP := Color("8f6538")
 const MUD_SHINE := Color("b88a55")
+const NET_TAG := 3
 
 var points: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var zone := Rect2()
@@ -63,10 +64,14 @@ func round_start() -> void:
 	_stat = {"contested": 0.0, "scored": 0.0, "empty": 0.0}
 	next_zone = Rect2()
 	zone = _pick_zone(Rect2())
+	_make_node()
+
+
+## The puddle's own world node: above the stage tiles, below the animals.
+func _make_node() -> void:
 	_node = Node2D.new()
 	_node.draw.connect(_draw_world)
 	m.world.add_child(_node)
-	# above the stage tiles, below the animals
 	m.world.move_child(_node, m.stage.get_index() + 1)
 
 
@@ -327,3 +332,73 @@ func _draw_next(z: Rect2) -> void:
 		if (i % 2 == 0) == on:
 			_node.draw_rect(Rect2(z.position.x + i * 6.0, s - 3.0, 4.0, 1.0), Color(MUD_SHINE, 0.9))
 	TextDraw.centered(_node, Art.font_small, z.get_center().x, z.position.y - 14.0, "%d" % ceili(left), 8, MUD_SHINE)
+
+
+# ------------------------------------------------------------------ online mirror
+
+## Online: tag, flags (puddle 1, next spot 2, contested 4, first scorer + 1 in
+## bits 4-7), the puddle and next spot (1/16 px), the move clock, points x4 in
+## hundredths and the bubbles: 17-31 bytes. The puddle's pulse clock is the
+## round clock, which the match already mirrors.
+func net_pack() -> Array:
+	var b := _net_buf(NET_TAG)
+	var flags := 0
+	if zone.size.x > 0.0:
+		flags |= 1
+	if next_zone.size.x > 0.0:
+		flags |= 2
+	if contested:
+		flags |= 4
+	if not scorers.is_empty() and is_instance_valid(scorers[0]):
+		flags |= (scorers[0].slot + 1) << 4
+	b.put_u8(flags)
+	if zone.size.x > 0.0:
+		Happenings.net_put_px(b, zone.position.x)
+		Happenings.net_put_px(b, zone.position.y)
+	if next_zone.size.x > 0.0:
+		Happenings.net_put_px(b, next_zone.position.x)
+		Happenings.net_put_px(b, next_zone.position.y)
+	b.put_half(_move_t)
+	_put_points(b, points)
+	b.put_u8(_bubbles.size())
+	for bb in _bubbles:
+		b.put_u8(clampi(int(float(bb["x"]) * 4.0), 0, 255))
+		b.put_u8(clampi(int(float(bb["t"]) / float(bb["life"]) * 255.0), 0, 255))
+	return [b.data_array]
+
+
+func net_apply(a: Array) -> void:
+	var r := _net_reader(a, NET_TAG)
+	if r == null:
+		return
+	var flags := r.get_u8()
+	zone = Rect2()
+	next_zone = Rect2()
+	if flags & 1:
+		var zx := Happenings.net_get_px(r)
+		var zy := Happenings.net_get_px(r)
+		zone = Rect2(zx, zy, W, 4.0)
+	if flags & 2:
+		var nx := Happenings.net_get_px(r)
+		var ny := Happenings.net_get_px(r)
+		next_zone = Rect2(nx, ny, W, 4.0)
+	contested = flags & 4 != 0
+	scorers.clear()
+	var first := (flags >> 4) - 1
+	if first >= 0:
+		var f := m.fighter_for_slot(first)
+		if f != null:
+			scorers.append(f)
+	_move_t = r.get_half()
+	_get_points(r, points)
+	_bubbles.clear()
+	for i in r.get_u8():
+		var bx := r.get_u8() / 4.0
+		_bubbles.append({"x": bx, "t": r.get_u8() / 255.0, "life": 1.0})
+	_t = m.round_time
+	# round_start never runs on a client, and each new round clears the world
+	if _node == null or not is_instance_valid(_node) or _node.is_queued_for_deletion():
+		if m.stage == null or not is_instance_valid(m.stage):
+			return
+		_make_node()
+	_node.queue_redraw()

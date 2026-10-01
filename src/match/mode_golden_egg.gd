@@ -4,11 +4,14 @@ extends ModeRules
 ## drops it. First to the target wins the round. Nobody is ever out.
 
 const TARGET := 20.0
+const NET_TAG := 1
 
 var points: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var egg: Prop = null
 var _respawn_t := 0.0
 var _last_whole: Array[int] = [0, 0, 0, 0]
+## Online client: the host's egg holder (the egg prop here is only a puppet).
+var _net_holder := -1
 
 
 func _init() -> void:
@@ -43,6 +46,8 @@ func _spawn_egg() -> void:
 
 
 func holder() -> Fighter:
+	if net_mirror:
+		return m.fighter_for_slot(_net_holder) if _net_holder >= 0 else null
 	if egg != null and is_instance_valid(egg) and egg.pst == Prop.PSt.HELD and egg.holder is Fighter:
 		return egg.holder as Fighter
 	return null
@@ -137,3 +142,20 @@ func draw_hud(c: Control) -> void:
 func cleanup() -> void:
 	for f in m.fighters:
 		f.speed_bonus = 1.0
+
+
+## Online: [tag, holder slot + 1, points x4 in hundredths] (10 bytes).
+func net_pack() -> Array:
+	var b := _net_buf(NET_TAG)
+	var h := holder()
+	b.put_u8(h.slot + 1 if h != null else 0)
+	_put_points(b, points)
+	return [b.data_array]
+
+
+func net_apply(a: Array) -> void:
+	var r := _net_reader(a, NET_TAG)
+	if r == null:
+		return
+	_net_holder = r.get_u8() - 1
+	_get_points(r, points)
