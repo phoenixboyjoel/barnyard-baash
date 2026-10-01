@@ -382,7 +382,9 @@ func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
 	if b.size() >= 8:
 		var rb := StreamPeerBuffer.new()
 		rb.data_array = b
-		pos = pos.lerp(Vector2(rb.get_float(), rb.get_float()), k)
+		var nxt := Vector2(rb.get_float(), rb.get_float())
+		# a respawn or a shuffle swap jumps, it doesn't slide
+		pos = pos.lerp(nxt, k) if pos.distance_to(nxt) < 40.0 else (nxt if k > 0.5 else pos)
 	global_position = pos
 	facing = r.get_8()
 	st = r.get_u8()
@@ -406,6 +408,8 @@ func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
 	var white := flags & 8192 != 0
 	var sheet := flags & 16384 != 0
 	v.scale = Vector2(r.get_half(), r.get_half())
+	# round rules and perks change size; things drawn at body height need it
+	size_mult = absf(v.scale.y)
 	v.modulate.a = r.get_u8() / 255.0
 	v.body.position = Vector2(r.get_8(), r.get_8())
 	v.body.scale = Vector2(r.get_half(), r.get_half())
