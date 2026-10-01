@@ -25,6 +25,9 @@ var _think := 0.0
 var _goal_x := 240.0
 var _sprite: AnimatedSprite2D
 var _rng := RandomNumberGenerator.new()
+## Online mirror: only shows the host's ghost (no input, no eggs, no BOO).
+var puppet := false
+var _net_bar := -1.0
 
 
 func setup(p_m: Match, f: Fighter) -> void:
@@ -35,11 +38,19 @@ func setup(p_m: Match, f: Fighter) -> void:
 	level = int(Game.rules.get("cpu_level", 1))
 	color = f.color
 	_rng.seed = slot * 977 + int(m.time * 100.0)
-	var animal := StringName(str(Game.players[slot]["animal"]))
-	var skin := int(Game.players[slot]["skin"])
 	position = Vector2(clampf(f.global_position.x, 30.0, 450.0), 40.0)
 	_goal_x = position.x
+	_build_look()
+	Audio.sfx("ghost_woo", -6.0)
+	m.fx.poof(position)
+	Events.ghost_rise.emit(slot)
+
+
+## The see-through animal sprite, from the player's own pick.
+func _build_look() -> void:
 	z_index = 34
+	var animal := StringName(str(Game.players[slot]["animal"]))
+	var skin := int(Game.players[slot]["skin"])
 	if Art.has_sheet(animal):
 		_sprite = AnimatedSprite2D.new()
 		_sprite.sprite_frames = Art.fighter_frames(animal)
@@ -50,12 +61,11 @@ func setup(p_m: Match, f: Fighter) -> void:
 		_sprite.position = Vector2(0, 8)
 		add_child(_sprite)
 		_sprite.play(&"fall" if _sprite.sprite_frames.has_animation(&"fall") else &"idle")
-	Audio.sfx("ghost_woo", -6.0)
-	m.fx.poof(position)
-	Events.ghost_rise.emit(slot)
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	_t += delta
 	if m == null or m.phase != Match.Phase.FIGHT:
 		queue_redraw()
@@ -97,10 +107,23 @@ func _physics_process(delta: float) -> void:
 			if f.is_alive() and f.hittable_by(slot) and f.center().distance_to(position) < BOO_RADIUS:
 				var d := (f.center() - position).normalized() + Vector2(0, -0.3)
 				f.receive_hit(slot, 150.0, d.normalized(), 1, false, f.center(), "hit_light", 0.02)
+	_pose()
+
+
+func _pose() -> void:
 	if _sprite != null:
 		_sprite.flip_h = facing < 0
 		_sprite.position = Vector2(0, 8 + sin(_t * 3.0) * 2.0)
 	queue_redraw()
+
+
+## How full the egg cooldown bar is, or -1 while it is hidden.
+func egg_bar() -> float:
+	if puppet:
+		return _net_bar
+	if _egg_t > 0.0 and m != null and m.phase == Match.Phase.FIGHT:
+		return 1.0 - clampf(_egg_t / EGG_COOL, 0.0, 1.0)
+	return -1.0
 
 
 ## CPU ghosts drift over the most dangerous animal still standing and drop eggs.
@@ -136,7 +159,47 @@ func _draw() -> void:
 		draw_circle(Vector2(0, bob), 8.0, Color(color, 0.5))
 	var tri := PackedVector2Array([Vector2(-2, -22 + bob), Vector2(2, -22 + bob), Vector2(0, -20 + bob)])
 	draw_colored_polygon(tri, color)
-	if _egg_t > 0.0 and m != null and m.phase == Match.Phase.FIGHT:
-		var pct := 1.0 - clampf(_egg_t / EGG_COOL, 0.0, 1.0)
+	var pct := egg_bar()
+	if pct >= 0.0:
 		draw_rect(Rect2(-7, 14 + bob, 14, 2), Color(Const.INK, 0.6))
 		draw_rect(Rect2(-7, 14 + bob, 14 * pct, 2), Color(color, 0.8))
+
+
+# ------------------------------------------------------------------ online mirror
+
+func net_kind() -> Array:
+	return [NetBits.kind(self)]
+
+
+## Host: position, then slot (bits 0-1), facing left (bit 2) and whether the
+## egg bar shows (bit 3), then the bar's fill (6 bytes). The look comes from
+## the slot's pick in Game.players, which every client already has.
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	NetBits.put_pos(b, position)
+	var bar := egg_bar()
+	b.put_u8((slot & 3) | (4 if facing < 0 else 0) | (8 if bar >= 0.0 else 0))
+	b.put_u8(NetBits.unit(maxf(bar, 0.0)))
+	return b.data_array
+
+
+func net_puppet_setup(p_m: Match, _args: Array) -> void:
+	puppet = true
+	m = p_m
+	z_index = 34
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	position = NetBits.pos_at(a, b, k)
+	var fl := a.decode_u8(4)
+	if slot < 0:
+		slot = fl & 3
+		color = Game.slot_color(slot)
+		_build_look()
+	facing = -1 if fl & 4 else 1
+	_net_bar = -1.0
+	if fl & 8:
+		# blend only while the bar shows in both snapshots
+		_net_bar = NetBits.unit_at(a, b if b.size() > 5 and b.decode_u8(4) & 8 else a, k, 5)
+	_t = Time.get_ticks_msec() / 1000.0
+	_pose()
