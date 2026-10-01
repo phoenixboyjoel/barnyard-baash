@@ -55,6 +55,10 @@ func take_attack(attacker: Node, dir: Vector2, kb: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if Net.mirroring():
+		# an online client shows the host's hive (net_apply)
+		queue_redraw()
+		return
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	_flash = maxf(0.0, _flash - delta)
 	match hst:
@@ -96,6 +100,40 @@ func _burst() -> void:
 		Audio.sfx("hive_break", -2.0)
 		arena.fx.chunks(position, Color("d99a2b"), 8)
 		arena.fx.text_pop(position + Vector2(0, -12), "BZZZZ!", Const.GOLD, true)
+
+
+# ---------------------------------------------------------------- online mirror
+## Sent inside StageOrchard's pack: state and hit flash, the position, and the
+## tilt the drawing reads (the swing angle hanging, the sideways speed falling).
+
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_u8(hst | (4 if _flash > 0.0 else 0))
+	Stage.net_put_x(b, position.x)
+	Stage.net_put_x(b, position.y)
+	b.put_half(_angle if hst == HSt.HANGING else _vel.x)
+	return b.data_array
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	var fl := r.get_u8()
+	hst = fl & 3
+	_flash = 1.0 if fl & 4 else 0.0
+	var pos := Vector2(Stage.net_get_x(r), Stage.net_get_x(r))
+	var tilt := r.get_half()
+	if b.size() >= 7 and b.decode_u8(0) & 3 == hst:
+		var rb := StreamPeerBuffer.new()
+		rb.data_array = b
+		rb.seek(1)
+		pos = pos.lerp(Vector2(Stage.net_get_x(rb), Stage.net_get_x(rb)), k)
+		tilt = lerpf(tilt, rb.get_half(), k)
+	position = pos
+	if hst == HSt.HANGING:
+		_angle = tilt
+	else:
+		_vel.x = tilt
 
 
 func _draw() -> void:

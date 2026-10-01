@@ -66,3 +66,20 @@ func _draw_bg_extra(canvas: Node2D) -> void:
 	var moon := Vector2(400, 40)
 	canvas.draw_rect(Rect2(372, 18, 56, 44), Color("1a1426"))
 	canvas.draw_circle(moon, 9.0, Color("f5f0d0"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, lantern]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	a.append(lantern.net_pack() if lantern != null else PackedByteArray())
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null or lantern == null or ra.get_size() < 5:
+		return
+	var rb := net_buf(b, 1)
+	lantern.net_apply(ra.data_array, rb.data_array if rb != null else PackedByteArray(), k)

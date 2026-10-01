@@ -70,3 +70,21 @@ func _draw_stage_extra() -> void:
 		var fr := 1 if _lay_anim[i] > 0.0 else 0
 		var bob := -1.0 if fr == 0 and int(_t * 1.5 + i) % 2 == 0 else 0.0
 		draw_texture_rect_region(_hen_tex, Rect2(n + Vector2(-w * 0.5, -h + bob), Vector2(w, h)), Rect2(w * fr, 0, w, h))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, which hen is laying]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	a.append(PackedByteArray([(1 if _lay_anim[0] > 0.0 else 0) | (2 if _lay_anim[1] > 0.0 else 0)]))
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var fl := ra.get_u8()
+	for i in 2:
+		_lay_anim[i] = 0.7 if fl & (1 << i) else 0.0

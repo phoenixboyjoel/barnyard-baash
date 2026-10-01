@@ -7,6 +7,9 @@ extends Node2D
 const PLATFORM_THICK := 5.0
 ## Pushes the painted backdrop behind the gameplay layer so animals read.
 const BG_GRADE := preload("res://src/stage/bg_grade.gdshader")
+## Online snapshots: zone types by number, and at most this many timed zones.
+const NET_ZONE_TYPES: Array[StringName] = [&"slip", &"mud"]
+const NET_MAX_ZONES := 20
 
 var arena: Match
 var id: StringName = &"stage"
@@ -284,21 +287,108 @@ func _hazard_tick(_delta: float) -> void:
 
 
 # ---------------------------------------------------------------- online mirror
-## Host: this farm's moving parts for Net's snapshots (subclasses add theirs
-## after the base list). Client: net_apply shows them; _hazard_tick never
-## runs on a mirror.
+## Host: this farm's moving parts for Net's snapshots. Client: net_apply shows
+## them; _hazard_tick never runs on a mirror, so every variable a hazard's
+## drawing reads has to arrive here.
+##
+## The base part is one PackedByteArray: a tag naming the farm (for ~100 ms
+## after a round change the client still shows snapshots of the old farm on
+## the new one, and must ignore them), the stage clock and the TIMED zones.
+## Zones that never run out were built on both machines (_layout and the
+## round's modifier) and do not travel. Subclasses append their own
+## PackedByteArray after it and read it back with net_buf(a, 1).
+
+func net_tag() -> int:
+	return hash(str(id)) & 0xFFFF
+
+
 func net_pack() -> Array:
-	var zs: Array = []
+	var b := StreamPeerBuffer.new()
+	b.put_u16(net_tag())
+	b.put_float(_t)
+	var timed: Array[Dictionary] = []
 	for z in zones:
-		zs.append([z["rect"], z["type"], z["color"], z["t"]])
-	return [snappedf(_t, 0.01), zs]
+		if float(z["t"]) != INF and timed.size() < NET_MAX_ZONES:
+			timed.append(z)
+	b.put_u8(timed.size())
+	for z in timed:
+		var r: Rect2 = z["rect"]
+		net_put_x(b, r.position.x)
+		net_put_x(b, r.position.y)
+		net_put_x(b, r.size.x)
+		net_put_x(b, r.size.y)
+		var col: Color = z["color"]
+		b.put_u8(maxi(0, NET_ZONE_TYPES.find(z["type"])))
+		b.put_u32(col.to_rgba32())
+		b.put_u16(clampi(roundi(float(z["t"]) * 100.0), 0, 65535))
+	return [b.data_array]
 
 
-func net_apply(a: Array, _b: Array, _k: float) -> void:
-	_t = float(a[0])
-	zones.clear()
-	for z in a[1]:
-		zones.append({"rect": z[0], "type": z[1], "color": z[2], "t": z[3]})
+func net_apply(a: Array, b: Array, k: float) -> void:
+	var ra := net_buf(a, 0)
+	if ra == null:
+		return
+	var ta := ra.get_float()
+	var rb := net_buf(b, 0)
+	_t = lerpf(ta, rb.get_float(), k) if rb != null else ta
+	var i := zones.size() - 1
+	while i >= 0:
+		if float(zones[i]["t"]) != INF:
+			zones.remove_at(i)
+		i -= 1
+	for _n in ra.get_u8():
+		var r := Rect2(net_get_x(ra), net_get_x(ra), net_get_x(ra), net_get_x(ra))
+		var zt: StringName = NET_ZONE_TYPES[mini(ra.get_u8(), NET_ZONE_TYPES.size() - 1)]
+		var c := Color.hex(ra.get_u32())
+		var t := ra.get_u16() / 100.0
+		zones.append({"rect": r, "type": zt, "t": t, "max": t, "color": c})
+
+
+## Client: a reader over part i of a snapshot's stage pack, or null when the
+## pack is not this farm's (or is missing that part).
+func net_buf(arr: Array, i: int) -> StreamPeerBuffer:
+	if arr.size() <= i or not arr[0] is PackedByteArray or not arr[i] is PackedByteArray:
+		return null
+	var head: PackedByteArray = arr[0]
+	if head.size() < 2 or head.decode_u16(0) != net_tag():
+		return null
+	var r := StreamPeerBuffer.new()
+	r.data_array = arr[i]
+	if i == 0:
+		r.seek(2)
+	return r
+
+
+## A coordinate in quarter pixels (-8192..8191).
+static func net_put_x(b: StreamPeerBuffer, v: float) -> void:
+	b.put_16(clampi(roundi(v * 4.0), -32768, 32767))
+
+
+static func net_get_x(r: StreamPeerBuffer) -> float:
+	return r.get_16() / 4.0
+
+
+## A countdown that is off below zero, in one byte: 255 is off, otherwise
+## steps of 1/scale s (up to 254/scale).
+static func net_q(v: float, scale: float = 100.0) -> int:
+	return 255 if v < 0.0 else clampi(roundi(v * scale), 0, 254)
+
+
+static func net_dq(q: int, scale: float = 100.0) -> float:
+	return -1.0 if q == 255 else q / scale
+
+
+## Blends two countdowns, only while both are running.
+static func net_blend(va: float, vb: float, k: float) -> float:
+	return lerpf(va, vb, k) if va >= 0.0 and vb >= 0.0 else va
+
+
+static func net_put_angle(b: StreamPeerBuffer, ang: float) -> void:
+	b.put_u16(int(fposmod(ang, TAU) / TAU * 65536.0) & 0xFFFF)
+
+
+static func net_get_angle(r: StreamPeerBuffer) -> float:
+	return r.get_u16() / 65536.0 * TAU
 
 
 # ---------------------------------------------------------------- drawing

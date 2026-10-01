@@ -124,3 +124,29 @@ func _draw_fg_extra(canvas: Node2D) -> void:
 	else:
 		canvas.draw_rect(Rect2(p + Vector2(-26, -2), Vector2(52, 8)), Color("aab4c0"))
 		canvas.draw_circle(p + Vector2(0, -4), 9.0, Color("8ad0ff"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, UFO x, tracking / beam on]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	net_put_x(b, _ufo_pos.x)
+	b.put_u8((1 if _track >= 0.0 else 0) | (2 if _beam_on > 0.0 else 0))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var x := net_get_x(ra)
+	var fl := ra.get_u8()
+	var rb := net_buf(b, 1)
+	if rb != null:
+		x = lerpf(x, net_get_x(rb), k)
+	_ufo_pos.x = x
+	_track = 1.0 if fl & 1 else -1.0
+	_beam_on = 1.0 if fl & 2 else 0.0

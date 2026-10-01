@@ -171,3 +171,36 @@ func _draw_stage_extra() -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-4, -24), c + Vector2(4, -24), c + Vector2(0, -16)]), Const.GOLD)
 	if not _effect.is_empty():
 		TextDraw.centered(self, Art.font_small, c.x, c.y + 32.0, "%s  %d" % [_effect["name"], ceili(_effect_t)], 8, Color("ff8ad8"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, wheel angle, trampoline squash, the wheel's rule and its seconds
+## left]. The rule itself reaches clients through what it changes (fighter
+## sizes, time scale, zones, props); this is for the wheel and its label.
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	net_put_angle(b, _wheel_angle)
+	b.put_u8((1 if _tramp_squash[0] > 0.0 else 0) | (2 if _tramp_squash[1] > 0.0 else 0))
+	b.put_u8(WHEEL_EFFECTS.find(_effect) + 1 if not _effect.is_empty() else 0)
+	b.put_u8(clampi(ceili(_effect_t), 0, 255))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var ang := net_get_angle(ra)
+	var rb := net_buf(b, 1)
+	if rb != null:
+		ang = lerp_angle(ang, net_get_angle(rb), k)
+	_wheel_angle = ang
+	var sq := ra.get_u8()
+	for i in 2:
+		_tramp_squash[i] = 0.15 if sq & (1 << i) else 0.0
+	var e := ra.get_u8()
+	_effect = WHEEL_EFFECTS[e - 1] if e >= 1 and e <= WHEEL_EFFECTS.size() else {}
+	_effect_t = ra.get_u8()
