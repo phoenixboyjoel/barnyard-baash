@@ -313,6 +313,29 @@ func _on_peer_disconnected(id: int) -> void:
 		if str(d).begins_with("r%d:" % id):
 			remote.erase(d)
 	_set_status("A friend left")
+	_drop_players(id)
+
+
+## A friend's machine left: in the barn their animals leave their stalls; in
+## a match a CPU takes over so the round goes on without a pause.
+func _drop_players(id: int) -> void:
+	var scr: Node = Game.main.current if Game.main != null else null
+	for s in Const.MAX_PLAYERS:
+		var p: Dictionary = Game.players[s]
+		if not p["joined"] or p["cpu"] or peer_of(str(p["device"])) != id:
+			continue
+		if scr is FrontEnd:
+			scr.call("_leave", s)
+			continue
+		p["cpu"] = true
+		p["device"] = ""
+		if scr is Match:
+			var m := scr as Match
+			var f := m.fighter_for_slot(s)
+			if f != null:
+				f.device = ""
+				f.brain = AiBrain.new(int(Game.rules.get("cpu_level", 1)), m.rng.randi())
+			m.hud.banner("P%d LEFT" % (s + 1), "A CPU takes over.", Game.slot_color(s), 1.6)
 
 
 func _on_connected() -> void:
