@@ -3,6 +3,10 @@ extends ModeRules
 ## One life each. A ticking hot egg is stuck to someone; landing any hit
 ## passes it on. When it goes off, whoever holds it is blasted out.
 
+const NET_TAG := 2
+## The marker's flashes all repeat within this many seconds of _tick_t.
+const NET_FLASH_PERIOD := 0.4
+
 var holder: Fighter = null
 var fuse := 0.0
 var _pass_cool := 0.0
@@ -25,6 +29,11 @@ func round_start() -> void:
 	holder = null
 	_wait = 1.2
 	Events.fighter_hit.connect(_on_hit)
+	_make_marker()
+
+
+## The ticking egg over the holder's head, drawn on its own world node.
+func _make_marker() -> void:
 	_marker = Node2D.new()
 	_marker.z_index = 45
 	_marker.draw.connect(_draw_marker)
@@ -126,3 +135,28 @@ func _draw_marker() -> void:
 	if int(_tick_t * 20.0) % 2 == 0:
 		_marker.draw_rect(Rect2(p + Vector2(2, -9), Vector2(1, 1)), Color("ffe14d"))
 	TextDraw.centered(_marker, Art.font_small, p.x, p.y - 8.0, "%d" % ceili(maxf(fuse, 0.0)), 8, Color.WHITE if not flash else Color("ff3a2a"))
+
+
+## Online: [tag, holder slot + 1, fuse, flash clock] (6 bytes). The client
+## builds its own marker node (round_start never runs there).
+func net_pack() -> Array:
+	var b := _net_buf(NET_TAG)
+	var live := holder != null and is_instance_valid(holder)
+	b.put_u8(holder.slot + 1 if live else 0)
+	b.put_half(fuse)
+	b.put_half(fmod(_tick_t, NET_FLASH_PERIOD))
+	return [b.data_array]
+
+
+func net_apply(a: Array) -> void:
+	var r := _net_reader(a, NET_TAG)
+	if r == null:
+		return
+	var slot := r.get_u8() - 1
+	fuse = r.get_half()
+	_tick_t = r.get_half()
+	holder = m.fighter_for_slot(slot) if slot >= 0 else null
+	# a new round clears the world (and this marker) on the client too
+	if _marker == null or not is_instance_valid(_marker) or _marker.is_queued_for_deletion():
+		_make_marker()
+	_marker.queue_redraw()

@@ -6,6 +6,7 @@ extends ModeRules
 const TARGET := 3
 const LEFT_GOAL := Rect2(8, 170, 38, 56)
 const RIGHT_GOAL := Rect2(434, 170, 38, 56)
+const NET_TAG := 4
 
 var goals: Array[int] = [0, 0]
 var ball: Prop = null
@@ -149,3 +150,20 @@ func draw_hud(c: Control) -> void:
 func cleanup() -> void:
 	if ball != null and is_instance_valid(ball):
 		ball.queue_free()
+
+
+## Online: [tag, red goals, blue goals] (3 bytes). The ball is a prop and the
+## goals are part of the pitch, so both mirror on their own.
+func net_pack() -> Array:
+	var b := _net_buf(NET_TAG)
+	b.put_u8(clampi(goals[0], 0, 255))
+	b.put_u8(clampi(goals[1], 0, 255))
+	return [b.data_array]
+
+
+func net_apply(a: Array) -> void:
+	var r := _net_reader(a, NET_TAG)
+	if r == null:
+		return
+	goals[0] = r.get_u8()
+	goals[1] = r.get_u8()

@@ -7,6 +7,9 @@ var m: Match
 var id: StringName = &"brawl"
 var display_name := "BRAWL"
 var description := "Knock everyone off. Last animal standing wins the round."
+## Online client: true once this mode shows the host's state (holders and
+## scores come from the snapshot, not this machine's switched-off simulation).
+var net_mirror := false
 
 
 static func create(mode: String) -> ModeRules:
@@ -111,12 +114,46 @@ func draw_hud(_c: Control) -> void:
 
 
 ## Online: whatever this mode's HUD and drawing need on a mirror.
+## Party modes send [PackedByteArray] whose first byte is NET_TAG, so a
+## snapshot from the previous round's mode (Party Mix changes it every round,
+## and the new round's setup can land after a snapshot) is never misread.
 func net_pack() -> Array:
 	return []
 
 
 func net_apply(_a: Array) -> void:
 	pass
+
+
+## Host: a snapshot buffer that starts with this mode's tag.
+func _net_buf(tag: int) -> StreamPeerBuffer:
+	var b := StreamPeerBuffer.new()
+	b.put_u8(tag)
+	return b
+
+
+## Client: the snapshot's buffer, read past the tag, or null when it is some
+## other mode's (or empty).
+func _net_reader(a: Array, tag: int) -> StreamPeerBuffer:
+	if a.is_empty() or not a[0] is PackedByteArray:
+		return null
+	var r := StreamPeerBuffer.new()
+	r.data_array = a[0]
+	if r.get_size() < 1 or r.get_u8() != tag:
+		return null
+	net_mirror = true
+	return r
+
+
+## Points as hundredths, so int(points) and the HUD bars match the host's.
+static func _put_points(b: StreamPeerBuffer, pts: Array[float]) -> void:
+	for s in Const.MAX_PLAYERS:
+		b.put_u16(clampi(int(pts[s] * 100.0), 0, 65535))
+
+
+static func _get_points(r: StreamPeerBuffer, pts: Array[float]) -> void:
+	for s in Const.MAX_PLAYERS:
+		pts[s] = r.get_u16() / 100.0
 
 
 func cleanup() -> void:
