@@ -67,10 +67,14 @@ Leave the yard alone for 28 seconds with nobody joined and CPUs play a demo matc
 
 ### Playing online
 
-1. **Host:** walk to the silo in the yard and push UP, then HOST A BARN and GO TO THE BARN. Your couch players play as normal; the menu shows the address friends type in.
+**By barn code (works anywhere, also in the browser build):** the silo in the yard > PLAY ONLINE > HOST WITH A CODE gives a 5-digit barn code; friends pick JOIN WITH A CODE and type it. Players connect peer to peer over WebRTC after the matchmaker (`tools/signal`, a Cloudflare Worker) introduces them; no router settings. Host from the desktop exe when you can: a browser host's tab must stay in front or the game pauses for everyone. The desktop build needs `libwebrtc_native...dll` next to the exe (the export puts it there).
+
+**By address (desktop, same Wi-Fi or a forwarded port):**
+
+1. **Host:** walk to the silo in the yard and push UP, then HOST BY ADDRESS and GO TO THE BARN. Your couch players play as normal; the menu shows the address friends type in.
    - Friends on the same Wi-Fi use the home-network address shown (192.168.x.x).
    - Friends elsewhere use your public address. The game asks your router to open UDP port 24680 (UPnP); if the menu says the router didn't, forward that port by hand or have everyone join the same Tailscale or ZeroTier network and use its address.
-2. **Join:** the silo, JOIN A BARN, type the host's address (a keyboard, or the on-screen keypad with a pad; add `:port` if the host changed it). You land in the host's barn: press JUMP to burst out of a free stall like anyone else. Several players can join from one machine.
+2. **Join:** the silo, JOIN BY ADDRESS, type the host's address (a keyboard, or the on-screen keypad with a pad; add `:port` if the host changed it). You land in the host's barn: press JUMP to burst out of a free stall like anyone else. Several players can join from one machine.
 3. **Leave:** a friend holds START (or Esc); in a match, a friend's pause menu has LEAVE GAME. A friend who drops mid-match is replaced by a CPU.
 
 The host runs the game; friends see it about 100 ms behind plus their ping, and their own animal reacts after one round trip.
@@ -181,6 +185,8 @@ archive/prototype-2026-05 the frozen May prototype (ignored by Godot)
 | `python tools/check_sprites.py` | Checks every animal sheet against the skin shader's rules (every colour recolourable, 22 slots). Run it after regenerating animals |
 | `python tools/touchup_kit.py OUT cow chicken` | Exports key frames (1x and 8x) and each animal's exact palette for touch-ups in Aseprite or PixelLab |
 | `python tools/touchup_apply.py cow idle_0 edited.png --preview DIR` | Brings a touched-up frame back: shrinks to 1x, snaps to the palette, checks the silhouette, and saves it as an override the generator uses (`tools/art/touchup/`) |
+| `tools/net_pair.sh OUT SECONDS "HOST_KEYS" "CLIENT_KEYS"` | Runs a host and a client side by side and screenshots both (`NET_MODE=code` for barn codes through `npm run dev` in `tools/signal`) |
+| `tools/web_push.sh ITCH_USER/GAME_SLUG` | Builds the browser version and uploads it to itch.io with butler |
 | `python tools/sim_batch.py --matches 96 --jobs 8` | Runs CPU matches in parallel and prints win rate per animal and round length per farm. `--with fox` puts one animal in every match |
 | `godot --headless --path . --fixed-fps 60 -- --autotest=sim --cpus=4 --seconds=120` | One simulated match with a stats report, the signature moves used and every Happening |
 
