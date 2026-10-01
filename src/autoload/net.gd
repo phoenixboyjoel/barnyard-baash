@@ -682,6 +682,13 @@ func _rx_game(data: PackedByteArray) -> void:
 	Game.last_winner = int(d["last_winner"])
 	Game.round_mode = str(d["round_mode"])
 	labels = d["labels"]
+	# two players on this keyboard: keys 1 stops reading the arrows
+	var mine := "r%d:%s" % [multiplayer.get_unique_id(), Controls.KB2]
+	var kb2 := false
+	for p in Game.players:
+		if p["joined"] and str(p["device"]) == mine:
+			kb2 = true
+	Controls.kb2_in_use = kb2
 
 
 # ------------------------------------------------------------------ screens
