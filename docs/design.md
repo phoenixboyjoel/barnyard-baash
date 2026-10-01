@@ -51,7 +51,7 @@ There are four buttons. The comedy comes from:
 - **Not a fighting game.**
   - There are no combos, shields, parries, dodges or motion inputs, and hitstun stays short.
   - Signature abilities live on the existing heavy button (see the decision log).
-- **Local couch only.** Online is out of scope.
+- **Couch first, online too.** Local couch play is the core. Since 2026-09-30, online play joins it (see Online below and the decision log): the same barn, with remote friends in the stalls.
 - **One pixel style.** Every asset uses the same consistent pixel style.
 
 ## Controls
@@ -631,6 +631,7 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 | 2026-09-29 | Playable yard title and barn lobby built on Match (FrontEnd + ModeLobby) | A menu title and a four-panel character select |
 | 2026-09-29 | Ready = everyone in the hay wagon, 3 s countdown, HEAVY to skip | A per-player READY button |
 | 2026-09-29 | Wardrobe as a small panel at a mirror, not 18 animals on shelves to walk to | Walking to each animal (UCH style) would not fit 18 animals on a 480x270 screen |
+| 2026-09-30 | Online play (Joel: "peer to peer connection so that people can play together or someone can open a server ... and they can squad up"). Host-authoritative: the host runs the only simulation; remote players' controllers arrive as extra input devices on the host; other machines mirror the host's screens from 30 Hz snapshots plus recorded sounds and effects. Direct IP (ENet) first, Steam lobbies and relay later (Joel). Couch and online players mix in one barn (Joel) | Local couch only (2026-04-28); deterministic lockstep or rollback (Godot physics, global RNG and time-scale hitstop make the simulation diverge between machines); streaming video frames (17 to 51 KB per frame, 4 to 12 Mbit/s per friend) |
 | 2026-09-30 | Roxy's KEYTAR QUEEN look (Joel: "a Roxanne Wolf inspired costume"): grey fur, silver chest and tail tip, purple leg warmers, a red crop top, and the rocker mane hat (silver hair, green bangs). Named for her keytar, not the character, since the game is commercial | Naming or copying the character directly |
 | 2026-09-29 | Wardrobe also opens a grid of heads (Joel: "like character selection in Mario Kart"), 4 across to fit each player's panel | Flipping through one at a time only |
 | 2026-09-29 | Keyboard: Space jumps, J K L beside W A S D or Z X C beside the arrows (Joel); F G H stays for two players on one keyboard | Space + F G H, with E J K as extras |
@@ -657,4 +658,4 @@ These numbers measure how well the CPU plays each animal as much as the animal i
 - **More perk cards.** Cursed cards exist since v0.12; more of them would be cheap.
 - **More weapons.** Candidates in the Duck Game spirit: a hose (a wet stream that shoves and slimes), a fly swatter (melee, reflects shots), a net.
 - **Input.** Controller glyphs for PlayStation and Switch pads (the prompts show Xbox letters), and remappable keys.
-- **Out of scope:** online play, unlocks and replays.
+- **Out of scope:** unlocks and replays.

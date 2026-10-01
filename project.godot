@@ -28,6 +28,7 @@ Audio="*res://src/autoload/audio.gd"
 Juice="*res://src/autoload/juice.gd"
 Art="*res://src/autoload/art.gd"
 Announcer="*res://src/autoload/announcer.gd"
+Net="*res://src/autoload/net.gd"
 
 [display]
 

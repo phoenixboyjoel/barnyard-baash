@@ -31,6 +31,9 @@ func _ready() -> void:
 func _setup_autotest() -> void:
 	var at := Game.autotest
 	var mode := str(at.get("autotest", "sim"))
+	if at.has("net"):
+		_setup_net(str(at["net"]))
+		return
 	if mode == "flow":
 		# --animals=cow,... starts from fresh players with those picks (reproducible flows)
 		if at.has("animals"):
@@ -92,6 +95,18 @@ func _setup_autotest() -> void:
 			_door._set_amount(float(at["door"]))
 	else:
 		show_screen(&"match", {}, true)
+
+
+## Online tests on one machine: --net=host opens a barn, --net=join:IP joins
+## one (optionally --port=N). Run one of each.
+func _setup_net(how: String) -> void:
+	var port := int(Game.autotest.get("port", str(Net.PORT)))
+	if how == "host":
+		Net.host(port)
+		show_screen(&"lobby", {}, true)
+	elif how.begins_with("join:"):
+		Net.join(how.substr(5), port)
+		show_screen(&"title", {}, true)
 
 
 func show_screen(screen: StringName, params: Dictionary = {}, instant: bool = false) -> void:

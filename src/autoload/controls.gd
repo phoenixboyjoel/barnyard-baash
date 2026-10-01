@@ -37,7 +37,16 @@ func _ready() -> void:
 	process_physics_priority = -1000
 
 
+## Every device that can play here: this machine's, plus (when hosting
+## online) each remote player's controller, relayed by Net.
 func devices() -> Array[String]:
+	var out := local_devices()
+	if Net.is_host():
+		out.append_array(Net.remote_devices())
+	return out
+
+
+func local_devices() -> Array[String]:
 	var out: Array[String] = [KB1, KB2]
 	for id in Input.get_connected_joypads():
 		out.append("pad%d" % id)
@@ -57,6 +66,8 @@ func device_label(device: String) -> String:
 		return "KEYS 1"
 	if device == KB2:
 		return "KEYS 2"
+	if Net.is_remote(device):
+		return Net.remote_label(device)
 	if is_pad(device):
 		return "PAD %d" % (pad_id(device) + 1)
 	return "CPU"
@@ -71,12 +82,16 @@ func rumble(device: String, weak: float, strong: float, seconds: float) -> void:
 func is_connected_device(device: String) -> bool:
 	if device == KB1 or device == KB2:
 		return true
+	if Net.is_remote(device):
+		return Net.remote.has(device)
 	return is_pad(device) and pad_id(device) in Input.get_connected_joypads()
 
 
 # ---------------------------------------------------------------- raw reads
 
 func _raw_move(device: String) -> Vector2:
+	if Net.is_remote(device):
+		return Net.remote_move(device)
 	var v := Vector2.ZERO
 	if device == KB1:
 		if Input.is_physical_key_pressed(KEY_A): v.x -= 1.0
@@ -119,6 +134,8 @@ func _key(k: Key) -> bool:
 
 
 func _raw_buttons(device: String) -> Array[bool]:
+	if Net.is_remote(device):
+		return Net.remote_buttons(device)
 	if device == KB1:
 		# jump is SPACE; the other three are J K L beside W A S D, Z X C beside
 		# the arrows, or F G H when two players share the keyboard
@@ -146,7 +163,15 @@ func _raw_buttons(device: String) -> Array[bool]:
 	]
 
 
+## A device's menu actions right now (no edges, no repeat). Clients send
+## these to the host for their controllers.
+func raw_menu(device: String) -> Array[bool]:
+	return _raw_menu(device)
+
+
 func _raw_menu(device: String) -> Array[bool]:
+	if Net.is_remote(device):
+		return Net.remote_menu(device)
 	var m := _raw_move(device)
 	var b := _raw_buttons(device)
 	var out: Array[bool] = []
@@ -214,6 +239,8 @@ func _physics_process(_delta: float) -> void:
 			f.released[i] = lr[i]
 			lp[i] = false
 			lr[i] = false
+	if Net.is_host():
+		Net.clear_latches()
 
 
 ## Gameplay frame for a device, rebuilt once per physics tick.
