@@ -34,3 +34,20 @@ func _after_layout() -> void:
 	add_child(hive)
 	hive.setup(arena, Vector2(240, 0), 72.0)
 	arena.hittables.append(hive)
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, hive]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	a.append(hive.net_pack() if hive != null else PackedByteArray())
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null or hive == null or ra.get_size() < 7:
+		return
+	var rb := net_buf(b, 1)
+	hive.net_apply(ra.data_array, rb.data_array if rb != null else PackedByteArray(), k)

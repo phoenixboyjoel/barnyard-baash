@@ -106,3 +106,30 @@ func _draw_stage_extra() -> void:
 			var sx := _hx - POUR_W * 0.5 + 2.0 + i * 3.5
 			var sy := fmod(_t * 420.0 + i * 29.0, 270.0)
 			draw_rect(Rect2(sx, sy, 1.0, 6.0), Color(1.0, 0.92, 0.6, 0.9 * a))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, which hatch, its warning, the pour]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_u8(maxi(0, HATCHES.find(_hx)))
+	b.put_u8(net_q(_warn))
+	b.put_u8(net_q(_pour if _pour > 0.0 else -1.0, 50.0))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	_hx = HATCHES[mini(ra.get_u8(), HATCHES.size() - 1)]
+	_warn = net_dq(ra.get_u8())
+	_pour = net_dq(ra.get_u8(), 50.0)
+	var rb := net_buf(b, 1)
+	if rb != null:
+		rb.seek(1)
+		_warn = net_blend(_warn, net_dq(rb.get_u8()), k)
+		_pour = net_blend(_pour, net_dq(rb.get_u8(), 50.0), k)

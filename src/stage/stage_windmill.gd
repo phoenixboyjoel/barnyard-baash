@@ -99,3 +99,34 @@ func _draw_stage_extra() -> void:
 			if x < 0.0:
 				x += 480.0
 			draw_rect(Rect2(x, y, 10, 1), Color(1, 1, 1, 0.35 * a))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, sail wheel angle, gust state]. The sails are moving platforms: the
+## client puts their bodies where the host has them, the drawing follows _angle.
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	net_put_angle(b, _angle)
+	b.put_u8((1 if _gust_dir > 0 else 0) | (2 if _gust_on > 0.0 else 0) | (4 if _gust_warn >= 0.0 else 0))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var ang := net_get_angle(ra)
+	var fl := ra.get_u8()
+	var rb := net_buf(b, 1)
+	if rb != null:
+		ang = lerp_angle(ang, net_get_angle(rb), k)
+	_angle = ang
+	_gust_dir = 1 if fl & 1 else -1
+	_gust_on = 1.0 if fl & 2 else 0.0
+	_gust_warn = 1.0 if fl & 4 else -1.0
+	for i in _sails.size():
+		_sails[i].position = _sail_pos(i)
+	refresh_moving_nav()

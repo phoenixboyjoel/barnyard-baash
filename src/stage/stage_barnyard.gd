@@ -9,6 +9,8 @@ var _tractor_dir := 1
 var _silo_t := 14.0
 var _silo_warn := -1.0
 var _pour_t := 0.0
+## Online client: puppets of the host's tractors.
+var _net_tractors: Array[Tractor] = []
 
 
 func _init() -> void:
@@ -79,3 +81,47 @@ func _draw_stage_extra() -> void:
 		draw_string(Art.font_small, Vector2(x - 4 if _tractor_dir > 0 else x - 30, 192), "HONK!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ff4d3a"))
 	if _silo_warn >= 0.0:
 		draw_rect(Rect2(420 + (1 if int(_silo_warn * 30.0) % 2 == 0 else -1), 40, 2, 2), Const.GOLD)
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, warnings, one PackedByteArray per tractor on the road]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_8(_tractor_dir)
+	b.put_u8(net_q(_tractor_warn))
+	b.put_u8(net_q(_silo_warn))
+	a.append(b.data_array)
+	for c in get_children():
+		if c is Tractor and not c.is_queued_for_deletion():
+			a.append((c as Tractor).net_pack())
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var rb := net_buf(b, 1)
+	_tractor_dir = ra.get_8()
+	_tractor_warn = net_dq(ra.get_u8())
+	_silo_warn = net_dq(ra.get_u8())
+	if rb != null:
+		rb.seek(1)
+		_tractor_warn = net_blend(_tractor_warn, net_dq(rb.get_u8()), k)
+		_silo_warn = net_blend(_silo_warn, net_dq(rb.get_u8()), k)
+	var n := a.size() - 2
+	while _net_tractors.size() > n:
+		var gone: Tractor = _net_tractors.pop_back()
+		if is_instance_valid(gone):
+			gone.queue_free()
+	for i in n:
+		var ta: PackedByteArray = a[i + 2]
+		var tb: PackedByteArray = b[i + 2] if rb != null and b.size() > i + 2 else PackedByteArray()
+		if i >= _net_tractors.size():
+			var t := Tractor.new()
+			t.net_puppet_setup(arena, [ta.decode_s8(0) if ta.size() > 0 else 1, 222.0])
+			add_child(t)
+			_net_tractors.append(t)
+		_net_tractors[i].net_apply(ta, tb, k)

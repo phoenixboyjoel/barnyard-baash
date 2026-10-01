@@ -9,6 +9,8 @@ var ground_y := 222.0
 var _hit: Array = []
 var _t := 0.0
 var _tex: Texture2D
+## Online mirror: only shows the host's tractor (no driving, no hits).
+var puppet := false
 
 
 func setup(p_arena: Match, p_dir: int, p_ground_y: float) -> void:
@@ -27,6 +29,9 @@ func rect() -> Rect2:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if puppet:
+		queue_redraw()
+		return
 	position.x += dir * speed * delta
 	var r := rect()
 	for f in arena.fighters:
@@ -62,6 +67,45 @@ func _fling(p: Node) -> void:
 
 func _exit_tree() -> void:
 	Audio.loop_stop("tractor")
+
+
+# ---------------------------------------------------------------- online mirror
+## Tractors live under the barnyard stage (Match.has_tractor() looks there), so
+## StageBarnyard sends them with its own pack; these follow the generic
+## world-entity shape so a tractor parented to match.world would mirror too.
+
+func net_kind() -> Array:
+	return [get_script().resource_path, dir, ground_y]
+
+
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_8(dir)
+	Stage.net_put_x(b, position.x)
+	return b.data_array
+
+
+func net_puppet_setup(p_arena: Match, args: Array) -> void:
+	arena = p_arena
+	puppet = true
+	dir = int(args[0]) if args.size() > 0 else 1
+	ground_y = float(args[1]) if args.size() > 1 else 222.0
+	position = Vector2(-50.0 if dir > 0 else 530.0, ground_y)
+	z_index = 20
+	_tex = Art.tex("res://assets/art/stages/tractor.png")
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	dir = r.get_8()
+	var x := Stage.net_get_x(r)
+	if b.size() >= 3:
+		var rb := StreamPeerBuffer.new()
+		rb.data_array = b
+		rb.seek(1)
+		x = lerpf(x, Stage.net_get_x(rb), k)
+	position.x = x
 
 
 func _draw() -> void:

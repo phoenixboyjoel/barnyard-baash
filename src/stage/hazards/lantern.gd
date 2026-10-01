@@ -58,6 +58,11 @@ func take_attack(attacker: Node, dir: Vector2, kb: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if Net.mirroring():
+		# an online client shows the host's lantern (net_apply)
+		_sync_light()
+		queue_redraw()
+		return
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	_flash = maxf(0.0, _flash - delta)
 	match lst:
@@ -91,10 +96,14 @@ func _physics_process(delta: float) -> void:
 				_ang_vel = 0.0
 				position = anchor + Vector2(sin(_angle), cos(_angle)) * rope
 				arena.fx.poof(position)
+	_sync_light()
+	queue_redraw()
+
+
+func _sync_light() -> void:
 	if light != null:
 		light.position = position + Vector2(0, 4)
 		light.energy = 0.0 if lst == LSt.GONE else 1.0
-	queue_redraw()
 
 
 func _crash() -> void:
@@ -113,6 +122,35 @@ func _crash() -> void:
 	arena.fx.ring(c, 28.0, Color("ffcc66"))
 	lst = LSt.GONE
 	_gone_t = 16.0
+
+
+# ---------------------------------------------------------------- online mirror
+## Sent inside StageHayloft's pack: state, hits and the hit flash in one byte,
+## then the position.
+
+func net_pack() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	b.put_u8(lst | (mini(hits, 3) << 2) | (16 if _flash > 0.0 else 0))
+	Stage.net_put_x(b, position.x)
+	Stage.net_put_x(b, position.y)
+	return b.data_array
+
+
+func net_apply(a: PackedByteArray, b: PackedByteArray, k: float) -> void:
+	var r := StreamPeerBuffer.new()
+	r.data_array = a
+	var fl := r.get_u8()
+	lst = fl & 3
+	hits = (fl >> 2) & 3
+	_flash = 1.0 if fl & 16 else 0.0
+	var pos := Vector2(Stage.net_get_x(r), Stage.net_get_x(r))
+	if b.size() >= 5 and b.decode_u8(0) & 3 == lst:
+		var rb := StreamPeerBuffer.new()
+		rb.data_array = b
+		rb.seek(1)
+		pos = pos.lerp(Vector2(Stage.net_get_x(rb), Stage.net_get_x(rb)), k)
+	position = pos
+	_sync_light()
 
 
 func _draw() -> void:

@@ -42,7 +42,8 @@ func _layout() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if arena != null:
+	# an online client gets each pad's sink from the host (net_apply)
+	if arena != null and not Net.mirroring():
 		for pad in _pads:
 			var body: AnimatableBody2D = pad["body"]
 			var loaded := false
@@ -52,8 +53,14 @@ func _physics_process(delta: float) -> void:
 			var sink: float = pad["sink"]
 			sink = move_toward(sink, 9.0 if loaded else 0.0, (14.0 if loaded else 6.0) * delta)
 			pad["sink"] = sink
-			body.position = Vector2(float(pad["x"]) + sin(_t * 1.3 + float(pad["x"])) * 1.5, 219.0 + sink)
+	_place_pads()
 	super._physics_process(delta)
+
+
+func _place_pads() -> void:
+	for pad in _pads:
+		var body: AnimatableBody2D = pad["body"]
+		body.position = Vector2(float(pad["x"]) + sin(_t * 1.3 + float(pad["x"])) * 1.5, 219.0 + float(pad["sink"]))
 
 
 func _hazard_tick(delta: float) -> void:
@@ -129,3 +136,35 @@ func _draw_fg_extra(canvas: Node2D) -> void:
 		var yy := w.position.y + sin(_t * 3.0 + x * 0.15) * 1.0
 		canvas.draw_rect(Rect2(x, yy, 5.0, 1.0), Color(0.85, 0.95, 1.0, 0.8))
 		x += 7.0
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, three pad sinks, catfish leap time and x]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	for pad in _pads:
+		b.put_u8(clampi(roundi(float(pad["sink"]) * 20.0), 0, 255))
+	b.put_u8(net_q(_fish_leap, 200.0))
+	net_put_x(b, _fish_x)
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var rb := net_buf(b, 1)
+	for pad in _pads:
+		var s := ra.get_u8() / 20.0
+		if rb != null:
+			s = lerpf(s, rb.get_u8() / 20.0, k)
+		pad["sink"] = s
+	_fish_leap = net_dq(ra.get_u8(), 200.0)
+	_fish_x = net_get_x(ra)
+	if rb != null:
+		_fish_leap = net_blend(_fish_leap, net_dq(rb.get_u8(), 200.0), k)
+	_place_pads()
+	refresh_moving_nav()

@@ -138,3 +138,37 @@ func _draw_fg_extra(canvas: Node2D) -> void:
 		var x := 8.0 if _dir > 0 else 440.0
 		if int(_warn * 6.0) % 2 == 0:
 			TextDraw.draw(canvas, Art.font_big, Vector2(x, 120.0), "TWISTER!", 8, Color("ff6a4d"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, twister on/side, its x, the TWISTER! warning, the lightning flash]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_u8((1 if _dir > 0 else 0) | (2 if _active else 0))
+	net_put_x(b, _tx)
+	b.put_u8(net_q(_warn))
+	b.put_u8(clampi(roundi(_flash * 1000.0), 0, 255))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var fl := ra.get_u8()
+	_dir = 1 if fl & 1 else -1
+	_active = fl & 2 != 0
+	var tx := net_get_x(ra)
+	_warn = net_dq(ra.get_u8())
+	_flash = ra.get_u8() / 1000.0
+	var rb := net_buf(b, 1)
+	if rb != null:
+		var fb := rb.get_u8()
+		var txb := net_get_x(rb)
+		if _active and fb & 2 != 0:
+			tx = lerpf(tx, txb, k)
+		_warn = net_blend(_warn, net_dq(rb.get_u8()), k)
+	_tx = tx

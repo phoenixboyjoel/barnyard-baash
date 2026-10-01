@@ -91,3 +91,29 @@ func _draw_stage_extra() -> void:
 				var xx := x_start + _hose_dir * (k + fmod(_t * 400.0, seg))
 				draw_rect(Rect2(xx, y, 8, 2), Color(0.62, 0.86, 1.0, 0.8))
 				k += seg
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, hose side + jet on, hose warning]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_u8((1 if _hose_dir > 0 else 0) | (2 if _hose_on > 0.0 else 0))
+	b.put_u8(net_q(_hose_warn))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var fl := ra.get_u8()
+	_hose_dir = 1 if fl & 1 else -1
+	_hose_on = 1.0 if fl & 2 else 0.0
+	_hose_warn = net_dq(ra.get_u8())
+	var rb := net_buf(b, 1)
+	if rb != null:
+		rb.seek(1)
+		_hose_warn = net_blend(_hose_warn, net_dq(rb.get_u8()), k)

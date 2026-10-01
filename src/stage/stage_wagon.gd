@@ -14,6 +14,8 @@ var _obs_t := 6.0
 var _warn := -1.0
 var _warn_kind: StringName = &""
 var _scroll := 0.0
+## Numbers each obstacle so an online client can follow it between snapshots.
+var _obs_n := 0
 var _scenery: Texture2D
 var _wheel: Texture2D
 var _horse: Texture2D
@@ -68,7 +70,8 @@ func _hazard_tick(delta: float) -> void:
 	if _warn >= 0.0:
 		_warn -= delta
 		if _warn < 0.0:
-			_obs.append({"kind": _warn_kind, "x": 520.0, "hit": []})
+			_obs_n = (_obs_n + 1) % 128
+			_obs.append({"kind": _warn_kind, "x": 520.0, "hit": [], "id": _obs_n})
 			Audio.sfx("branch_whoosh", -4.0)
 	else:
 		_obs_t -= delta
@@ -163,3 +166,44 @@ func _draw_stage_extra() -> void:
 				draw_texture(_sign, Vector2(r.get_center().x - _sign.get_width() * 0.5, 214.0 - _sign.get_height()))
 			else:
 				draw_rect(r, Color("c8874a"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, warning and its kind, every obstacle: id + kind, x]. The scenery
+## scroll needs nothing: it runs with the stage clock (_scroll = SCROLL * _t).
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_u8(1 if _warn_kind == &"branch" else 0)
+	b.put_u8(net_q(_warn))
+	b.put_u8(mini(_obs.size(), 255))
+	for o in _obs.slice(0, 255):
+		b.put_u8(int(o.get("id", 0)) | (128 if o["kind"] == &"branch" else 0))
+		net_put_x(b, float(o["x"]))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	_scroll = SCROLL * _t
+	_warn_kind = &"branch" if ra.get_u8() & 1 else &"sign"
+	_warn = net_dq(ra.get_u8())
+	var next_x := {}
+	var rb := net_buf(b, 1)
+	if rb != null:
+		rb.get_u8()
+		_warn = net_blend(_warn, net_dq(rb.get_u8()), k)
+		for _n in rb.get_u8():
+			var tag_b := rb.get_u8()
+			next_x[tag_b] = net_get_x(rb)
+	_obs.clear()
+	for _n in ra.get_u8():
+		var tag_a := ra.get_u8()
+		var x := net_get_x(ra)
+		if next_x.has(tag_a):
+			x = lerpf(x, float(next_x[tag_a]), k)
+		_obs.append({"kind": &"branch" if tag_a & 128 else &"sign", "x": x, "hit": [], "id": tag_a & 127})

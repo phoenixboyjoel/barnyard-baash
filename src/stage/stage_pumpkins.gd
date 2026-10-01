@@ -118,3 +118,44 @@ func _draw_stage_extra() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		else:
 			draw_rect(Rect2(x - 6.0, y - 4.0, 12.0, 8.0), Color("1c1223"))
+
+
+# ---------------------------------------------------------------- online mirror
+## [base, lane / side / warning, every crow: its place in the flock and x]
+func net_pack() -> Array:
+	var a := super.net_pack()
+	var b := StreamPeerBuffer.new()
+	b.put_u8(_band | (2 if _dir > 0 else 0))
+	b.put_u8(net_q(_warn))
+	b.put_u8(_crows.size())
+	for c in _crows:
+		b.put_u8(roundi(float(c["ph"]) / 0.7))
+		net_put_x(b, float(c["x"]))
+	a.append(b.data_array)
+	return a
+
+
+func net_apply(a: Array, b: Array, k: float) -> void:
+	super.net_apply(a, b, k)
+	var ra := net_buf(a, 1)
+	if ra == null:
+		return
+	var fl := ra.get_u8()
+	_band = mini(fl & 1, BANDS.size() - 1)
+	_dir = 1 if fl & 2 else -1
+	_warn = net_dq(ra.get_u8())
+	var next_x := {}
+	var rb := net_buf(b, 1)
+	if rb != null:
+		rb.get_u8()
+		_warn = net_blend(_warn, net_dq(rb.get_u8()), k)
+		for _n in rb.get_u8():
+			var kb := rb.get_u8()
+			next_x[kb] = net_get_x(rb)
+	_crows.clear()
+	for _n in ra.get_u8():
+		var ka := ra.get_u8()
+		var x := net_get_x(ra)
+		if next_x.has(ka):
+			x = lerpf(x, float(next_x[ka]), k)
+		_crows.append({"x": x, "ph": ka * 0.7, "hit": []})
