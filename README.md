@@ -65,6 +65,16 @@ Flow (the front end is playable, like Duck Game and Ultimate Chicken Horse):
 
 Leave the yard alone for 28 seconds with nobody joined and CPUs play a demo match. START leaves the barn.
 
+### Playing online
+
+1. **Host:** walk to the silo in the yard and push UP, then HOST A BARN and GO TO THE BARN. Your couch players play as normal; the menu shows the address friends type in.
+   - Friends on the same Wi-Fi use the home-network address shown (192.168.x.x).
+   - Friends elsewhere use your public address. The game asks your router to open UDP port 24680 (UPnP); if the menu says the router didn't, forward that port by hand or have everyone join the same Tailscale or ZeroTier network and use its address.
+2. **Join:** the silo, JOIN A BARN, type the host's address (a keyboard, or the on-screen keypad with a pad; add `:port` if the host changed it). You land in the host's barn: press JUMP to burst out of a free stall like anyone else. Several players can join from one machine.
+3. **Leave:** a friend holds START (or Esc); in a match, a friend's pause menu has LEAVE GAME. A friend who drops mid-match is replaced by a CPU.
+
+The host runs the game; friends see it about 100 ms behind plus their ping, and their own animal reacts after one round trip.
+
 ### Controls
 
 | Action | Gamepad | Keys 1 (left side) | Keys 2 (right side) |

@@ -340,6 +340,22 @@ Duck Game and Ultimate Chicken Horse make choosing and waiting part of the game:
   - CPUs use `LobbyBrain`: they pootle around their stalls, never pick fights, and follow the humans into the wagon.
   - START leaves; with nobody left, START or GRAB returns to the yard.
 
+## Online (v0.16, 2026-09-30)
+
+Joel: "we need peer to peer connection so that people can play together or someone can open a server or something that runs on their machine so people can play together and they can squad up." He chose direct IP first with Steam later, and couch and online players mixed in one barn.
+
+- **Model: host-authoritative.** The host runs the only simulation, exactly as in couch play. Lockstep and rollback were rejected: Godot physics (RigidBody2D props), the global RNG and wall-clock hitstop make two machines drift apart. Streaming the host's frames was rejected on bandwidth (17 to 51 KB per frame, 4 to 12 Mbit/s per friend).
+- **Remote players are devices.** A client sends every local controller's state each physics tick; on the host each becomes a device `r<peer>:<device>` that `Controls` lists, reads and labels ("ONLINE 1") like a local pad. Joining a stall, the wardrobe, matches, perks and pause all work for friends with no special cases. Taps shorter than a packet are latched until a physics tick reads them; a remote controller's first press counts.
+- **Clients mirror.** A client follows the host's screens with its own simulation switched off (`Net.mirroring()`):
+  - reliable: the screen, each round's setup (farm, modifier, mode) and the shared `Game` state when it changes (match stats only with screen changes and rounds);
+  - 30 snapshots a second, unreliable, shown 100 ms in the past and blended between; each screen's `net_pack()` / `net_apply()` (match, barn and yard, results). Fighters (about 70 bytes) and props (about 20) are packed bytes of what is rendered, not their logic state;
+  - every sound, effect, shake, HUD banner and announcer line passes `Net.cos()` at its API: the host records it, a mirroring client plays only replayed calls (so nothing its switched-off game would do plays twice). Hitstop reaches clients as the snapshot's time scale.
+  - Stages, Happenings, modes and other world entities mirror through the same hooks (`net_pack` / `net_apply`, and `net_kind` / `net_puppet_setup` for entities spawned at runtime).
+- **Transport:** ENet over UDP, port 24680, range-coder compression. The host asks the router to forward the port over UPnP (two-hour lease, removed on leaving) and shows the home-network address and, if the router agrees, the public one. Otherwise friends outside the house need a port forward or a VPN like Tailscale.
+- **Flow:** the yard's silo is the ONLINE door: host a barn or join by address. Friends land on the host's current screen, join a stall with JUMP like anyone, and wait on "THE HOST IS IN THE MENUS" when the host is in a screen that isn't shared. Clients hold START to leave; a friend's pause menu offers LEAVE GAME instead of restart or quit. A friend who drops mid-match is taken over by a CPU. Friends can't use the host's quit, settings, records, How to Play or online doors, and the results menu follows the host's own controllers.
+- **Testing:** `tools/net_pair.sh` runs a host and a client side by side (`--net=host`, `--net=join:IP`, plus `--rounds_to_win`, `--stocks`, `--time_limit`, `--mode`, `--events`... overrides).
+- **Next:** Steam lobbies and invites with Valve's relay (GodotSteam) once the game has a Steam app; client-side prediction of a friend's own animal if the round trip feels sluggish; a ping shown per player.
+
 ## Farm weapons
 
 Weapons are held at hand height, pointing the way you face. LIGHT uses them; they are thrown like any junk when empty, or by pressing HEAVY or GRAB. Stage.pick_prop_kind swaps 16% of drops for a weapon (weights: slingshot 3, cream pie 3, leaf blower 2, corn cannon 2, lasso 2, rake 2). The dog's dig tables include them too.
