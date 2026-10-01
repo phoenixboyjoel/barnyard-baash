@@ -669,14 +669,8 @@ func _mirror_room() -> void:
 
 
 func net_pack() -> Dictionary:
-	var fs: Array = []
-	for f in fighters:
-		if is_instance_valid(f):
-			fs.append([f.slot, str(f.def.id), f.skin, f.team, f.net_pack(), str(Game.players[f.slot].get("hat", ""))])
-	var ps: Array = []
-	for c in world.get_children():
-		if c is Prop and not c.is_queued_for_deletion():
-			ps.append([c.get_instance_id(), str((c as Prop).kind), (c as Prop).net_pack()])
+	var fs := net_pack_fighters()
+	var ps := net_pack_props()
 	var swings: Array = []
 	if stage is StageBarn:
 		for s in (stage as StageBarn).signs:
@@ -702,8 +696,8 @@ func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
 		var signs: Array = (stage as StageBarn).signs
 		for i in mini(sw.size(), signs.size()):
 			signs[i]["swing"] = float(sw[i])
-	_net_fighters(a["f"], b.get("f", []), k)
-	_net_props_apply(a["p"], b.get("p", []), k)
+	_net_fighters(_unpack_fighters(a["f"]), _unpack_fighters(b.get("f", PackedByteArray())), k)
+	_net_props_apply(_unpack_props(a["p"]), _unpack_props(b.get("p", PackedByteArray())), k)
 	if _dummy != null and not (a["dm"] as Array).is_empty():
 		_dummy.net_apply(a["dm"])
 

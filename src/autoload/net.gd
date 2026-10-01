@@ -518,8 +518,8 @@ func _rx_input(data: PackedByteArray) -> void:
 # Clients show the host's past by INTERP_MS so two snapshots are always there
 # to blend between.
 
-const SNAP_HZ := 30.0
-const INTERP_MS := 100.0
+const SNAP_HZ := 60.0
+const INTERP_MS := 70.0
 
 ## Client: following the host's screens (no local simulation).
 var mirror := false
@@ -561,7 +561,8 @@ func _process(delta: float) -> void:
 			return
 	if role == Role.HOST:
 		if not peers.is_empty():
-			if now_ms() - _last_snap_ms >= int(1000.0 / SNAP_HZ):
+			# a frame or two of slack so 60 fps frames don't skip every other send
+			if now_ms() - _last_snap_ms >= int(1000.0 / SNAP_HZ) - 3:
 				_last_snap_ms = now_ms()
 				_send_snapshot()
 			_flush_events()
@@ -743,7 +744,19 @@ func _send_snapshot() -> void:
 	var snap := {"t": now_ms(), "ts": Engine.time_scale, "s": str(Game.main.current_name)}
 	if scr.has_method("net_pack"):
 		snap["d"] = scr.call("net_pack")
-	_rx_snap.rpc(var_to_bytes(snap))
+	var bytes := var_to_bytes(snap)
+	if Game.autotest.has("net_stats"):
+		_stat_n += 1
+		_stat_sum += bytes.size()
+		_stat_max = maxi(_stat_max, bytes.size())
+		if _stat_n % 150 == 0:
+			print("NET snapshot bytes avg=%d max=%d (%s)" % [_stat_sum / _stat_n, _stat_max, Game.main.current_name])
+	_rx_snap.rpc(bytes)
+
+
+var _stat_n := 0
+var _stat_sum := 0
+var _stat_max := 0
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)

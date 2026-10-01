@@ -874,16 +874,82 @@ func mirror_round() -> void:
 	Net.as_replay("A", &"music", func() -> void: Audio.music(stage.music))
 
 
+## Host: every fighter in one blob: slot, animal, skin, team, hat (table
+## indexes), then its own packed look.
+func net_pack_fighters() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	var hats := Art.hat_ids()
+	for f in fighters:
+		if not is_instance_valid(f):
+			continue
+		var body := f.net_pack()
+		b.put_u8(f.slot)
+		b.put_u8(maxi(0, Const.ANIMALS.find(f.def.id)))
+		b.put_u8(f.skin)
+		b.put_u8(f.team)
+		b.put_u8(maxi(0, hats.find(str(Game.players[f.slot].get("hat", "")))))
+		b.put_u16(body.size())
+		b.put_data(body)
+	return b.data_array
+
+
+func _unpack_fighters(data: PackedByteArray) -> Array:
+	var out: Array = []
+	var r := StreamPeerBuffer.new()
+	r.data_array = data
+	var hats := Art.hat_ids()
+	while r.get_position() < data.size():
+		var slot := r.get_u8()
+		var ai := r.get_u8()
+		var skin := r.get_u8()
+		var team := r.get_u8()
+		var hi := r.get_u8()
+		var n := r.get_u16()
+		var body: PackedByteArray = r.get_data(n)[1]
+		out.append([slot, str(Const.ANIMALS[clampi(ai, 0, Const.ANIMALS.size() - 1)]), skin, team, body, hats[clampi(hi, 0, hats.size() - 1)]])
+	return out
+
+
+## Host: every prop in one blob: a small net id, its kind (table index), then
+## its own packed look. Ids stay fixed for the prop's life.
+var _next_net_id := 1
+
+
+func net_pack_props() -> PackedByteArray:
+	var b := StreamPeerBuffer.new()
+	var kinds := Prop.KINDS.keys()
+	for c in world.get_children():
+		if not c is Prop or c.is_queued_for_deletion():
+			continue
+		if not c.has_meta("net_id"):
+			c.set_meta("net_id", _next_net_id)
+			_next_net_id = _next_net_id % 65000 + 1
+		var body := (c as Prop).net_pack()
+		b.put_u16(int(c.get_meta("net_id")))
+		b.put_u8(maxi(0, kinds.find((c as Prop).kind)))
+		b.put_u8(body.size())
+		b.put_data(body)
+	return b.data_array
+
+
+func _unpack_props(data: PackedByteArray) -> Array:
+	var out: Array = []
+	var r := StreamPeerBuffer.new()
+	r.data_array = data
+	var kinds := Prop.KINDS.keys()
+	while r.get_position() < data.size():
+		var id := r.get_u16()
+		var ki := r.get_u8()
+		var n := r.get_u8()
+		var body: PackedByteArray = r.get_data(n)[1]
+		out.append([id, str(kinds[clampi(ki, 0, kinds.size() - 1)]), body])
+	return out
+
+
 ## Host: what this match looks like right now, for Net's snapshots.
 func net_pack() -> Dictionary:
-	var fs: Array = []
-	for f in fighters:
-		if is_instance_valid(f):
-			fs.append([f.slot, str(f.def.id), f.skin, f.team, f.net_pack(), str(Game.players[f.slot].get("hat", ""))])
-	var ps: Array = []
-	for c in world.get_children():
-		if c is Prop and not c.is_queued_for_deletion():
-			ps.append([c.get_instance_id(), str((c as Prop).kind), (c as Prop).net_pack()])
+	var fs := net_pack_fighters()
+	var ps := net_pack_props()
 	var d := {
 		"m": [phase, snappedf(_phase_t, 0.01), fighting, snappedf(round_time, 0.01), sudden, camera.zoom, camera.position,
 			round_winner, round_winner_team, is_draw, hud.tip],
@@ -916,8 +982,8 @@ func net_apply(a: Dictionary, b: Dictionary, k: float) -> void:
 	round_winner_team = int(m[8])
 	is_draw = m[9]
 	hud.tip = str(m[10])
-	_net_fighters(a["f"], b.get("f", []), k)
-	_net_props_apply(a["p"], b.get("p", []), k)
+	_net_fighters(_unpack_fighters(a["f"]), _unpack_fighters(b.get("f", PackedByteArray())), k)
+	_net_props_apply(_unpack_props(a["p"]), _unpack_props(b.get("p", PackedByteArray())), k)
 	_net_extras_apply(a.get("x", []), b.get("x", []), k)
 	if not (a.get("st", []) as Array).is_empty():
 		stage.net_apply(a["st"], b.get("st", a["st"]), k)
