@@ -92,7 +92,8 @@ func setup(p_m: Match) -> void:
 	if Game.autotest.has("event"):
 		_forced = StringName(str(Game.autotest["event"]))
 		level = maxi(level, 1)
-	_next = _first_delay()
+	# a puppet never schedules anything (and must not roll the match's dice)
+	_next = _first_delay() if not puppet else INF
 	_back = Node2D.new()
 	_back.z_as_relative = false
 	_back.z_index = -40
@@ -167,6 +168,10 @@ func danger_for(f: Fighter) -> int:
 
 func _physics_process(delta: float) -> void:
 	if puppet:
+		# the host sends nothing while the farm is quiet, so no snapshot for a
+		# moment means everything went back to normal
+		if not _net_quiet and Time.get_ticks_msec() - _net_applied_ms > NET_QUIET_MS:
+			net_apply([], [], 0.0)
 		queue_redraw()
 		_back.queue_redraw()
 		return
@@ -317,7 +322,10 @@ func _go_live() -> void:
 			_chicks.clear()
 			for i in 16:
 				var x0 := -24.0 - i * 20.0 - m.rng.randf_range(0.0, 10.0) if _dir > 0 else 504.0 + i * 20.0 + m.rng.randf_range(0.0, 10.0)
-				_chicks.append({"x": x0, "speed": m.rng.randf_range(230.0, 300.0), "hit": [], "ph": m.rng.randf_range(0.0, 6.0)})
+				var speed := m.rng.randf_range(230.0, 300.0)
+				# the run-cycle offset comes in 16 steps so an online mirror gets it exactly
+				var ph := mini(int(m.rng.randf_range(0.0, 6.0) / CHICK_PH_STEP), 15) * CHICK_PH_STEP
+				_chicks.append({"id": i, "x": x0, "speed": speed, "hit": [], "ph": ph})
 
 
 func _tick_live(delta: float) -> void:
@@ -620,7 +628,8 @@ func _tick_cows(delta: float) -> void:
 		if not alive.is_empty() and m.rng.randf() < 0.5:
 			x = clampf((alive[m.rng.randi() % alive.size()] as Fighter).global_position.x + m.rng.randf_range(-20.0, 20.0), 30.0, 450.0)
 		var gy := m.stage.ground_below(Vector2(x, -20.0), 420.0)
-		_cows.append({"x": x, "gy": gy, "y": -60.0, "vy": 160.0, "delay": 0.9, "rot": m.rng.randf_range(0.0, TAU), "spin": m.rng.randf_range(-6.0, 6.0), "landed": -1.0})
+		_cow_n += 1
+		_cows.append({"id": _cow_n & 255, "x": x, "gy": gy, "y": -60.0, "vy": 160.0, "delay": 0.9, "rot": m.rng.randf_range(0.0, TAU), "spin": m.rng.randf_range(-6.0, 6.0), "landed": -1.0})
 	var i := 0
 	while i < _cows.size():
 		var c := _cows[i]
@@ -763,20 +772,293 @@ func _draw_back() -> void:
 # ---------------------------------------------------------------- online mirror
 ## Host: what the current Happening looks like (Net snapshots). Client:
 ## net_setup makes a puppet that only draws; net_apply shows the host's.
+## One small byte buffer, or [] while the farm is quiet (no event, no crown,
+## nothing fading out; the puppet then clears itself after NET_QUIET_MS):
+##   u8  event | phase << 4
+##   u8  crowned slots (bits 0-3) | farmer peeking 16 | flood 32 | dark 64 | spotted 128
+##   half t (when an event runs), then the blocks the flags and the event ask for.
+## Positions are 1/16 px fixed point (net_put_px, shared with the modes).
+const NET_IDS: Array[StringName] = [&"", &"farmer", &"shuffle", &"dinner_bell", &"hay_king", &"chicken_curse",
+	&"lights_out", &"cow_rain", &"flood", &"stampede"]
+const NET_PHASES: Array[StringName] = [&"", &"warn", &"live"]
+## Chicks further off-screen than this are not drawn, so not sent.
+const NET_CHICK_X := Vector2(-60.0, 540.0)
+## A stampede chick's run-cycle offset (0..6 frames) in 16 steps.
+const CHICK_PH_STEP := 0.375
+
+## Client: how long without a Happenings snapshot means the farm went quiet.
+const NET_QUIET_MS := 120
+
 var puppet := false
+## Client: the host's crowned slots (fighter puppets do not carry `crowned`).
+var _crown_mask := 0
+var _net_applied_ms := 0
+var _net_quiet := true
+## Host: ids so a client can blend each cow and chick between two snapshots.
+var _cow_n := 0
 
 
 func net_setup(p_m: Match) -> void:
-	setup(p_m)
 	puppet = true
+	setup(p_m)
+
+
+static func net_put_px(b: StreamPeerBuffer, v: float) -> void:
+	b.put_16(clampi(roundi(v * 16.0), -32768, 32767))
+
+
+static func net_get_px(r: StreamPeerBuffer) -> float:
+	return r.get_16() / 16.0
 
 
 func net_pack() -> Array:
-	return []
+	var b := StreamPeerBuffer.new()
+	var ev := maxi(0, NET_IDS.find(id))
+	b.put_u8(ev | maxi(0, NET_PHASES.find(phase)) << 4)
+	var flags := 0
+	for f in m.fighters:
+		if f.crowned and f.slot < 4:
+			flags |= 1 << f.slot
+	if _peek > 0.0:
+		flags |= 16
+	if _flood_y < 299.0:
+		flags |= 32
+	if _dark != null:
+		flags |= 64
+	if _spotted_t > 0.0:
+		flags |= 128
+	if ev == 0 and flags == 0:
+		# a quiet farm: nothing at all (the puppet clears itself, see _physics_process)
+		return []
+	b.put_u8(flags)
+	if ev != 0:
+		b.put_half(t)
+	if _peek > 0.0:
+		b.put_u8(clampi(int(_peek * 255.0), 1, 255))
+		net_put_px(b, _peek_x)
+		net_put_px(b, _peek_ground)
+	if _flood_y < 299.0:
+		net_put_px(b, _flood_y)
+	match id:
+		&"farmer":
+			b.put_u8(_caught.size())
+			for c in _caught:
+				var fv: Variant = c["f"]
+				b.put_u8((fv as Fighter).slot if is_instance_valid(fv) else 255)
+				b.put_u8(clampi(int(float(c["t"]) * 200.0), 0, 255))
+		&"dinner_bell":
+			net_put_px(b, _bell_pos.x)
+			net_put_px(b, _bell_pos.y)
+			b.put_u8(1 if _bell_ring > 0.0 else 0)
+		&"hay_king":
+			net_put_px(b, _zone.position.x)
+			net_put_px(b, _zone.position.y)
+			b.put_u8(clampi(int(_zone.size.x), 0, 255))
+			b.put_u8(clampi(int(_zone.size.y), 0, 255))
+			var mask := 0
+			for s in Const.MAX_PLAYERS:
+				if _hay.has(s):
+					mask |= 1 << s
+			b.put_u8(mask)
+			for s in Const.MAX_PLAYERS:
+				if _hay.has(s):
+					b.put_u16(clampi(roundi(float(_hay[s]) / HAY_LEN * 65535.0), 0, 65535))
+		&"cow_rain":
+			# per cow: id (5 bits) | waiting 32 | landed 64 | falls forever 128,
+			# x, y, ground (unless it falls forever), spin in 1/256 turns: 7-9 bytes
+			b.put_u8(_cows.size())
+			for c in _cows:
+				var gy := float(c["gy"])
+				var cf := (1 if float(c["delay"]) > 0.0 else 0) | (2 if float(c["landed"]) >= 0.0 else 0) | (4 if gy == INF else 0)
+				b.put_u8((int(c.get("id", 0)) & 31) | cf << 5)
+				net_put_px(b, float(c["x"]))
+				net_put_px(b, float(c["y"]))
+				if gy != INF:
+					net_put_px(b, gy)
+				b.put_u8(int(wrapf(float(c["rot"]), 0.0, TAU) / TAU * 256.0) & 255)
+		&"stampede":
+			# a bit per chick on screen, then x (1/4 px from -64) | run phase << 12: 2 bytes a chick
+			b.put_8(_dir)
+			net_put_px(b, _floor_y)
+			var mask := 0
+			for c in _chicks:
+				var x := float(c["x"])
+				if x > NET_CHICK_X.x and x < NET_CHICK_X.y:
+					mask |= 1 << (int(c.get("id", 0)) & 15)
+			b.put_u16(mask)
+			for i in 16:
+				if mask & (1 << i) == 0:
+					continue
+				for c in _chicks:
+					if int(c.get("id", 0)) == i:
+						var xq := clampi(roundi((float(c["x"]) + 64.0) * 4.0), 0, 4095)
+						var pq := clampi(roundi(float(c["ph"]) / CHICK_PH_STEP), 0, 15)
+						b.put_u16(xq | pq << 12)
+						break
+	return [b.data_array]
 
 
-func net_apply(_a: Array, _b: Array, _k: float) -> void:
-	pass
+## Client: read one snapshot's buffer into plain values.
+func _net_read(a: Array) -> Dictionary:
+	var s := {"id": &"", "phase": &"", "t": 0.0, "crown": 0, "dark": false, "spotted": false,
+		"peek": 0.0, "flood": 300.0}
+	if a.is_empty() or not a[0] is PackedByteArray:
+		return s
+	var r := StreamPeerBuffer.new()
+	r.data_array = a[0]
+	if r.get_size() < 2:
+		return s
+	var head := r.get_u8()
+	var ev := head & 15
+	s["id"] = NET_IDS[ev] if ev < NET_IDS.size() else &""
+	s["phase"] = NET_PHASES[mini(head >> 4, NET_PHASES.size() - 1)]
+	var flags := r.get_u8()
+	s["crown"] = flags & 15
+	s["dark"] = flags & 64 != 0
+	s["spotted"] = flags & 128 != 0
+	if ev != 0:
+		s["t"] = r.get_half()
+	if flags & 16:
+		s["peek"] = r.get_u8() / 255.0
+		s["peek_x"] = net_get_px(r)
+		s["peek_ground"] = net_get_px(r)
+	if flags & 32:
+		s["flood"] = net_get_px(r)
+	match StringName(s["id"]):
+		&"farmer":
+			var cs := {}
+			for i in r.get_u8():
+				var slot := r.get_u8()
+				cs[slot] = r.get_u8() / 200.0
+			s["caught"] = cs
+		&"dinner_bell":
+			var bx := net_get_px(r)
+			var by := net_get_px(r)
+			s["bell"] = Vector2(bx, by)
+			s["ring"] = r.get_u8() != 0
+		&"hay_king":
+			var zx := net_get_px(r)
+			var zy := net_get_px(r)
+			var zw := r.get_u8()
+			var zh := r.get_u8()
+			s["zone"] = Rect2(zx, zy, zw, zh)
+			var mask := r.get_u8()
+			var hay := {}
+			for slot in Const.MAX_PLAYERS:
+				if mask & (1 << slot):
+					hay[slot] = r.get_u16() / 65535.0 * HAY_LEN
+			s["hay"] = hay
+		&"cow_rain":
+			var cows := {}
+			var order: Array[int] = []
+			for i in r.get_u8():
+				var head2 := r.get_u8()
+				var cid := head2 & 31
+				var cf := head2 >> 5
+				var x := net_get_px(r)
+				var y := net_get_px(r)
+				var gy := INF if cf & 4 else net_get_px(r)
+				var rot := r.get_u8() / 256.0 * TAU
+				cows[cid] = {"x": x, "y": y, "gy": gy, "rot": rot,
+					"delay": 1.0 if cf & 1 else 0.0, "landed": 0.0 if cf & 2 else -1.0}
+				order.append(cid)
+			s["cows"] = cows
+			s["cow_order"] = order
+		&"stampede":
+			s["dir"] = r.get_8()
+			s["floor"] = net_get_px(r)
+			var chicks := {}
+			var corder: Array[int] = []
+			var mask := r.get_u16()
+			for i in 16:
+				if mask & (1 << i) == 0:
+					continue
+				var v := r.get_u16()
+				chicks[i] = {"x": (v & 4095) / 4.0 - 64.0, "ph": (v >> 12) * CHICK_PH_STEP}
+				corder.append(i)
+			s["chicks"] = chicks
+			s["chick_order"] = corder
+	return s
+
+
+## Client: show snapshot a, blending anything that moves toward b by k.
+func net_apply(a: Array, b: Array, k: float) -> void:
+	_net_applied_ms = Time.get_ticks_msec()
+	_net_quiet = a.is_empty()
+	var sa := _net_read(a)
+	var sb := _net_read(b)
+	id = sa["id"]
+	phase = sa["phase"]
+	var same: bool = sb["id"] == id and sb["phase"] == phase
+	t = lerpf(float(sa["t"]), float(sb["t"]), k) if same else float(sa["t"])
+	_crown_mask = int(sa["crown"])
+	_spotted_t = 1.0 if sa["spotted"] else 0.0
+	# the farmer behind the farm: rising, peeking, sinking back
+	var pa := float(sa["peek"])
+	var pb := float(sb["peek"])
+	_peek = lerpf(pa, pb, k) if pa > 0.0 or pb > 0.0 else 0.0
+	var pk: Dictionary = sa if sa.has("peek_x") else sb
+	if pk.has("peek_x"):
+		_peek_x = float(pk["peek_x"])
+		_peek_ground = float(pk["peek_ground"])
+	_flood_y = lerpf(float(sa["flood"]), float(sb["flood"]), k)
+	if _flood_y >= 299.0 and float(sa["flood"]) >= 299.0:
+		_flood_y = 300.0
+	_caught.clear()
+	_cows.clear()
+	_chicks.clear()
+	_hay.clear()
+	match id:
+		&"farmer":
+			var ca: Dictionary = sa.get("caught", {})
+			var cb: Dictionary = sb.get("caught", {}) if same else {}
+			for slot: int in ca:
+				var f := m.fighter_for_slot(slot)
+				if f != null:
+					var ct := float(ca[slot])
+					if cb.has(slot):
+						ct = lerpf(ct, float(cb[slot]), k)
+					_caught.append({"f": f, "t": ct, "pos": f.global_position, "sfx": true})
+		&"dinner_bell":
+			_bell_pos = sa["bell"]
+			_bell_ring = 1.0 if sa["ring"] else 0.0
+		&"hay_king":
+			_zone = sa["zone"]
+			var ha: Dictionary = sa["hay"]
+			var hb: Dictionary = sb.get("hay", {}) if same else {}
+			for slot: int in ha:
+				_hay[slot] = lerpf(float(ha[slot]), float(hb[slot]), k) if hb.has(slot) else float(ha[slot])
+		&"cow_rain":
+			var cwa: Dictionary = sa["cows"]
+			var cwb: Dictionary = sb.get("cows", {}) if same else {}
+			for cid: int in sa["cow_order"]:
+				var c: Dictionary = (cwa[cid] as Dictionary).duplicate()
+				if cwb.has(cid):
+					var nb: Dictionary = cwb[cid]
+					if float(c["delay"]) <= 0.0 and float(nb["delay"]) <= 0.0:
+						c["y"] = lerpf(float(c["y"]), float(nb["y"]), k)
+						if float(c["landed"]) < 0.0 and float(nb["landed"]) < 0.0:
+							c["rot"] = lerp_angle(float(c["rot"]), float(nb["rot"]), k)
+				_cows.append(c)
+		&"stampede":
+			_dir = int(sa["dir"])
+			_floor_y = float(sa["floor"])
+			var cha: Dictionary = sa["chicks"]
+			var chb: Dictionary = sb.get("chicks", {}) if same else {}
+			for cid: int in sa["chick_order"]:
+				var c: Dictionary = (cha[cid] as Dictionary).duplicate()
+				if chb.has(cid):
+					c["x"] = lerpf(float(c["x"]), float((chb[cid] as Dictionary)["x"]), k)
+				_chicks.append(c)
+	# LIGHTS OUT: the same shader overlay, its pools of light on the puppets
+	if bool(sa["dark"]):
+		if _dark == null:
+			_make_dark()
+		_update_dark()
+	elif _dark != null:
+		_clear_dark()
+	queue_redraw()
+	_back.queue_redraw()
 
 
 func _draw() -> void:
@@ -821,7 +1103,8 @@ func _draw() -> void:
 					var s: Rect2 = d2["src"]
 					draw_texture_rect_region(d2["tex"], Rect2((hp - s.size * 0.5).round(), s.size), s)
 	for f in m.fighters:
-		if f.crowned and f.visible and f.st != Fighter.St.KO:
+		var crowned := f.crowned if not puppet else (_crown_mask >> f.slot) & 1 == 1
+		if crowned and f.visible and f.st != Fighter.St.KO:
 			var cp := f.global_position + Vector2(0, -f.body_h() - 10.0 + sin(Time.get_ticks_msec() * 0.006) * 1.0)
 			var d3 := _frame("hay_crown", 0, 1)
 			if d3.is_empty():
