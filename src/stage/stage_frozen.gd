@@ -4,6 +4,8 @@ extends Stage
 ## for everyone but the goat; snowbanks at the ends give some grip. Icicles
 ## glint at the top of the screen, then drop.
 
+## Where each snowflake started; flakes are a pure function of the stage clock
+## (_flake_at), so an online client draws the same snow as the host.
 var _flakes: Array[Vector2] = []
 var _ice_t := 8.0
 var _icicles: Array[Dictionary] = []
@@ -47,14 +49,14 @@ func _after_layout() -> void:
 		_flakes.append(Vector2(rng.randf_range(0, 480), rng.randf_range(0, 270)))
 
 
-func _physics_process(delta: float) -> void:
-	for i in _flakes.size():
-		var p := _flakes[i]
-		p += Vector2(sin(_t * 1.3 + i) * 10.0, 22.0 + (i % 5) * 4.0) * delta
-		if p.y > 272.0:
-			p = Vector2(fmod(p.x + 137.0, 480.0), -4.0)
-		_flakes[i] = p
-	super._physics_process(delta)
+## Flake i drifts on a sine and falls at its own speed; each time it passes
+## y 272 it comes back in at the top (y -4), 137 px further along.
+func _flake_at(i: int) -> Vector2:
+	var p0 := _flakes[i]
+	var s := p0.y + 4.0 + (22.0 + (i % 5) * 4.0) * _t
+	var n := floori(s / 276.0)
+	var drift := (cos(float(i)) - cos(_t * 1.3 + i)) * 10.0 / 1.3
+	return Vector2(fposmod(p0.x + 137.0 * n + drift, 480.0), s - 4.0 - n * 276.0)
 
 
 func _hazard_tick(delta: float) -> void:
@@ -121,7 +123,7 @@ func _draw_stage_extra() -> void:
 
 func _draw_fg_extra(canvas: Node2D) -> void:
 	for i in _flakes.size():
-		var p := _flakes[i].round()
+		var p := _flake_at(i).round()
 		canvas.draw_rect(Rect2(p, Vector2(1, 1) if i % 3 else Vector2(2, 2)), Color(1, 1, 1, 0.85))
 
 

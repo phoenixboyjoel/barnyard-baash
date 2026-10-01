@@ -11,7 +11,8 @@ var _dir := 1
 var _caught: Dictionary = {}
 var _tex: Texture2D
 var _debris_t := 0.0
-var _frame_t := 0.0
+## Where each raindrop started; drops are a pure function of the stage clock
+## (_rain_at), so an online client draws the same rain as the host.
 var _rain: Array[Vector2] = []
 var _flash := 0.0
 
@@ -53,15 +54,21 @@ func external_force(f: Fighter) -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
-	_frame_t += delta
 	_flash = maxf(0.0, _flash - delta)
-	for i in _rain.size():
-		var r := _rain[i]
-		r += Vector2(-60.0, 380.0) * delta
-		if r.y > 270.0:
-			r = Vector2(randf_range(0, 540), -5.0)
-		_rain[i] = r
 	super._physics_process(delta)
+
+
+## Drop i falls at (-60, 380) px/s from its start and comes back in at the top
+## (y -5) at a fresh x each time it passes y 270.
+func _rain_at(i: int) -> Vector2:
+	var r0 := _rain[i]
+	var s := r0.y + 5.0 + 380.0 * _t
+	var n := floori(s / 275.0)
+	var since := (s - n * 275.0) / 380.0
+	if n == 0:
+		return Vector2(r0.x - 60.0 * _t, r0.y + 380.0 * _t)
+	var x := fposmod(sin(i * 12.9898 + n * 78.233) * 43758.5453, 1.0) * 540.0
+	return Vector2(x - 60.0 * since, -5.0 + 380.0 * since)
 
 
 func _hazard_tick(delta: float) -> void:
@@ -121,18 +128,19 @@ func _draw_bg_extra(canvas: Node2D) -> void:
 
 func _draw_fg_extra(canvas: Node2D) -> void:
 	var a := 0.35 + (0.25 if _active or _warn >= 0.0 else 0.0)
-	for r in _rain:
+	for i in _rain.size():
+		var r := _rain_at(i)
 		canvas.draw_line(r, r + Vector2(-2, 6), Color(0.75, 0.85, 1.0, a), 1.0)
 	if _active:
 		if _tex != null:
 			var fw := _tex.get_width() / 4.0
-			var frame := int(_frame_t * 10.0) % 4
+			var frame := int(_t * 10.0) % 4
 			canvas.draw_texture_rect_region(_tex, Rect2(_tx - fw * 0.5, 224.0 - _tex.get_height(), fw, _tex.get_height()), Rect2(frame * fw, 0, fw, _tex.get_height()), Color(1, 1, 1, 0.9))
 		else:
 			for k in 12:
 				var y := 224.0 - k * 16.0
 				var w := 10.0 + k * 5.0
-				var wob := sin(_frame_t * 8.0 + k) * 6.0
+				var wob := sin(_t * 8.0 + k) * 6.0
 				canvas.draw_rect(Rect2(_tx - w * 0.5 + wob, y - 14.0, w, 14.0), Color(0.45, 0.42, 0.38, 0.75))
 	if _warn >= 0.0:
 		var x := 8.0 if _dir > 0 else 440.0
