@@ -462,7 +462,8 @@ func _tick_fight(delta: float) -> void:
 		mode.on_time_up()
 	if sudden:
 		_tick_sudden(delta)
-	if _pending_end:
+	# score modes can reach their target on any tick, not only at a knockout
+	if _pending_end or not mode.uses_stocks():
 		_check_round_end()
 
 
