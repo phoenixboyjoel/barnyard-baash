@@ -1,0 +1,3973 @@
+[
+ {
+  "file": "bank/hats/trucker_cap.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 1,
+  "prompt": "trucker cap",
+  "bbox": [
+   14,
+   10
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/hats/witch_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 2,
+  "prompt": "witch hat",
+  "bbox": [
+   14,
+   12
+  ],
+  "colors": 17
+ },
+ {
+  "file": "bank/hats/wizard_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 5,
+  "prompt": "wizard hat",
+  "bbox": [
+   14,
+   14
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/hats/mortarboard.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 6,
+  "prompt": "mortarboard",
+  "bbox": [
+   14,
+   10
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/hats/santa_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 9,
+  "prompt": "santa hat",
+  "bbox": [
+   14,
+   12
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/hats/reindeer_antlers.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 10,
+  "prompt": "reindeer antlers",
+  "bbox": [
+   14,
+   12
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/hats/bunny_ears.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 12,
+  "prompt": "bunny ears",
+  "bbox": [
+   12,
+   13
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/hats/knight_helmet.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 14,
+  "prompt": "knight helmet",
+  "bbox": [
+   13,
+   15
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/hats/football_helmet.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 16,
+  "prompt": "football helmet",
+  "bbox": [
+   12,
+   12
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/hats/beret.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 18,
+  "prompt": "beret",
+  "bbox": [
+   14,
+   10
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/hats/fez.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 21,
+  "prompt": "fez",
+  "bbox": [
+   10,
+   12
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/hats/jester_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 22,
+  "prompt": "jester hat",
+  "bbox": [
+   16,
+   10
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/hats/mushroom_cap.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 24,
+  "prompt": "mushroom cap",
+  "bbox": [
+   12,
+   12
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/hats/jack_o_lantern.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 26,
+  "prompt": "jack-o-lantern",
+  "bbox": [
+   12,
+   12
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/hats/bird_nest.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 29,
+  "prompt": "bird nest",
+  "bbox": [
+   14,
+   10
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/hats/cheese_wedge.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 30,
+  "prompt": "cheese wedge",
+  "bbox": [
+   11,
+   10
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/hats/fishbowl_helmet.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 32,
+  "prompt": "fishbowl helmet",
+  "bbox": [
+   12,
+   12
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/hats/sailor_cap.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 35,
+  "prompt": "sailor cap",
+  "bbox": [
+   14,
+   8
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/hats/bowler_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 37,
+  "prompt": "bowler hat",
+  "bbox": [
+   14,
+   10
+  ],
+  "colors": 12
+ },
+ {
+  "file": "bank/hats/newsboy_cap.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 39,
+  "prompt": "newsboy cap",
+  "bbox": [
+   14,
+   8
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/hats/beekeeper_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 41,
+  "prompt": "beekeeper hat",
+  "bbox": [
+   14,
+   14
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/hats/tiara.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 43,
+  "prompt": "tiara",
+  "bbox": [
+   12,
+   7
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/hats/unicorn_horn.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 44,
+  "prompt": "unicorn horn",
+  "bbox": [
+   8,
+   11
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/hats/devil_horns.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 46,
+  "prompt": "devil horns",
+  "bbox": [
+   12,
+   10
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hats/deerstalker.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 48,
+  "prompt": "deerstalker",
+  "bbox": [
+   14,
+   12
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/hats/flower_pot.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 50,
+  "prompt": "flower pot",
+  "bbox": [
+   10,
+   14
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/hats/corn_cob_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 52,
+  "prompt": "corn cob hat",
+  "bbox": [
+   12,
+   14
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hats/cabbage_leaf.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 54,
+  "prompt": "cabbage leaf",
+  "bbox": [
+   12,
+   11
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/hats/cupcake_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 56,
+  "prompt": "cupcake hat",
+  "bbox": [
+   12,
+   14
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/hats/tin_foil_hat.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 58,
+  "prompt": "tin foil hat",
+  "bbox": [
+   12,
+   12
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/hats/bandana.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 60,
+  "prompt": "bandana",
+  "bbox": [
+   14,
+   8
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/hats/police_cap.png",
+  "id": "1d6b78ab-c14c-4899-8a83-1751ec8071cf",
+  "index": 62,
+  "prompt": "police cap",
+  "bbox": [
+   13,
+   9
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/junk/haybale.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 0,
+  "prompt": "haybale",
+  "bbox": [
+   16,
+   13
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/junk/pitchfork.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 3,
+  "prompt": "pitchfork",
+  "bbox": [
+   22,
+   8
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/junk/milk_pail.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 4,
+  "prompt": "milk pail",
+  "bbox": [
+   14,
+   16
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/junk/egg.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 6,
+  "prompt": "egg",
+  "bbox": [
+   10,
+   12
+  ],
+  "colors": 19
+ },
+ {
+  "file": "bank/junk/pumpkin.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 8,
+  "prompt": "pumpkin",
+  "bbox": [
+   16,
+   14
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/junk/beehive.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 10,
+  "prompt": "beehive",
+  "bbox": [
+   16,
+   17
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/junk/horseshoe.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 13,
+  "prompt": "horseshoe",
+  "bbox": [
+   16,
+   16
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/junk/rubber_chicken.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 14,
+  "prompt": "rubber chicken",
+  "bbox": [
+   21,
+   17
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/junk/balloon.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 16,
+  "prompt": "balloon",
+  "bbox": [
+   12,
+   19
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/junk/watermelon.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 19,
+  "prompt": "watermelon",
+  "bbox": [
+   16,
+   13
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/junk/banana_peel.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 20,
+  "prompt": "banana peel",
+  "bbox": [
+   16,
+   14
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/junk/bowling_ball.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 22,
+  "prompt": "bowling ball",
+  "bbox": [
+   16,
+   15
+  ],
+  "colors": 16
+ },
+ {
+  "file": "bank/junk/firework.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 24,
+  "prompt": "firework",
+  "bbox": [
+   17,
+   16
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/junk/air_horn.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 26,
+  "prompt": "air horn",
+  "bbox": [
+   14,
+   20
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/junk/hot_egg.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 28,
+  "prompt": "hot egg",
+  "bbox": [
+   14,
+   20
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/junk/golden_egg.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 30,
+  "prompt": "golden egg",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/junk/watering_can.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 32,
+  "prompt": "watering can",
+  "bbox": [
+   22,
+   16
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/junk/tire.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 33,
+  "prompt": "tire",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/junk/garden_gnome.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 34,
+  "prompt": "garden gnome",
+  "bbox": [
+   12,
+   20
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/junk/frying_pan.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 35,
+  "prompt": "frying pan",
+  "bbox": [
+   20,
+   15
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/junk/rolling_pin.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 36,
+  "prompt": "rolling pin",
+  "bbox": [
+   18,
+   18
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/junk/fishing_bobber.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 37,
+  "prompt": "fishing bobber",
+  "bbox": [
+   12,
+   16
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/junk/fish.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 38,
+  "prompt": "fish",
+  "bbox": [
+   18,
+   11
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/junk/rubber_boot.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 39,
+  "prompt": "rubber boot",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/junk/feed_sack.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 40,
+  "prompt": "feed sack",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/junk/wooden_crate.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 41,
+  "prompt": "wooden crate",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/junk/milk_bottle.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 42,
+  "prompt": "milk bottle",
+  "bbox": [
+   10,
+   18
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/junk/corn_cob.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 43,
+  "prompt": "corn cob",
+  "bbox": [
+   14,
+   16
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/junk/carrot.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 44,
+  "prompt": "carrot",
+  "bbox": [
+   19,
+   18
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/junk/apple.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 45,
+  "prompt": "apple",
+  "bbox": [
+   14,
+   15
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/junk/potato.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 46,
+  "prompt": "potato",
+  "bbox": [
+   14,
+   13
+  ],
+  "colors": 18
+ },
+ {
+  "file": "bank/junk/tin_can.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 47,
+  "prompt": "tin can",
+  "bbox": [
+   10,
+   16
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/junk/plunger.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 48,
+  "prompt": "plunger",
+  "bbox": [
+   12,
+   19
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/junk/rubber_duck.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 49,
+  "prompt": "rubber duck",
+  "bbox": [
+   14,
+   13
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/junk/anvil.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 50,
+  "prompt": "anvil",
+  "bbox": [
+   20,
+   13
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/junk/eggplant.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 51,
+  "prompt": "eggplant",
+  "bbox": [
+   16,
+   18
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/junk/bananas.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 52,
+  "prompt": "bananas",
+  "bbox": [
+   17,
+   16
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/junk/toy_wagon.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 53,
+  "prompt": "toy wagon",
+  "bbox": [
+   21,
+   11
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/junk/cheese_wheel.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 54,
+  "prompt": "cheese wheel",
+  "bbox": [
+   18,
+   14
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/junk/bread_loaf.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 55,
+  "prompt": "bread loaf",
+  "bbox": [
+   18,
+   16
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/junk/sock.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 56,
+  "prompt": "sock",
+  "bbox": [
+   14,
+   17
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/junk/fish_bowl.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 57,
+  "prompt": "fish bowl",
+  "bbox": [
+   18,
+   18
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/junk/cactus_pot.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 58,
+  "prompt": "cactus pot",
+  "bbox": [
+   12,
+   19
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/junk/coconut.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 59,
+  "prompt": "coconut",
+  "bbox": [
+   16,
+   16
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/junk/football.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 60,
+  "prompt": "football",
+  "bbox": [
+   16,
+   16
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/junk/bucket.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 61,
+  "prompt": "bucket",
+  "bbox": [
+   14,
+   18
+  ],
+  "colors": 17
+ },
+ {
+  "file": "bank/junk/pineapple.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 62,
+  "prompt": "pineapple",
+  "bbox": [
+   12,
+   21
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/junk/durian.png",
+  "id": "39f4d4fc-76fa-4d4a-b24c-8514433af9c5",
+  "index": 63,
+  "prompt": "durian",
+  "bbox": [
+   17,
+   20
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/perks/big_bones_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 0,
+  "prompt": "big_bones",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": 18
+ },
+ {
+  "file": "bank/perks/big_bones_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 2,
+  "prompt": "big_bones",
+  "bbox": [
+   14,
+   23
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/perks/shrimpy_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 3,
+  "prompt": "shrimpy",
+  "bbox": [
+   15,
+   13
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/perks/shrimpy_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 5,
+  "prompt": "shrimpy",
+  "bbox": [
+   12,
+   15
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/perks/springy_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 6,
+  "prompt": "springy",
+  "bbox": [
+   14,
+   24
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/perks/springy_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 8,
+  "prompt": "springy",
+  "bbox": [
+   15,
+   23
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/perks/beefcake_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 9,
+  "prompt": "beefcake",
+  "bbox": [
+   21,
+   21
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/perks/beefcake_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 11,
+  "prompt": "beefcake",
+  "bbox": [
+   22,
+   23
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/perks/second_wind_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 12,
+  "prompt": "second_wind",
+  "bbox": [
+   23,
+   21
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/perks/second_wind_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 14,
+  "prompt": "second_wind",
+  "bbox": [
+   24,
+   18
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/perks/hard_hat_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 15,
+  "prompt": "hard_hat",
+  "bbox": [
+   22,
+   16
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/perks/hard_hat_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 17,
+  "prompt": "hard_hat",
+  "bbox": [
+   22,
+   16
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/perks/glider_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 18,
+  "prompt": "glider",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/perks/glider_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 19,
+  "prompt": "glider",
+  "bbox": [
+   19,
+   22
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/perks/quarterback_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 21,
+  "prompt": "quarterback",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/perks/quarterback_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 22,
+  "prompt": "quarterback",
+  "bbox": [
+   24,
+   14
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/perks/gassy_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 24,
+  "prompt": "gassy",
+  "bbox": [
+   22,
+   20
+  ],
+  "colors": 17
+ },
+ {
+  "file": "bank/perks/gassy_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 26,
+  "prompt": "gassy",
+  "bbox": [
+   22,
+   22
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/perks/porcupine_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 27,
+  "prompt": "porcupine",
+  "bbox": [
+   22,
+   22
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/perks/porcupine_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 28,
+  "prompt": "porcupine",
+  "bbox": [
+   22,
+   22
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/perks/chill_pill_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 30,
+  "prompt": "chill_pill",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/perks/chill_pill_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 32,
+  "prompt": "chill_pill",
+  "bbox": [
+   10,
+   22
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/perks/egg_layer_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 33,
+  "prompt": "egg_layer",
+  "bbox": [
+   22,
+   20
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/perks/egg_layer_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 35,
+  "prompt": "egg_layer",
+  "bbox": [
+   22,
+   18
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/perks/speed_demon_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 36,
+  "prompt": "speed_demon",
+  "bbox": [
+   16,
+   22
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/perks/speed_demon_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 38,
+  "prompt": "speed_demon",
+  "bbox": [
+   20,
+   22
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/perks/unbothered_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 39,
+  "prompt": "unbothered",
+  "bbox": [
+   24,
+   13
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/perks/unbothered_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 41,
+  "prompt": "unbothered",
+  "bbox": [
+   24,
+   9
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/perks/heavy_lander_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 42,
+  "prompt": "heavy_lander",
+  "bbox": [
+   22,
+   17
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/perks/heavy_lander_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 44,
+  "prompt": "heavy_lander",
+  "bbox": [
+   23,
+   22
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/perks/glass_cannon_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 45,
+  "prompt": "glass_cannon",
+  "bbox": [
+   22,
+   21
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/perks/glass_cannon_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 47,
+  "prompt": "glass_cannon",
+  "bbox": [
+   22,
+   21
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/perks/jetpack_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 48,
+  "prompt": "jetpack",
+  "bbox": [
+   18,
+   22
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/perks/jetpack_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 50,
+  "prompt": "jetpack",
+  "bbox": [
+   22,
+   23
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/perks/magnet_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 51,
+  "prompt": "magnet",
+  "bbox": [
+   18,
+   23
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/perks/magnet_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 53,
+  "prompt": "magnet",
+  "bbox": [
+   18,
+   23
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/perks/last_laugh_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 54,
+  "prompt": "last_laugh",
+  "bbox": [
+   17,
+   22
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/perks/last_laugh_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 56,
+  "prompt": "last_laugh",
+  "bbox": [
+   20,
+   21
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/perks/lucky_clover_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 57,
+  "prompt": "lucky_clover",
+  "bbox": [
+   20,
+   21
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/perks/lucky_clover_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 58,
+  "prompt": "lucky_clover",
+  "bbox": [
+   18,
+   21
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/perks/bulldozer_a.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 60,
+  "prompt": "bulldozer",
+  "bbox": [
+   22,
+   16
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/perks/bulldozer_b.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 61,
+  "prompt": "bulldozer",
+  "bbox": [
+   22,
+   19
+  ],
+  "colors": 41
+ },
+ {
+  "file": "bank/perks/star_badge.png",
+  "id": "86403657-8978-4549-ac0c-7656ae527958",
+  "index": 63,
+  "prompt": "star_badge",
+  "bbox": [
+   20,
+   21
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/weapons/slingshot.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 1,
+  "prompt": "slingshot",
+  "bbox": [
+   12,
+   16
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/weapons/cream_pie.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 2,
+  "prompt": "cream_pie",
+  "bbox": [
+   18,
+   15
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/weapons/leaf_blower.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 5,
+  "prompt": "leaf_blower",
+  "bbox": [
+   20,
+   13
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/weapons/corn_cannon.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 6,
+  "prompt": "corn_cannon",
+  "bbox": [
+   20,
+   16
+  ],
+  "colors": 51
+ },
+ {
+  "file": "bank/weapons/lasso.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 8,
+  "prompt": "lasso",
+  "bbox": [
+   20,
+   17
+  ],
+  "colors": 48
+ },
+ {
+  "file": "bank/weapons/rake.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 10,
+  "prompt": "rake",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/weapons/corn_shot.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 12,
+  "prompt": "corn_shot",
+  "bbox": [
+   8,
+   9
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/weapons/pie_splat.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 14,
+  "prompt": "pie_splat",
+  "bbox": [
+   17,
+   13
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/weapons/pebble.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 17,
+  "prompt": "pebble",
+  "bbox": [
+   10,
+   9
+  ],
+  "colors": 19
+ },
+ {
+  "file": "bank/weapons/popcorn.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 19,
+  "prompt": "popcorn",
+  "bbox": [
+   14,
+   13
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/weapons/garden_hose.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 20,
+  "prompt": "garden_hose",
+  "bbox": [
+   18,
+   19
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/weapons/fly_swatter.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 22,
+  "prompt": "fly_swatter",
+  "bbox": [
+   20,
+   21
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/weapons/butterfly_net.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 24,
+  "prompt": "butterfly_net",
+  "bbox": [
+   20,
+   19
+  ],
+  "colors": 47
+ },
+ {
+  "file": "bank/weapons/broom.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 26,
+  "prompt": "broom",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 41
+ },
+ {
+  "file": "bank/weapons/shovel.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 28,
+  "prompt": "shovel",
+  "bbox": [
+   20,
+   19
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/weapons/pea_shooter.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 30,
+  "prompt": "pea_shooter",
+  "bbox": [
+   20,
+   17
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/weapons/water_balloon.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 32,
+  "prompt": "water_balloon",
+  "bbox": [
+   12,
+   16
+  ],
+  "colors": 18
+ },
+ {
+  "file": "bank/weapons/bug_spray.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 34,
+  "prompt": "bug_spray",
+  "bbox": [
+   9,
+   18
+  ],
+  "colors": 47
+ },
+ {
+  "file": "bank/weapons/boomerang.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 36,
+  "prompt": "boomerang",
+  "bbox": [
+   15,
+   15
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/weapons/umbrella.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 38,
+  "prompt": "umbrella",
+  "bbox": [
+   20,
+   18
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/weapons/megaphone.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 40,
+  "prompt": "megaphone",
+  "bbox": [
+   18,
+   16
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/weapons/bubble_wand.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 43,
+  "prompt": "bubble_wand",
+  "bbox": [
+   17,
+   17
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/weapons/squirt_gun_orange.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 44,
+  "prompt": "squirt_gun",
+  "bbox": [
+   19,
+   14
+  ],
+  "colors": 32
+ },
+ {
+  "file": "bank/weapons/squirt_gun_green.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 45,
+  "prompt": "squirt_gun",
+  "bbox": [
+   19,
+   14
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/weapons/egg_beater.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 46,
+  "prompt": "egg_beater",
+  "bbox": [
+   19,
+   19
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/weapons/feather_duster.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 48,
+  "prompt": "feather_duster",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/weapons/mallet.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 50,
+  "prompt": "mallet",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/weapons/hoe.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 52,
+  "prompt": "hoe",
+  "bbox": [
+   20,
+   16
+  ],
+  "colors": 42
+ },
+ {
+  "file": "bank/weapons/spatula.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 54,
+  "prompt": "spatula",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/weapons/slingshot_loaded.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 56,
+  "prompt": "slingshot_loaded",
+  "bbox": [
+   20,
+   19
+  ],
+  "colors": 44
+ },
+ {
+  "file": "bank/weapons/giant_spoon.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 57,
+  "prompt": "giant_spoon",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/weapons/baseball_bat.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 58,
+  "prompt": "baseball_bat",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/weapons/plunger_crossbow.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 59,
+  "prompt": "plunger_crossbow",
+  "bbox": [
+   17,
+   18
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/weapons/chicken_on_stick.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 61,
+  "prompt": "chicken_on_stick",
+  "bbox": [
+   20,
+   20
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/weapons/trumpet.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 62,
+  "prompt": "trumpet",
+  "bbox": [
+   20,
+   14
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/weapons/gnome_on_stick.png",
+  "id": "c8f5750e-56cb-4ab5-85d5-b9f908b13a79",
+  "index": 63,
+  "prompt": "gnome_on_stick",
+  "bbox": [
+   12,
+   20
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/effects/spit_blob.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 0,
+  "prompt": "spit_blob",
+  "bbox": [
+   22,
+   16
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/effects/spit_drops.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 2,
+  "prompt": "spit_drops",
+  "bbox": [
+   17,
+   15
+  ],
+  "colors": 16
+ },
+ {
+  "file": "bank/effects/stink_puff.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 5,
+  "prompt": "stink_puff",
+  "bbox": [
+   18,
+   15
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/effects/stink_cloud.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 7,
+  "prompt": "stink_cloud",
+  "bbox": [
+   26,
+   27
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/effects/bee.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 8,
+  "prompt": "bee",
+  "bbox": [
+   12,
+   11
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/effects/bee_swarm.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 11,
+  "prompt": "bee_swarm",
+  "bbox": [
+   23,
+   23
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/effects/dust_wave.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 13,
+  "prompt": "dust_wave",
+  "bbox": [
+   28,
+   19
+  ],
+  "colors": 15
+ },
+ {
+  "file": "bank/effects/dust_puff.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 14,
+  "prompt": "dust_puff",
+  "bbox": [
+   15,
+   15
+  ],
+  "colors": 10
+ },
+ {
+  "file": "bank/effects/lasso_loop.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 16,
+  "prompt": "lasso_loop",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/effects/tongue_tip.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 18,
+  "prompt": "tongue_tip",
+  "bbox": [
+   23,
+   11
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/effects/dizzy_star.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 21,
+  "prompt": "dizzy_star",
+  "bbox": [
+   13,
+   13
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/effects/dizzy_ring.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 23,
+  "prompt": "dizzy_ring",
+  "bbox": [
+   24,
+   19
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/effects/sweat_drop.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 24,
+  "prompt": "sweat_drop",
+  "bbox": [
+   10,
+   15
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/effects/hit_spark.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 26,
+  "prompt": "hit_spark",
+  "bbox": [
+   17,
+   17
+  ],
+  "colors": 17
+ },
+ {
+  "file": "bank/effects/hit_spark_big.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 27,
+  "prompt": "hit_spark",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/effects/ko_burst.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 28,
+  "prompt": "ko_burst",
+  "bbox": [
+   25,
+   25
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/effects/sparkle_stars.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 29,
+  "prompt": "ko_burst",
+  "bbox": [
+   25,
+   23
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/effects/slime_puddle.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 30,
+  "prompt": "slime_puddle",
+  "bbox": [
+   26,
+   11
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/effects/milk_puddle.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 32,
+  "prompt": "milk_puddle",
+  "bbox": [
+   26,
+   13
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/effects/egg_splat.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 34,
+  "prompt": "egg_splat",
+  "bbox": [
+   25,
+   20
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/effects/zzz.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 36,
+  "prompt": "zzz",
+  "bbox": [
+   22,
+   21
+  ],
+  "colors": 10
+ },
+ {
+  "file": "bank/effects/music_note.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 37,
+  "prompt": "zzz",
+  "bbox": [
+   22,
+   20
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/effects/music_notes.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 39,
+  "prompt": "music_notes",
+  "bbox": [
+   18,
+   14
+  ],
+  "colors": 14
+ },
+ {
+  "file": "bank/effects/heat_lines.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 40,
+  "prompt": "heat_lines",
+  "bbox": [
+   18,
+   20
+  ],
+  "colors": 14
+ },
+ {
+  "file": "bank/effects/smoke_puff.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 43,
+  "prompt": "smoke_puff",
+  "bbox": [
+   19,
+   22
+  ],
+  "colors": 15
+ },
+ {
+  "file": "bank/effects/confetti.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 44,
+  "prompt": "confetti",
+  "bbox": [
+   25,
+   22
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/effects/feathers.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 47,
+  "prompt": "feathers",
+  "bbox": [
+   22,
+   20
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/effects/water_splash.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 48,
+  "prompt": "water_splash",
+  "bbox": [
+   24,
+   21
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/effects/wind_gust.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 51,
+  "prompt": "wind_gust",
+  "bbox": [
+   24,
+   17
+  ],
+  "colors": 7
+ },
+ {
+  "file": "bank/effects/straw_bits.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 52,
+  "prompt": "straw_bits",
+  "bbox": [
+   23,
+   20
+  ],
+  "colors": 24
+ },
+ {
+  "file": "bank/effects/exclaim_sign.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 54,
+  "prompt": "exclaim_sign",
+  "bbox": [
+   7,
+   20
+  ],
+  "colors": 19
+ },
+ {
+  "file": "bank/effects/warn_arrow.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 56,
+  "prompt": "warn_arrow",
+  "bbox": [
+   16,
+   20
+  ],
+  "colors": 20
+ },
+ {
+  "file": "bank/effects/halo.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 58,
+  "prompt": "halo",
+  "bbox": [
+   23,
+   12
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/effects/wave_crest.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 59,
+  "prompt": "halo",
+  "bbox": [
+   25,
+   20
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/effects/lightning.png",
+  "id": "64d4ad97-46d4-49b6-a99b-c509c09de6b0",
+  "index": 62,
+  "prompt": "lightning",
+  "bbox": [
+   15,
+   22
+  ],
+  "colors": 13
+ },
+ {
+  "file": "bank/hayseed/neutral_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 0,
+  "prompt": "neutral",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/neutral_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 3,
+  "prompt": "neutral",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/neutral_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 6,
+  "prompt": "neutral",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/mouth_open_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 8,
+  "prompt": "mouth_open",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/mouth_open_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 11,
+  "prompt": "mouth_open",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/mouth_open_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 13,
+  "prompt": "mouth_open",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shouting_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 16,
+  "prompt": "shouting",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shouting_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 19,
+  "prompt": "shouting",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shouting_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 23,
+  "prompt": "shouting",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/laughing_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 24,
+  "prompt": "laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/laughing_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 25,
+  "prompt": "laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/laughing_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 26,
+  "prompt": "laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shocked_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 33,
+  "prompt": "shocked",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shocked_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 34,
+  "prompt": "shocked",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/shocked_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 39,
+  "prompt": "shocked",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/winking_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 42,
+  "prompt": "winking",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/winking_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 44,
+  "prompt": "winking",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/winking_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 46,
+  "prompt": "winking",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/smirk_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 48,
+  "prompt": "smirk",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/smirk_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 50,
+  "prompt": "smirk",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/smirk_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 54,
+  "prompt": "smirk",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/cry_laughing_a.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 57,
+  "prompt": "cry_laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/cry_laughing_b.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 58,
+  "prompt": "cry_laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/hayseed/cry_laughing_c.png",
+  "id": "06f83e75-a975-4545-aa11-f71be547a14e",
+  "index": 60,
+  "prompt": "cry_laughing",
+  "bbox": [
+   24,
+   22
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/happenings/farmer_hand.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 0,
+  "prompt": "farmer_hand",
+  "bbox": [
+   36,
+   58
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/happenings/plaid_sleeve.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 1,
+  "prompt": "plaid_sleeve",
+  "bbox": [
+   22,
+   50
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/happenings/burlap_sack.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 2,
+  "prompt": "burlap_sack",
+  "bbox": [
+   38,
+   38
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/happenings/dinner_bell.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 3,
+  "prompt": "dinner_bell",
+  "bbox": [
+   33,
+   55
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/happenings/hay_crown.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 4,
+  "prompt": "hay_crown",
+  "bbox": [
+   48,
+   34
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/happenings/gold_haystack.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 5,
+  "prompt": "gold_haystack",
+  "bbox": [
+   47,
+   37
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/happenings/flood_wave.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 6,
+  "prompt": "flood_wave",
+  "bbox": [
+   64,
+   46
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/happenings/dark_eyes.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 7,
+  "prompt": "dark_eyes",
+  "bbox": [
+   48,
+   37
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/happenings/magic_poof.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 8,
+  "prompt": "magic_poof",
+  "bbox": [
+   39,
+   36
+  ],
+  "colors": 14
+ },
+ {
+  "file": "bank/happenings/curse_cloud.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 9,
+  "prompt": "curse_cloud",
+  "bbox": [
+   50,
+   45
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/happenings/farmer_hat_peek.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 10,
+  "prompt": "farmer_hat_peek",
+  "bbox": [
+   52,
+   21
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/happenings/light_bulb.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 11,
+  "prompt": "light_bulb",
+  "bbox": [
+   44,
+   50
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/happenings/slop_trough.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 12,
+  "prompt": "slop_trough",
+  "bbox": [
+   56,
+   24
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/happenings/tornado_siren.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 13,
+  "prompt": "tornado_siren",
+  "bbox": [
+   44,
+   57
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/happenings/storm_cloud.png",
+  "id": "0b97c45b-8fc7-43f7-ad52-f66482c33fd5",
+  "index": 14,
+  "prompt": "storm_cloud",
+  "bbox": [
+   52,
+   52
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/hazards/windmill_hub.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 0,
+  "prompt": "windmill_hub",
+  "bbox": [
+   51,
+   51
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/hazards/windmill_blade.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 1,
+  "prompt": "windmill_blade",
+  "bbox": [
+   54,
+   56
+  ],
+  "colors": 50
+ },
+ {
+  "file": "bank/hazards/hose_coil_nozzle.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 2,
+  "prompt": "hose_nozzle",
+  "bbox": [
+   45,
+   29
+  ],
+  "colors": 50
+ },
+ {
+  "file": "bank/hazards/mud_trough.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 3,
+  "prompt": "mud_trough",
+  "bbox": [
+   55,
+   24
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/hazards/wheel_pointer.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 4,
+  "prompt": "wheel_pointer",
+  "bbox": [
+   19,
+   26
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/hazards/support_post.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 5,
+  "prompt": "support_post",
+  "bbox": [
+   24,
+   55
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/hazards/tree_trunk.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 6,
+  "prompt": "tree_trunk",
+  "bbox": [
+   22,
+   54
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/hazards/ufo_beam.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 7,
+  "prompt": "ufo_beam",
+  "bbox": [
+   38,
+   54
+  ],
+  "colors": 6
+ },
+ {
+  "file": "bank/hazards/grain_chute.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 8,
+  "prompt": "grain_chute",
+  "bbox": [
+   42,
+   54
+  ],
+  "colors": 49
+ },
+ {
+  "file": "bank/hazards/warn_lamp_red.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 9,
+  "prompt": "warn_lamp_red",
+  "bbox": [
+   22,
+   24
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/hazards/ready_lamp_green.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 10,
+  "prompt": "ready_lamp_green",
+  "bbox": [
+   28,
+   22
+  ],
+  "colors": 44
+ },
+ {
+  "file": "bank/hazards/blank_card.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 11,
+  "prompt": "blank_card",
+  "bbox": [
+   26,
+   29
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/hazards/hose_jet.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 12,
+  "prompt": "hose_jet",
+  "bbox": [
+   55,
+   20
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/hazards/pond_ripples.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 13,
+  "prompt": "pond_ripples",
+  "bbox": [
+   52,
+   13
+  ],
+  "colors": 23
+ },
+ {
+  "file": "bank/hazards/ice_patch.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 14,
+  "prompt": "ice_patch",
+  "bbox": [
+   52,
+   19
+  ],
+  "colors": 11
+ },
+ {
+  "file": "bank/hazards/icicle.png",
+  "id": "14156506-4880-4b3c-9220-be369fc7f38f",
+  "index": 15,
+  "prompt": "icicle",
+  "bbox": [
+   16,
+   51
+  ],
+  "colors": 21
+ },
+ {
+  "file": "bank/backdrops/barnyard_a.png",
+  "id": "1a44a7e9-f180-4116-a464-af2b16cc2f65",
+  "index": 0,
+  "prompt": "barnyard_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 42
+ },
+ {
+  "file": "bank/backdrops/pigpen_a.png",
+  "id": "56accb3d-132a-46e0-96e3-f8f0b7990048",
+  "index": 0,
+  "prompt": "pigpen_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/centrepieces/ufo_a.png",
+  "id": "6cdb439d-bb15-4379-bcc4-e135baf1703c",
+  "index": 0,
+  "prompt": "ufo",
+  "bbox": [
+   108,
+   51
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/centrepieces/ufo_b.png",
+  "id": "6cdb439d-bb15-4379-bcc4-e135baf1703c",
+  "index": 2,
+  "prompt": "ufo",
+  "bbox": [
+   116,
+   63
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/ufo_c.png",
+  "id": "6cdb439d-bb15-4379-bcc4-e135baf1703c",
+  "index": 3,
+  "prompt": "ufo",
+  "bbox": [
+   116,
+   83
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/centrepieces/giant_pumpkin_a.png",
+  "id": "7485d0f0-a36e-429c-92ab-2926d2e85d6d",
+  "index": 1,
+  "prompt": "giant_pumpkin",
+  "bbox": [
+   56,
+   47
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/centrepieces/giant_pumpkin_b.png",
+  "id": "7485d0f0-a36e-429c-92ab-2926d2e85d6d",
+  "index": 5,
+  "prompt": "giant_pumpkin",
+  "bbox": [
+   56,
+   50
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/centrepieces/giant_pumpkin_c.png",
+  "id": "7485d0f0-a36e-429c-92ab-2926d2e85d6d",
+  "index": 14,
+  "prompt": "giant_pumpkin",
+  "bbox": [
+   56,
+   45
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/tractor_a.png",
+  "id": "0b66a92a-c269-4c29-afa3-7c87a08d3df0",
+  "index": 1,
+  "prompt": "tractor",
+  "bbox": [
+   42,
+   32
+  ],
+  "colors": 27
+ },
+ {
+  "file": "bank/centrepieces/tractor_b.png",
+  "id": "0b66a92a-c269-4c29-afa3-7c87a08d3df0",
+  "index": 5,
+  "prompt": "tractor",
+  "bbox": [
+   42,
+   33
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/centrepieces/tractor_c.png",
+  "id": "0b66a92a-c269-4c29-afa3-7c87a08d3df0",
+  "index": 12,
+  "prompt": "tractor",
+  "bbox": [
+   43,
+   32
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/centrepieces/prize_wheel_a.png",
+  "id": "2431853b-22d5-44df-a42a-cb76e0f14ced",
+  "index": 4,
+  "prompt": "prize_wheel",
+  "bbox": [
+   47,
+   49
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/prize_wheel_b.png",
+  "id": "2431853b-22d5-44df-a42a-cb76e0f14ced",
+  "index": 5,
+  "prompt": "prize_wheel",
+  "bbox": [
+   47,
+   49
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/prize_wheel_c.png",
+  "id": "2431853b-22d5-44df-a42a-cb76e0f14ced",
+  "index": 13,
+  "prompt": "prize_wheel",
+  "bbox": [
+   43,
+   45
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/catfish_a.png",
+  "id": "2293f7a5-ed27-4cc1-ac45-6fe44e6f7c0e",
+  "index": 0,
+  "prompt": "catfish",
+  "bbox": [
+   104,
+   112
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/centrepieces/catfish_b.png",
+  "id": "2293f7a5-ed27-4cc1-ac45-6fe44e6f7c0e",
+  "index": 2,
+  "prompt": "catfish",
+  "bbox": [
+   104,
+   101
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/centrepieces/catfish_c.png",
+  "id": "2293f7a5-ed27-4cc1-ac45-6fe44e6f7c0e",
+  "index": 3,
+  "prompt": "catfish",
+  "bbox": [
+   114,
+   119
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/happenings/farmer_peek_a.png",
+  "id": "4e6b3c5f-3f77-4a9c-b9c0-60f5e97836f9",
+  "index": 0,
+  "prompt": "farmer_peek",
+  "bbox": [
+   124,
+   96
+  ],
+  "colors": 53
+ },
+ {
+  "file": "bank/happenings/farmer_peek_b.png",
+  "id": "4e6b3c5f-3f77-4a9c-b9c0-60f5e97836f9",
+  "index": 1,
+  "prompt": "farmer_peek",
+  "bbox": [
+   125,
+   96
+  ],
+  "colors": 59
+ },
+ {
+  "file": "bank/happenings/farmer_peek_c.png",
+  "id": "4e6b3c5f-3f77-4a9c-b9c0-60f5e97836f9",
+  "index": 2,
+  "prompt": "farmer_peek",
+  "bbox": [
+   125,
+   96
+  ],
+  "colors": 59
+ },
+ {
+  "file": "bank/set_dressing/grass_tufts.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 0,
+  "prompt": "grass_tufts",
+  "bbox": [
+   46,
+   40
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/set_dressing/wildflowers.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 1,
+  "prompt": "wildflowers",
+  "bbox": [
+   53,
+   29
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/set_dressing/cattails.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 2,
+  "prompt": "cattails",
+  "bbox": [
+   47,
+   48
+  ],
+  "colors": 50
+ },
+ {
+  "file": "bank/set_dressing/sunflowers.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 3,
+  "prompt": "sunflowers",
+  "bbox": [
+   45,
+   51
+  ],
+  "colors": 52
+ },
+ {
+  "file": "bank/set_dressing/fence_post_bird.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 4,
+  "prompt": "fence_post_bird",
+  "bbox": [
+   21,
+   48
+  ],
+  "colors": 47
+ },
+ {
+  "file": "bank/set_dressing/mailbox.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 5,
+  "prompt": "mailbox",
+  "bbox": [
+   34,
+   46
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/set_dressing/wheelbarrow_hay.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 6,
+  "prompt": "wheelbarrow_hay",
+  "bbox": [
+   56,
+   38
+  ],
+  "colors": 51
+ },
+ {
+  "file": "bank/set_dressing/apple_crate.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 7,
+  "prompt": "apple_crate",
+  "bbox": [
+   36,
+   31
+  ],
+  "colors": 50
+ },
+ {
+  "file": "bank/set_dressing/water_pump.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 8,
+  "prompt": "water_pump",
+  "bbox": [
+   40,
+   46
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/set_dressing/tire_swing.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 9,
+  "prompt": "tire_swing",
+  "bbox": [
+   32,
+   48
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/set_dressing/picnic_basket.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 10,
+  "prompt": "picnic_basket",
+  "bbox": [
+   42,
+   36
+  ],
+  "colors": 46
+ },
+ {
+  "file": "bank/set_dressing/beehive_box.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 11,
+  "prompt": "beehive_box",
+  "bbox": [
+   39,
+   44
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/set_dressing/signpost.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 12,
+  "prompt": "signpost",
+  "bbox": [
+   38,
+   47
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/set_dressing/hay_pile.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 13,
+  "prompt": "hay_pile",
+  "bbox": [
+   50,
+   32
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/set_dressing/milk_churn.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 14,
+  "prompt": "milk_churn",
+  "bbox": [
+   30,
+   44
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/set_dressing/haybale_stack.png",
+  "id": "c09f2cc2-d89c-47fe-85c3-e9132cc05c0c",
+  "index": 15,
+  "prompt": "haybale_stack",
+  "bbox": [
+   54,
+   43
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/backdrops/duckpond_a.png",
+  "id": "b4229e92-0b4d-4268-ac6a-4bc04ebce8f8",
+  "index": 0,
+  "prompt": "duckpond_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 60
+ },
+ {
+  "file": "bank/backdrops/fair_a.png",
+  "id": "0aea0aab-0860-4536-a92f-46acbad8ce81",
+  "index": 0,
+  "prompt": "fair_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 62
+ },
+ {
+  "file": "bank/backdrops/frozen_a.png",
+  "id": "7b48f8f4-91ef-4c8e-b7cc-1bb13e0c99a8",
+  "index": 0,
+  "prompt": "frozen_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 56
+ },
+ {
+  "file": "bank/backdrops/orchard_a.png",
+  "id": "155b3d18-f067-41ba-91d4-9a9055743238",
+  "index": 0,
+  "prompt": "orchard_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 63
+ },
+ {
+  "file": "bank/backdrops/pumpkins_a.png",
+  "id": "20d6f317-6bdb-4e09-8457-9b7361965e72",
+  "index": 0,
+  "prompt": "pumpkins_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 61
+ },
+ {
+  "file": "bank/backdrops/tornado_a.png",
+  "id": "54e6b290-685f-439d-89b1-f44745b7df17",
+  "index": 0,
+  "prompt": "tornado_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 53
+ },
+ {
+  "file": "bank/backdrops/cropcircle_a.png",
+  "id": "824375e5-d214-4413-9e90-64c16675408b",
+  "index": 0,
+  "prompt": "cropcircle_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 49
+ },
+ {
+  "file": "bank/set_dressing/bulb_string.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 0,
+  "prompt": "bulb_string",
+  "bbox": [
+   58,
+   34
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/set_dressing/cobweb.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 1,
+  "prompt": "cobweb",
+  "bbox": [
+   47,
+   47
+  ],
+  "colors": 14
+ },
+ {
+  "file": "bank/set_dressing/tool_rack.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 2,
+  "prompt": "tool_rack",
+  "bbox": [
+   48,
+   41
+  ],
+  "colors": 52
+ },
+ {
+  "file": "bank/set_dressing/feed_sacks.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 3,
+  "prompt": "feed_sacks",
+  "bbox": [
+   48,
+   36
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/set_dressing/oil_lantern.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 4,
+  "prompt": "oil_lantern",
+  "bbox": [
+   26,
+   44
+  ],
+  "colors": 52
+ },
+ {
+  "file": "bank/set_dressing/rope_coil.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 5,
+  "prompt": "rope_coil",
+  "bbox": [
+   41,
+   32
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/set_dressing/nest_box.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 6,
+  "prompt": "nest_box",
+  "bbox": [
+   40,
+   35
+  ],
+  "colors": 47
+ },
+ {
+  "file": "bank/set_dressing/pumpkin_pile.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 7,
+  "prompt": "pumpkin_pile",
+  "bbox": [
+   52,
+   41
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/set_dressing/jack_o_lanterns.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 8,
+  "prompt": "jack_o_lanterns",
+  "bbox": [
+   53,
+   31
+  ],
+  "colors": 48
+ },
+ {
+  "file": "bank/set_dressing/snowman.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 9,
+  "prompt": "snowman",
+  "bbox": [
+   39,
+   41
+  ],
+  "colors": 50
+ },
+ {
+  "file": "bank/set_dressing/snowy_pine.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 10,
+  "prompt": "snowy_pine",
+  "bbox": [
+   36,
+   49
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/set_dressing/bunting.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 11,
+  "prompt": "bunting",
+  "bbox": [
+   56,
+   32
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/set_dressing/popcorn_cart.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 12,
+  "prompt": "popcorn_cart",
+  "bbox": [
+   45,
+   56
+  ],
+  "colors": 53
+ },
+ {
+  "file": "bank/set_dressing/balloon_bunch.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 13,
+  "prompt": "balloon_bunch",
+  "bbox": [
+   30,
+   56
+  ],
+  "colors": 51
+ },
+ {
+  "file": "bank/set_dressing/ticket_booth.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 14,
+  "prompt": "ticket_booth",
+  "bbox": [
+   39,
+   53
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/set_dressing/ladder.png",
+  "id": "3981a319-e1d0-4191-b343-0857f1c4df5c",
+  "index": 15,
+  "prompt": "ladder",
+  "bbox": [
+   26,
+   54
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/backdrops/coop_a.png",
+  "id": "e603eec6-7d83-45b7-9e53-fede8a380d31",
+  "index": 0,
+  "prompt": "coop_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/backdrops/barn_a.png",
+  "id": "1d2922e3-ef9f-4313-9655-4d331fae26ea",
+  "index": 0,
+  "prompt": "barn_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 29
+ },
+ {
+  "file": "bank/backdrops/windmill_a.png",
+  "id": "d1accb0c-6767-47de-bfed-b04be3dc7cf7",
+  "index": 0,
+  "prompt": "windmill_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 42
+ },
+ {
+  "file": "bank/backdrops/barnyard_b.png",
+  "id": "f2cf9148-1e00-497f-b4ce-7f03aa65ffe1",
+  "index": 0,
+  "prompt": "barnyard_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 57
+ },
+ {
+  "file": "bank/backdrops/pigpen_b.png",
+  "id": "b29f38bc-30a7-47f0-a2d2-0f2a5cd42afe",
+  "index": 0,
+  "prompt": "pigpen_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 41
+ },
+ {
+  "file": "bank/backdrops/hayloft_a.png",
+  "id": "5c351329-4ff5-48d5-838e-fb7d29502595",
+  "index": 0,
+  "prompt": "hayloft_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 22
+ },
+ {
+  "file": "bank/backdrops/duckpond_b.png",
+  "id": "463be705-b4fc-41e6-bdeb-aae9ffbb5a66",
+  "index": 0,
+  "prompt": "duckpond_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 55
+ },
+ {
+  "file": "bank/backdrops/fair_b.png",
+  "id": "a61275bf-00ff-4ae6-89f9-c3c9f70445ac",
+  "index": 0,
+  "prompt": "fair_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 61
+ },
+ {
+  "file": "bank/backdrops/silo_a.png",
+  "id": "d49aef37-fa14-466d-83fa-5d9c3e4692f3",
+  "index": 0,
+  "prompt": "silo_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 48
+ },
+ {
+  "file": "bank/backdrops/wagon_a.png",
+  "id": "6f4bb15c-1af4-4e3f-9a97-9f3f74c3bca3",
+  "index": 0,
+  "prompt": "wagon_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 56
+ },
+ {
+  "file": "bank/backdrops/pitch_a.png",
+  "id": "5805b703-1a1a-4204-b6e7-a3bed77a0d42",
+  "index": 0,
+  "prompt": "pitch_a backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 61
+ },
+ {
+  "file": "bank/backdrops/orchard_b.png",
+  "id": "b68a5bd0-90d1-4d44-ae92-582b4e3827a6",
+  "index": 0,
+  "prompt": "orchard_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 52
+ },
+ {
+  "file": "bank/backdrops/tornado_b.png",
+  "id": "d269cf09-7428-4fac-8ba0-95524d26a772",
+  "index": 0,
+  "prompt": "tornado_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 57
+ },
+ {
+  "file": "bank/backdrops/cropcircle_b.png",
+  "id": "c1413a1a-de70-4623-84f2-1ecc492a1496",
+  "index": 0,
+  "prompt": "cropcircle_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 53
+ },
+ {
+  "file": "bank/backdrops/coop_b.png",
+  "id": "8917666e-a1e8-412a-9953-54dd1fd76a6e",
+  "index": 0,
+  "prompt": "coop_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/backdrops/frozen_b.png",
+  "id": "af3e0cf4-955a-47d6-bd01-98456bceaf51",
+  "index": 0,
+  "prompt": "frozen_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 61
+ },
+ {
+  "file": "bank/backdrops/pumpkins_b.png",
+  "id": "e5d81b2b-6cd1-48d2-b8de-cf3ecf164916",
+  "index": 0,
+  "prompt": "pumpkins_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 59
+ },
+ {
+  "file": "bank/backdrops/barn_b.png",
+  "id": "942c533a-685d-4f1d-8142-6aa086862115",
+  "index": 0,
+  "prompt": "barn_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/backdrops/pitch_b.png",
+  "id": "3d1e026d-eea0-4326-b51e-fef068c183d7",
+  "index": 0,
+  "prompt": "pitch_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 58
+ },
+ {
+  "file": "bank/backdrops/wagon_b.png",
+  "id": "0c90f449-6703-49ac-a0b3-9f1ae125c396",
+  "index": 0,
+  "prompt": "wagon_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 56
+ },
+ {
+  "file": "bank/backdrops/barnyard_c.png",
+  "id": "790d4a93-6a1a-4f2f-ae32-2759f230aefd",
+  "index": 0,
+  "prompt": "barnyard_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 37
+ },
+ {
+  "file": "bank/backdrops/hayloft_b.png",
+  "id": "789092c8-67aa-42ec-b3e6-8634d46a2306",
+  "index": 0,
+  "prompt": "hayloft_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 25
+ },
+ {
+  "file": "bank/backdrops/silo_b.png",
+  "id": "89f6ca5a-f44b-4e23-b230-711c1887bf53",
+  "index": 0,
+  "prompt": "silo_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 38
+ },
+ {
+  "file": "bank/backdrops/windmill_b.png",
+  "id": "991b211d-30f6-480b-a132-32792dce3c84",
+  "index": 0,
+  "prompt": "windmill_b backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/backdrops/orchard_c.png",
+  "id": "d47d469d-0ac9-4369-b633-8f20f6262f7d",
+  "index": 0,
+  "prompt": "orchard_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 60
+ },
+ {
+  "file": "bank/backdrops/pumpkins_c.png",
+  "id": "2ed1db5d-2c4d-49ad-9815-5ff15877af72",
+  "index": 0,
+  "prompt": "pumpkins_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 59
+ },
+ {
+  "file": "bank/backdrops/cropcircle_c.png",
+  "id": "4fa4653a-71ff-43e2-872b-2709ae0773d5",
+  "index": 0,
+  "prompt": "cropcircle_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 54
+ },
+ {
+  "file": "bank/backdrops/silo_c.png",
+  "id": "f85ba7dc-4535-4071-8768-8acd357b1a3f",
+  "index": 0,
+  "prompt": "silo_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 45
+ },
+ {
+  "file": "bank/backdrops/pigpen_c.png",
+  "id": "c78f9542-6455-461e-bfd0-7052aa0fa85e",
+  "index": 0,
+  "prompt": "pigpen_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/backdrops/duckpond_c.png",
+  "id": "5eb29b20-94c4-4ce5-836b-2dadf1c55940",
+  "index": 0,
+  "prompt": "duckpond_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 57
+ },
+ {
+  "file": "bank/backdrops/fair_c.png",
+  "id": "26f5c2f8-3f1c-4a91-aac1-92ab5609808b",
+  "index": 0,
+  "prompt": "fair_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 60
+ },
+ {
+  "file": "bank/backdrops/frozen_c.png",
+  "id": "145406d3-5f0f-4cdd-acac-9f3b7eb3e1d7",
+  "index": 0,
+  "prompt": "frozen_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 40
+ },
+ {
+  "file": "bank/backdrops/tornado_c.png",
+  "id": "5fb26a83-427a-42de-917e-664d7d780329",
+  "index": 0,
+  "prompt": "tornado_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 49
+ },
+ {
+  "file": "bank/backdrops/hayloft_c.png",
+  "id": "94233dd4-e8a9-4bf2-895d-9c284c767477",
+  "index": 0,
+  "prompt": "hayloft_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 19
+ },
+ {
+  "file": "bank/backdrops/coop_c.png",
+  "id": "7b2698a6-f42a-4aa2-ab7e-453b62c9b664",
+  "index": 0,
+  "prompt": "coop_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 28
+ },
+ {
+  "file": "bank/backdrops/barn_c.png",
+  "id": "59c91f75-f9bf-4c09-8adf-eb027dda9120",
+  "index": 0,
+  "prompt": "barn_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/backdrops/windmill_c.png",
+  "id": "11554793-5586-4669-9a1c-6d1d0e40d421",
+  "index": 0,
+  "prompt": "windmill_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 43
+ },
+ {
+  "file": "bank/backdrops/wagon_c.png",
+  "id": "e3fd1bf6-45bb-40ba-9236-16663855a96f",
+  "index": 0,
+  "prompt": "wagon_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 59
+ },
+ {
+  "file": "bank/backdrops/pitch_c.png",
+  "id": "b9786cb2-378f-410b-8074-6326134ba0e2",
+  "index": 0,
+  "prompt": "pitch_c backdrop",
+  "bbox": [
+   480,
+   270
+  ],
+  "colors": 63
+ },
+ {
+  "file": "bank/centrepieces/wagon_horse_a.png",
+  "id": "b99d07fe-3072-4e42-8aac-86631343c9ac",
+  "index": 0,
+  "prompt": "wagon_horse",
+  "bbox": [
+   108,
+   61
+  ],
+  "colors": 35
+ },
+ {
+  "file": "bank/centrepieces/wagon_horse_b.png",
+  "id": "b99d07fe-3072-4e42-8aac-86631343c9ac",
+  "index": 1,
+  "prompt": "wagon_horse",
+  "bbox": [
+   112,
+   65
+  ],
+  "colors": 36
+ },
+ {
+  "file": "bank/centrepieces/wagon_horse_c.png",
+  "id": "b99d07fe-3072-4e42-8aac-86631343c9ac",
+  "index": 2,
+  "prompt": "wagon_horse",
+  "bbox": [
+   114,
+   64
+  ],
+  "colors": 34
+ },
+ {
+  "file": "bank/centrepieces/wagon_horse_d.png",
+  "id": "b99d07fe-3072-4e42-8aac-86631343c9ac",
+  "index": 3,
+  "prompt": "wagon_horse",
+  "bbox": [
+   118,
+   65
+  ],
+  "colors": 33
+ },
+ {
+  "file": "bank/centrepieces/tornado_a.png",
+  "id": "2c50eba5-5ddb-4c80-82da-3d2273daf40b",
+  "index": 0,
+  "prompt": "tornado1",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": 47
+ },
+ {
+  "file": "bank/centrepieces/tornado_b.png",
+  "id": "9485101c-6b42-4d69-ae9d-f8ca89f7a2cb",
+  "index": 0,
+  "prompt": "tornado2",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": 49
+ },
+ {
+  "file": "bank/centrepieces/tornado_c.png",
+  "id": "e41c0837-c663-448e-84d6-d03614872d16",
+  "index": 0,
+  "prompt": "tornado3",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": 39
+ },
+ {
+  "file": "bank/centrepieces/coop_hen_a.png",
+  "id": "adfc2722-14ed-48c7-9b5e-0e710982e39c",
+  "index": 4,
+  "prompt": "hen",
+  "bbox": [
+   32,
+   18
+  ],
+  "colors": 31
+ },
+ {
+  "file": "bank/centrepieces/coop_hen_b.png",
+  "id": "adfc2722-14ed-48c7-9b5e-0e710982e39c",
+  "index": 20,
+  "prompt": "hen",
+  "bbox": [
+   32,
+   16
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/centrepieces/coop_hen_c.png",
+  "id": "adfc2722-14ed-48c7-9b5e-0e710982e39c",
+  "index": 36,
+  "prompt": "hen",
+  "bbox": [
+   32,
+   16
+  ],
+  "colors": 30
+ },
+ {
+  "file": "bank/centrepieces/crow_wings_up.png",
+  "id": "8a12d9a9-631f-4f44-9c51-d05ff6c1cab8",
+  "index": 1,
+  "prompt": "crow",
+  "bbox": [
+   20,
+   19
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/centrepieces/crow_a.png",
+  "id": "8a12d9a9-631f-4f44-9c51-d05ff6c1cab8",
+  "index": 3,
+  "prompt": "crow",
+  "bbox": [
+   20,
+   17
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/centrepieces/crow_wings_down.png",
+  "id": "8a12d9a9-631f-4f44-9c51-d05ff6c1cab8",
+  "index": 32,
+  "prompt": "crow",
+  "bbox": [
+   21,
+   14
+  ],
+  "colors": 26
+ },
+ {
+  "file": "bank/centrepieces/crow_glide.png",
+  "id": "8a12d9a9-631f-4f44-9c51-d05ff6c1cab8",
+  "index": 36,
+  "prompt": "crow",
+  "bbox": [
+   23,
+   9
+  ],
+  "colors": 26
+ }
+]
