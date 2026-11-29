@@ -12,10 +12,10 @@ Rules followed, from `docs/art-process.md`:
 | | Generations |
 |---|---|
 | Balance at start (2026-11-28, about 17:10 Pacific) | 4,979 left of 5,000 |
-| Spent by this job | **1,420** (cap was 2,000) |
-| Balance at the end | 1,320 left |
+| Spent by this job | **1,474** (cap was 2,000): 1,420 on stills, 54 on animations |
+| Balance at the end | 1,266 left |
 
-The account dropped further than 1,420 during the run. About 1,240 went to another job stream on the same account at the same time (objects named "yard-props" and many image jobs), not this one. It also held most of the 10 job slots for the first hour. My figure is the sum of the receipts below:
+The account dropped further than that during the run. About 2,240 went to another job stream on the same account at the same time (objects named "yard-props" and many image jobs), not this one. It also held most of the 10 job slots for the first hour. My figure is the sum of the receipts below:
 
 | What | Calls | Each | Total |
 |---|---|---|---|
@@ -23,7 +23,8 @@ The account dropped further than 1,420 during the run. About 1,240 went to anoth
 | Backdrops, 480x270, one image per call | 48 | 25 | 1,200 |
 | Centrepiece candidate sets (tractor, giant pumpkin, prize wheel, UFO, catfish, farmer peek, wagon horse, coop hen, crow) | 9 | 10 | 90 |
 | Tornado frames, 72x180 | 3 | 10 | 30 |
-| **Total** | **70** | | **1,420** |
+| Animations (animate_image), 53 jobs, 2 failures dropped | 53 | 1-2 | 54 |
+| **Total** | **123** | | **1,474** |
 
 ## Inventory: what the game still draws with code, or doesn't have, by how often a player sees it
 
@@ -76,6 +77,27 @@ What I'd try first, by eye on contact sheets only. All of these are suggestions 
 - **Lint:** 0 errors on all 361 files; 44 files carry one `orphan_pixel` warning; nearly all report tiny 1-2 px clusters as info.
 - **Scores:** mean by set: backdrops 77.6, centrepieces 78.8, Hayseed 78.4, effects 72.7, hazards 72.7, perks 71.9, Happenings 71.7, hats 70.3, junk 69.4, weapons 68.2, set dressing 67.7 (range 61.9 to 99.9). For scale, our own generated cow scored 86.9 in September, so the small packs score noticeably lower than our art. Most of the deduction is "near_duplicates" (close colour pairs) and "singletons", the same penalty our own cow took (86.9) for its deliberate skin keys.
 - The values were copied from the tool output by helper agents; a transcription slip in a row is possible. Two rows (junk/haybale 68.5, centrepieces/tractor_a 84.8) match runs I made myself; the rest are unchecked.
+
+
+## Animations (added 2026-11-28, second pass)
+
+Joel: "make sure that things have their relevant animations". Every banked subject that moves in the game, or would look dead standing still, got a loop or a one-shot from `animate_image`. It costs 1 generation for a 64x64 4-frame clip.
+- 51 strips are in `tools/art/pixellab/raw/bank/animations/`. Each is frame 0 (the banked still), then the generated frames, left to right.
+- Contact sheet: `docs/pixellab-bank/animations.png`. Playable GIFs at 4x: `docs/pixellab-bank/animations/`.
+- **Loops**, with the last frame pinned to the first so they cycle:
+  - farm pieces: the three tornadoes spinning, UFO hover, tractor drive, coop hen, crow flap, farmer peek looking side to side;
+  - Happenings: bell ring, flood wave, dark eyes blink, curse cloud, siren, rain cloud, light bulb, sack wriggle;
+  - stage parts: UFO beam, grain pour, hose jet, mud bubbles, pond ripples, warning lamp;
+  - effects and props: bees, stink cloud, music notes, Zzz, heat lines, lasso spin, warning arrow, balloon bob, golden egg gleam, hot egg flames, firework fizz, spit wobble;
+  - other: Hayseed rapping, and set dressing (grass, sunflowers, tire swing, bulb string, oil lantern, jack-o-lanterns, bunting).
+- **One-shots:** wagon horse walk (8 frames), catfish leap, farmer's hand closing into a grab, magic poof, dust wave, water splash, smoke puff, hit spark, lightning flash.
+- **Failed and dropped:** the dizzy-star orbit, twice. At 32 px the stars melt into the ring, even with the loop pinned. The game already orbits stars in code, so orbit the single banked `effects/dizzy_star` there instead.
+- **Weak, kept for Joel to judge:**
+  - the UFO beam barely moves;
+  - the smoke puff and dust wave reshape rather than fade, so fade them with transparency in code;
+  - the coop hen loop slides sideways, because the source hen touches its 32 px canvas edge;
+  - the firework fizz recolours the whole rocket.
+- Frame counts are 4 (loops) to 8 (walk). The game's own sheets use 2 to 4 frames for these hazards, so integration means picking frames or adding playback. Nothing was wired in.
 
 ## Gate: stop here
 
