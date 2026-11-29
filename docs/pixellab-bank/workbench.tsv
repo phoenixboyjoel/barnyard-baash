@@ -1,0 +1,362 @@
+file	score	colors	worst	errors	warnings	orphan_clusters
+bank/backdrops/barn_a.png	81.0	29	near_duplicates -15.0, banding -4	0	0	1785
+bank/backdrops/barn_b.png	78.0	33	near_duplicates -18.0, banding -4	0	0	1658
+bank/backdrops/barn_c.png	79.7	30	near_duplicates -16.5, banding -3.78	0	0	1591
+bank/backdrops/barnyard_a.png	78.9	42	near_duplicates -20, banding -1.1	0	0	4195
+bank/backdrops/barnyard_b.png	72.7	57	near_duplicates -20, banding -3.66, palette -3.6	0	0	3479
+bank/backdrops/barnyard_c.png	80.6	37	near_duplicates -18.0, banding -1.38	0	0	298
+bank/backdrops/coop_a.png	82.9	30	near_duplicates -15.0, banding -1.43, singletons -0.68	0	0	6542
+bank/backdrops/coop_b.png	90.8	28	near_duplicates -7.5, banding -1.71	0	0	4843
+bank/backdrops/coop_c.png	84.4	28	near_duplicates -13.5, banding -2.1	0	0	5346
+bank/backdrops/cropcircle_a.png	78.3	49	near_duplicates -20, banding -1.28, palette -0.4	0	0	2705
+bank/backdrops/cropcircle_b.png	76.8	53	near_duplicates -20, palette -2.0, banding -1.18	0	0	3619
+bank/backdrops/cropcircle_c.png	76.5	54	near_duplicates -20, palette -2.4, banding -1.1	0	0	4075
+bank/backdrops/duckpond_a.png	73.9	60	near_duplicates -20, palette -4.8, banding -1.35	0	0	4119
+bank/backdrops/duckpond_b.png	76.5	55	near_duplicates -20, palette -2.8, banding -0.7	0	0	2915
+bank/backdrops/duckpond_c.png	75.7	57	near_duplicates -20, palette -3.6, banding -0.74	0	0	4032
+bank/backdrops/fair_a.png	72.9	62	near_duplicates -20, palette -5.6, banding -1.49	0	0	3930
+bank/backdrops/fair_b.png	73.4	61	near_duplicates -20, palette -5.2, banding -1.43	0	0	4259
+bank/backdrops/fair_c.png	73.6	60	near_duplicates -20, palette -4.8, banding -1.58	0	0	3899
+bank/backdrops/frozen_a.png	75.1	56	near_duplicates -20, palette -3.2, banding -1.71	0	0	4778
+bank/backdrops/frozen_b.png	70.8	61	near_duplicates -20, palette -5.2, banding -4	0	0	3631
+bank/backdrops/frozen_c.png	78.5	40	near_duplicates -20, banding -1.49	0	0	844
+bank/backdrops/hayloft_a.png	90.6	22	near_duplicates -7.5, banding -1.93	0	0	701
+bank/backdrops/hayloft_b.png	81.2	25	near_duplicates -16.5, banding -2.28	0	0	1290
+bank/backdrops/hayloft_c.png	94.7	19	near_duplicates -3.0, banding -2.29	0	0	439
+bank/backdrops/orchard_a.png	72.8	63	near_duplicates -20, palette -6.0, banding -0.98	0	0	6123
+bank/backdrops/orchard_b.png	77.6	52	near_duplicates -19.5, palette -1.6, banding -1.33	0	0	849
+bank/backdrops/orchard_c.png	74.3	60	near_duplicates -20, palette -4.8, banding -0.88	0	0	6217
+bank/backdrops/pigpen_a.png	87.8	46	near_duplicates -10.5, banding -1.67	0	0	2368
+bank/backdrops/pigpen_b.png	85.3	41	near_duplicates -12.0, banding -2.74	0	0	1166
+bank/backdrops/pigpen_c.png	82.4	43	near_duplicates -15.0, banding -2.62	0	0	630
+bank/backdrops/pitch_a.png	72.8	61	near_duplicates -20, palette -5.2, banding -2.01	0	0	2471
+bank/backdrops/pitch_b.png	77.1	58	near_duplicates -18.0, palette -4.0, banding -0.92	0	0	821
+bank/backdrops/pitch_c.png	71.1	63	near_duplicates -20, palette -6.0, banding -2.88	0	0	2814
+bank/backdrops/pumpkins_a.png	73.8	61	near_duplicates -20, palette -5.2, banding -0.96	0	0	4371
+bank/backdrops/pumpkins_b.png	74.6	59	near_duplicates -20, palette -4.4, banding -0.98	0	0	4231
+bank/backdrops/pumpkins_c.png	74.0	59	near_duplicates -20, palette -4.4, banding -1.43	0	0	5015
+bank/backdrops/silo_a.png	67.2	48	near_duplicates -20, singletons -12, doubles -0.44	0	0	23476
+bank/backdrops/silo_b.png	76.0	38	near_duplicates -20, banding -4	0	0	2742
+bank/backdrops/silo_c.png	79.9	45	near_duplicates -15.0, banding -2.56, singletons -2.55	0	0	8630
+bank/backdrops/tornado_a.png	75.8	53	near_duplicates -20, palette -2.0, doubles -1.25	0	0	4567
+bank/backdrops/tornado_b.png	72.8	57	near_duplicates -20, palette -3.6, doubles -2.73	0	0	5227
+bank/backdrops/tornado_c.png	78.8	49	near_duplicates -20, banding -0.82, palette -0.4	0	0	5552
+bank/backdrops/wagon_a.png	73.5	56	near_duplicates -20, banding -3.35, palette -3.2	0	0	5127
+bank/backdrops/wagon_b.png	73.0	56	near_duplicates -20, banding -3.79, palette -3.2	0	0	4836
+bank/backdrops/wagon_c.png	69.6	59	near_duplicates -20, palette -4.4, banding -3.96	0	0	7291
+bank/backdrops/windmill_a.png	79.3	42	near_duplicates -20, banding -0.68	0	0	5343
+bank/backdrops/windmill_b.png	79.3	39	near_duplicates -20, banding -0.51, singletons -0.22	0	0	5550
+bank/backdrops/windmill_c.png	79.4	43	near_duplicates -20, banding -0.56	0	0	5233
+bank/centrepieces/catfish_a.png	82.8	28	near_duplicates -13.5, singletons -2.3, banding -1.4	0	0	469
+bank/centrepieces/catfish_b.png	82.6	26	near_duplicates -13.5, singletons -2.64, banding -1.28	0	0	364
+bank/centrepieces/catfish_c.png	83.3	29	near_duplicates -12.0, singletons -2.85, banding -1.8	0	0	460
+bank/centrepieces/coop_hen_a.png	79.0	31	singletons -12, near_duplicates -9.0	0	0	98
+bank/centrepieces/coop_hen_b.png	80.5	30	singletons -12, near_duplicates -7.5	0	0	88
+bank/centrepieces/coop_hen_c.png	76.0	30	near_duplicates -12.0, singletons -12	0	0	99
+bank/centrepieces/crow_a.png	68.0	26	near_duplicates -20, singletons -12	0	0	36
+bank/centrepieces/crow_glide.png	64.8	26	near_duplicates -19.5, singletons -12, banding -3.66	0	0	38
+bank/centrepieces/crow_wings_down.png	68.0	26	near_duplicates -20, singletons -12	0	0	40
+bank/centrepieces/crow_wings_up.png	65.2	26	near_duplicates -20, singletons -12, banding -2.84	0	0	39
+bank/centrepieces/giant_pumpkin_a.png	82.3	28	near_duplicates -12.0, singletons -5.74	0	0	181
+bank/centrepieces/giant_pumpkin_b.png	88.5	29	near_duplicates -6.0, singletons -5.12, banding -0.43	0	0	199
+bank/centrepieces/giant_pumpkin_c.png	79.2	31	near_duplicates -12.0, singletons -8.12, banding -0.71	0	0	228
+bank/centrepieces/prize_wheel_a.png	93.0	31	singletons -7.01	0	0	186
+bank/centrepieces/prize_wheel_b.png	87.5	31	singletons -7.04, near_duplicates -3.0, holes -2.5	0	0	197
+bank/centrepieces/prize_wheel_c.png	83.2	31	singletons -9.3, near_duplicates -7.5	0	0	173
+bank/centrepieces/tornado_a.png	76.7	47	near_duplicates -20, singletons -3.28	0	0	609
+bank/centrepieces/tornado_b.png	72.7	49	near_duplicates -20, singletons -6.87, palette -0.4	0	1	704
+bank/centrepieces/tornado_c.png	78.4	39	near_duplicates -19.5, banding -2.14	0	1	318
+bank/centrepieces/tractor_a.png	84.8	27	near_duplicates -12.0, singletons -1.67, banding -1.56	0	1	56
+bank/centrepieces/tractor_b.png	70.1	30	near_duplicates -20, singletons -8.65, banding -1.27	0	1	108
+bank/centrepieces/tractor_c.png	71.5	28	near_duplicates -19.5, singletons -8.05, banding -0.98	0	1	119
+bank/centrepieces/ufo_a.png	88.4	29	near_duplicates -7.5, banding -4, singletons -0.15	0	0	161
+bank/centrepieces/ufo_b.png	89.5	31	near_duplicates -6.0, banding -3.12, singletons -1.42	0	1	256
+bank/centrepieces/ufo_c.png	85.5	28	near_duplicates -12.0, banding -2.46	0	0	237
+bank/centrepieces/wagon_horse_a.png	72.9	35	near_duplicates -19.5, singletons -6.13, banding -1.43	0	1	359
+bank/centrepieces/wagon_horse_b.png	75.0	36	near_duplicates -18.0, singletons -4.92, banding -2.09	0	0	317
+bank/centrepieces/wagon_horse_c.png	75.0	34	near_duplicates -19.5, singletons -4.13, banding -1.36	0	0	314
+bank/centrepieces/wagon_horse_d.png	81.4	33	near_duplicates -15.0, singletons -2.04, banding -1.61	0	0	243
+bank/effects/bee.png	68.0	27	near_duplicates -20, singletons -12	0	1	45
+bank/effects/bee_swarm.png	68.0	29	near_duplicates -20, singletons -12	0	0	101
+bank/effects/confetti.png	80.5	25	singletons -12, near_duplicates -7.5	0	0	26
+bank/effects/dizzy_ring.png	68.0	34	near_duplicates -20, singletons -12	0	1	128
+bank/effects/dizzy_star.png	68.0	29	near_duplicates -20, singletons -12	0	0	44
+bank/effects/dust_puff.png	79.0	10	singletons -12, near_duplicates -9.0	0	0	24
+bank/effects/dust_wave.png	74.5	15	near_duplicates -13.5, singletons -12	0	0	62
+bank/effects/egg_splat.png	68.0	30	near_duplicates -20, singletons -12	0	0	86
+bank/effects/exclaim_sign.png	70.0	19	near_duplicates -18.0, singletons -12	0	0	35
+bank/effects/feathers.png	71.5	24	near_duplicates -16.5, singletons -12	0	0	75
+bank/effects/halo.png	77.5	22	singletons -12, near_duplicates -10.5	0	0	62
+bank/effects/heat_lines.png	80.5	14	singletons -12, near_duplicates -7.5	0	0	52
+bank/effects/hit_spark.png	80.5	17	singletons -12, near_duplicates -7.5	0	1	43
+bank/effects/hit_spark_big.png	68.4	27	near_duplicates -19.5, singletons -12, doubles -0.13	0	1	98
+bank/effects/ko_burst.png	70.0	24	near_duplicates -18.0, singletons -12	0	1	77
+bank/effects/lasso_loop.png	68.0	30	near_duplicates -20, singletons -12	0	0	117
+bank/effects/lightning.png	77.5	13	singletons -12, near_duplicates -10.5	0	0	24
+bank/effects/milk_puddle.png	68.0	20	near_duplicates -20, singletons -12	0	0	62
+bank/effects/music_note.png	68.0	25	near_duplicates -20, singletons -12	0	0	48
+bank/effects/music_notes.png	74.5	14	near_duplicates -13.5, singletons -12	0	0	31
+bank/effects/slime_puddle.png	76.0	24	near_duplicates -12.0, singletons -12	0	0	74
+bank/effects/smoke_puff.png	77.7	15	singletons -11.81, near_duplicates -10.5	0	0	54
+bank/effects/sparkle_stars.png	70.0	33	near_duplicates -18.0, singletons -12	0	1	87
+bank/effects/spit_blob.png	66.2	22	near_duplicates -20, singletons -12, banding -1.78	0	0	38
+bank/effects/spit_drops.png	70.0	16	near_duplicates -18.0, singletons -12	0	0	34
+bank/effects/stink_cloud.png	68.0	23	near_duplicates -20, singletons -12	0	1	79
+bank/effects/stink_puff.png	70.0	21	near_duplicates -18.0, singletons -12	0	0	52
+bank/effects/straw_bits.png	73.0	24	near_duplicates -15.0, singletons -12	0	0	68
+bank/effects/sweat_drop.png	68.0	26	near_duplicates -20, singletons -12	0	0	32
+bank/effects/tongue_tip.png	68.0	23	near_duplicates -20, singletons -12	0	0	52
+bank/effects/warn_arrow.png	68.0	20	near_duplicates -20, singletons -12	0	0	38
+bank/effects/water_splash.png	68.0	26	near_duplicates -20, singletons -12	0	0	99
+bank/effects/wave_crest.png	76.0	25	near_duplicates -12.0, singletons -12	0	0	79
+bank/effects/wind_gust.png	99.9	7	singletons -0.14	0	0	7
+bank/effects/zzz.png	79.0	10	singletons -12, near_duplicates -9.0	0	0	46
+bank/happenings/burlap_sack.png	66.1	26	near_duplicates -20, singletons -12, banding -1.88	0	0	203
+bank/happenings/curse_cloud.png	79.5	31	singletons -12, near_duplicates -6.0, holes -2.5	0	1	243
+bank/happenings/dark_eyes.png	76.5	25	near_duplicates -20, singletons -3.47	0	0	101
+bank/happenings/dinner_bell.png	69.7	33	near_duplicates -15.0, singletons -12, banding -3.35	0	0	210
+bank/happenings/farmer_hand.png	70.3	28	near_duplicates -19.5, singletons -8.93, banding -1.26	0	0	205
+bank/happenings/farmer_hat_peek.png	69.0	29	near_duplicates -15.0, singletons -12, banding -4	0	0	149
+bank/happenings/farmer_peek_a.png	67.9	53	near_duplicates -20, singletons -7.9, banding -2.18	0	1	954
+bank/happenings/farmer_peek_b.png	66.0	59	near_duplicates -16.5, singletons -9.36, palette -4.4	0	0	1050
+bank/happenings/farmer_peek_c.png	65.0	59	near_duplicates -20, singletons -9.4, palette -4.4	0	0	1087
+bank/happenings/flood_wave.png	89.6	25	near_duplicates -9.0, singletons -1.43	0	1	161
+bank/happenings/gold_haystack.png	68.1	31	near_duplicates -19.5, singletons -12, banding -0.43	0	0	265
+bank/happenings/hay_crown.png	71.5	35	near_duplicates -16.5, singletons -12	0	0	454
+bank/happenings/light_bulb.png	67.1	36	near_duplicates -19.5, singletons -12, banding -1.44	0	1	133
+bank/happenings/magic_poof.png	91.0	14	near_duplicates -6.0, singletons -3.04	0	0	80
+bank/happenings/plaid_sleeve.png	64.0	25	near_duplicates -20, singletons -12, banding -4	0	0	168
+bank/happenings/slop_trough.png	72.4	26	near_duplicates -16.5, singletons -7.1, banding -4	0	0	157
+bank/happenings/storm_cloud.png	72.8	26	near_duplicates -16.5, singletons -10.68	0	1	140
+bank/happenings/tornado_siren.png	64.0	33	near_duplicates -20, singletons -12, banding -4	0	0	196
+bank/hats/bandana.png	68.0	35	near_duplicates -20, singletons -12	0	0	55
+bank/hats/beekeeper_hat.png	70.0	23	near_duplicates -18.0, singletons -12	0	0	47
+bank/hats/beret.png	68.0	28	near_duplicates -20, singletons -12	0	0	41
+bank/hats/bird_nest.png	76.0	35	near_duplicates -12.0, singletons -12	0	0	56
+bank/hats/bowler_hat.png	71.5	12	near_duplicates -16.5, singletons -12	0	0	25
+bank/hats/bunny_ears.png	68.0	33	near_duplicates -20, singletons -12	0	0	54
+bank/hats/cabbage_leaf.png	76.0	23	near_duplicates -12.0, singletons -12	0	0	55
+bank/hats/cheese_wedge.png	68.0	29	near_duplicates -20, singletons -12	0	0	50
+bank/hats/corn_cob_hat.png	68.0	31	near_duplicates -20, singletons -12	0	0	53
+bank/hats/cupcake_hat.png	68.5	33	near_duplicates -19.5, singletons -12	0	0	50
+bank/hats/deerstalker.png	68.0	28	near_duplicates -20, singletons -12	0	0	54
+bank/hats/devil_horns.png	68.0	31	near_duplicates -20, singletons -12	0	0	39
+bank/hats/fez.png	68.0	30	near_duplicates -20, singletons -12	0	0	54
+bank/hats/fishbowl_helmet.png	71.5	39	near_duplicates -16.5, singletons -12	0	0	55
+bank/hats/flower_pot.png	64.0	32	near_duplicates -20, singletons -12, banding -4	0	0	41
+bank/hats/football_helmet.png	68.0	40	near_duplicates -20, singletons -12	0	0	57
+bank/hats/jack_o_lantern.png	68.0	34	near_duplicates -20, singletons -12	0	0	62
+bank/hats/jester_hat.png	73.0	25	near_duplicates -15.0, singletons -12	0	0	48
+bank/hats/knight_helmet.png	76.0	37	near_duplicates -12.0, singletons -12	0	0	74
+bank/hats/mortarboard.png	68.0	21	near_duplicates -20, singletons -12	0	0	34
+bank/hats/mushroom_cap.png	68.0	30	near_duplicates -20, singletons -12	0	0	37
+bank/hats/newsboy_cap.png	68.0	24	near_duplicates -20, singletons -12	0	0	47
+bank/hats/police_cap.png	70.0	26	near_duplicates -18.0, singletons -12	0	0	46
+bank/hats/reindeer_antlers.png	68.0	39	near_duplicates -20, singletons -12	0	0	66
+bank/hats/sailor_cap.png	74.5	29	near_duplicates -13.5, singletons -12	0	0	41
+bank/hats/santa_hat.png	71.5	35	near_duplicates -16.5, singletons -12	0	0	64
+bank/hats/tiara.png	73.0	22	near_duplicates -15.0, singletons -12	0	0	27
+bank/hats/tin_foil_hat.png	77.5	26	singletons -12, near_duplicates -10.5	0	0	48
+bank/hats/trucker_cap.png	68.0	35	near_duplicates -20, singletons -12	0	0	48
+bank/hats/unicorn_horn.png	77.5	25	singletons -12, near_duplicates -10.5	0	0	31
+bank/hats/witch_hat.png	68.5	17	near_duplicates -19.5, singletons -12	0	0	40
+bank/hats/wizard_hat.png	71.5	30	near_duplicates -16.5, singletons -12	0	0	52
+bank/hayseed/cry_laughing_a.png	79.5	31	singletons -12, near_duplicates -7.5, banding -1.04	0	1	102
+bank/hayseed/cry_laughing_b.png	78.0	31	singletons -12, near_duplicates -9.0, banding -1.04	0	1	101
+bank/hayseed/cry_laughing_c.png	82.0	31	singletons -12, near_duplicates -6.0	0	1	100
+bank/hayseed/laughing_a.png	68.5	31	near_duplicates -19.5, singletons -12	0	0	91
+bank/hayseed/laughing_b.png	82.0	31	singletons -12, near_duplicates -6.0	0	0	102
+bank/hayseed/laughing_c.png	71.5	31	near_duplicates -16.5, singletons -12	0	0	106
+bank/hayseed/mouth_open_a.png	82.0	31	singletons -12, near_duplicates -6.0	0	0	86
+bank/hayseed/mouth_open_b.png	79.4	31	singletons -12, near_duplicates -7.5, banding -1.06	0	0	90
+bank/hayseed/mouth_open_c.png	80.5	31	singletons -12, near_duplicates -7.5	0	0	94
+bank/hayseed/neutral_a.png	74.5	31	near_duplicates -13.5, singletons -12	0	0	104
+bank/hayseed/neutral_b.png	79.0	31	singletons -12, near_duplicates -9.0	0	0	101
+bank/hayseed/neutral_c.png	77.5	31	singletons -12, near_duplicates -10.5	0	0	105
+bank/hayseed/shocked_a.png	77.5	31	singletons -12, near_duplicates -10.5	0	0	90
+bank/hayseed/shocked_b.png	76.0	31	near_duplicates -12.0, singletons -12	0	0	94
+bank/hayseed/shocked_c.png	80.5	31	singletons -12, near_duplicates -7.5	0	0	89
+bank/hayseed/shouting_a.png	76.0	31	near_duplicates -12.0, singletons -12	0	0	112
+bank/hayseed/shouting_b.png	79.5	31	singletons -12, near_duplicates -7.5, banding -1.01	0	0	101
+bank/hayseed/shouting_c.png	82.5	31	singletons -12, near_duplicates -4.5, banding -1.02	0	0	110
+bank/hayseed/smirk_a.png	83.5	31	singletons -12, near_duplicates -4.5	0	0	100
+bank/hayseed/smirk_b.png	76.9	31	singletons -12, near_duplicates -9.0, banding -2.13	0	0	102
+bank/hayseed/smirk_c.png	76.4	31	singletons -12, near_duplicates -10.5, banding -1.06	0	0	78
+bank/hayseed/winking_a.png	82.0	31	singletons -12, near_duplicates -6.0	0	0	100
+bank/hayseed/winking_b.png	77.2	31	singletons -12, near_duplicates -10.5, doubles -0.31	0	0	111
+bank/hayseed/winking_c.png	79.0	31	singletons -12, near_duplicates -9.0	0	0	90
+bank/hazards/blank_card.png	80.7	26	near_duplicates -13.5, singletons -5.83	0	0	62
+bank/hazards/grain_chute.png	65.7	49	near_duplicates -20, singletons -12, banding -1.95	0	1	224
+bank/hazards/hose_coil_nozzle.png	63.9	50	near_duplicates -20, singletons -12, holes -2.5	0	0	363
+bank/hazards/hose_jet.png	73.0	37	near_duplicates -15.0, singletons -12	0	1	98
+bank/hazards/ice_patch.png	90.0	11	near_duplicates -6.0, banding -4	0	0	25
+bank/hazards/icicle.png	81.9	21	singletons -12, banding -3.12, near_duplicates -3.0	0	0	82
+bank/hazards/mud_trough.png	68.5	38	near_duplicates -20, singletons -7.54, banding -4	0	0	165
+bank/hazards/pond_ripples.png	72.1	23	near_duplicates -13.5, singletons -12, banding -2.36	0	0	98
+bank/hazards/ready_lamp_green.png	68.0	44	near_duplicates -20, singletons -12	0	0	135
+bank/hazards/support_post.png	67.2	23	near_duplicates -20, singletons -12, banding -0.8	0	0	160
+bank/hazards/tree_trunk.png	73.3	26	near_duplicates -20, banding -4, singletons -2.66	0	0	73
+bank/hazards/ufo_beam.png	95.6	6	near_duplicates -3.0, banding -1.44	0	0	19
+bank/hazards/warn_lamp_red.png	67.0	46	near_duplicates -20, singletons -12, banding -1.04	0	0	180
+bank/hazards/wheel_pointer.png	68.0	43	near_duplicates -20, singletons -12	0	0	117
+bank/hazards/windmill_blade.png	62.2	50	near_duplicates -20, singletons -12, holes -5.0	0	0	359
+bank/hazards/windmill_hub.png	65.6	30	near_duplicates -20, singletons -12, banding -2.38	0	0	139
+bank/junk/air_horn.png	66.7	39	near_duplicates -20, singletons -12, doubles -1.34	0	0	63
+bank/junk/anvil.png	68.0	26	near_duplicates -20, singletons -12	0	0	49
+bank/junk/apple.png	75.1	27	singletons -12, near_duplicates -10.5, doubles -2.4	0	0	43
+bank/junk/balloon.png	70.0	25	near_duplicates -18.0, singletons -12	0	1	50
+bank/junk/banana_peel.png	69.6	29	near_duplicates -16.5, singletons -12, doubles -1.9	0	0	44
+bank/junk/bananas.png	72.2	31	near_duplicates -15.0, singletons -12, doubles -0.83	0	0	65
+bank/junk/beehive.png	68.5	30	near_duplicates -19.5, singletons -12	0	0	96
+bank/junk/bowling_ball.png	68.0	16	near_duplicates -20, singletons -12	0	0	44
+bank/junk/bread_loaf.png	70.0	31	near_duplicates -18.0, singletons -12	0	0	43
+bank/junk/bucket.png	70.0	17	near_duplicates -18.0, singletons -12	0	1	35
+bank/junk/cactus_pot.png	64.0	35	near_duplicates -20, singletons -12, banding -4	0	0	60
+bank/junk/carrot.png	67.4	34	near_duplicates -20, singletons -12, doubles -0.6	0	0	64
+bank/junk/cheese_wheel.png	71.5	32	near_duplicates -16.5, singletons -12	0	0	47
+bank/junk/coconut.png	68.0	22	near_duplicates -20, singletons -12	0	0	65
+bank/junk/corn_cob.png	67.3	34	near_duplicates -20, singletons -12, doubles -0.68	0	0	69
+bank/junk/durian.png	70.9	33	near_duplicates -16.5, singletons -12, doubles -0.65	0	0	95
+bank/junk/egg.png	71.5	19	near_duplicates -16.5, singletons -12	0	0	28
+bank/junk/eggplant.png	76.0	22	near_duplicates -12.0, singletons -12	0	0	37
+bank/junk/feed_sack.png	72.8	21	near_duplicates -13.5, singletons -12, doubles -1.71	0	0	70
+bank/junk/firework.png	67.8	33	near_duplicates -19.5, singletons -12, doubles -0.73	0	0	54
+bank/junk/fish.png	67.2	27	near_duplicates -20, singletons -12, doubles -0.8	0	0	48
+bank/junk/fish_bowl.png	65.4	37	near_duplicates -19.5, singletons -12, banding -3.1	0	0	62
+bank/junk/fishing_bobber.png	67.5	28	near_duplicates -16.5, singletons -12, banding -4	0	0	37
+bank/junk/football.png	70.0	27	near_duplicates -18.0, singletons -12	0	0	55
+bank/junk/frying_pan.png	68.0	24	near_duplicates -20, singletons -12	0	0	66
+bank/junk/garden_gnome.png	68.5	40	near_duplicates -19.5, singletons -12	0	0	67
+bank/junk/golden_egg.png	74.5	38	near_duplicates -13.5, singletons -12	0	0	58
+bank/junk/haybale.png	68.5	25	near_duplicates -19.5, singletons -12	0	0	41
+bank/junk/horseshoe.png	68.0	29	near_duplicates -20, singletons -12	0	0	86
+bank/junk/hot_egg.png	77.5	35	singletons -12, near_duplicates -10.5	0	1	95
+bank/junk/milk_bottle.png	71.5	26	near_duplicates -16.5, singletons -12	0	0	36
+bank/junk/milk_pail.png	65.4	35	near_duplicates -20, singletons -12, banding -2.55	0	0	68
+bank/junk/pineapple.png	65.2	37	near_duplicates -20, singletons -12, doubles -2.8	0	0	95
+bank/junk/pitchfork.png	68.0	32	near_duplicates -20, singletons -12	0	0	47
+bank/junk/plunger.png	68.5	30	near_duplicates -19.5, singletons -12	0	0	35
+bank/junk/potato.png	76.0	18	near_duplicates -12.0, singletons -12	0	0	35
+bank/junk/pumpkin.png	64.0	33	near_duplicates -20, singletons -12, banding -4	0	0	51
+bank/junk/rolling_pin.png	68.0	27	near_duplicates -20, singletons -12	0	0	52
+bank/junk/rubber_boot.png	70.0	23	near_duplicates -18.0, singletons -12	0	0	44
+bank/junk/rubber_chicken.png	68.0	39	near_duplicates -20, singletons -12	0	0	64
+bank/junk/rubber_duck.png	68.5	30	near_duplicates -19.5, singletons -12	0	0	52
+bank/junk/sock.png	68.5	22	near_duplicates -19.5, singletons -12	0	0	53
+bank/junk/tin_can.png	68.5	34	near_duplicates -19.5, singletons -12	0	0	48
+bank/junk/tire.png	66.0	27	near_duplicates -20, singletons -12, banding -1.97	0	0	75
+bank/junk/toy_wagon.png	71.5	29	near_duplicates -16.5, singletons -12	0	0	38
+bank/junk/watering_can.png	67.3	21	near_duplicates -19.5, singletons -12, doubles -1.25	0	0	48
+bank/junk/watermelon.png	71.5	34	near_duplicates -16.5, singletons -12	0	0	74
+bank/junk/wooden_crate.png	72.7	22	near_duplicates -15.0, singletons -12, doubles -0.34	0	0	62
+bank/perks/beefcake_a.png	73.0	28	near_duplicates -15.0, singletons -12	0	0	85
+bank/perks/beefcake_b.png	67.9	28	near_duplicates -20, singletons -12, doubles -0.08	0	0	91
+bank/perks/big_bones_a.png	74.8	18	singletons -12, near_duplicates -10.5, banding -2.28	0	0	52
+bank/perks/big_bones_b.png	73.5	20	near_duplicates -13.5, singletons -9.0, banding -4	0	0	35
+bank/perks/bulldozer_a.png	75.4	37	singletons -12, near_duplicates -10.5, doubles -2.09	0	0	90
+bank/perks/bulldozer_b.png	77.0	41	singletons -12, near_duplicates -10.5, doubles -0.45	0	0	105
+bank/perks/chill_pill_a.png	77.5	25	singletons -12, near_duplicates -10.5	0	1	51
+bank/perks/chill_pill_b.png	76.0	23	near_duplicates -12.0, singletons -12	0	0	51
+bank/perks/egg_layer_a.png	79.0	29	singletons -12, near_duplicates -9.0	0	0	79
+bank/perks/egg_layer_b.png	71.5	36	near_duplicates -16.5, singletons -12	0	0	92
+bank/perks/gassy_a.png	73.0	17	near_duplicates -15.0, singletons -12	0	1	80
+bank/perks/gassy_b.png	71.5	21	near_duplicates -16.5, singletons -12	0	0	91
+bank/perks/glass_cannon_a.png	70.0	34	near_duplicates -18.0, singletons -12	0	0	95
+bank/perks/glass_cannon_b.png	75.8	33	near_duplicates -12.0, singletons -12, doubles -0.19	0	0	145
+bank/perks/glider_a.png	68.0	23	near_duplicates -20, singletons -12	0	0	53
+bank/perks/glider_b.png	67.6	23	near_duplicates -20, singletons -12, doubles -0.42	0	0	44
+bank/perks/hard_hat_a.png	70.0	26	near_duplicates -18.0, singletons -12	0	0	64
+bank/perks/hard_hat_b.png	65.0	26	near_duplicates -20, singletons -12, banding -3.01	0	0	78
+bank/perks/heavy_lander_a.png	74.1	28	singletons -12, near_duplicates -10.5, doubles -1.93	0	1	52
+bank/perks/heavy_lander_b.png	71.4	29	near_duplicates -13.5, singletons -12, banding -1.65	0	1	60
+bank/perks/jetpack_a.png	81.8	39	singletons -12, near_duplicates -6.0, doubles -0.19	0	0	97
+bank/perks/jetpack_b.png	76.9	38	singletons -12, near_duplicates -10.5, doubles -0.6	0	0	85
+bank/perks/last_laugh_a.png	68.0	35	near_duplicates -20, singletons -12	0	0	77
+bank/perks/last_laugh_b.png	72.4	38	near_duplicates -13.5, singletons -12, banding -2.1	0	1	98
+bank/perks/lucky_clover_a.png	73.7	20	near_duplicates -12.0, singletons -12, doubles -2.3	0	0	89
+bank/perks/lucky_clover_b.png	74.5	20	near_duplicates -13.5, singletons -12	0	0	102
+bank/perks/magnet_a.png	64.5	34	near_duplicates -20, singletons -12, banding -3.52	0	1	76
+bank/perks/magnet_b.png	76.0	27	near_duplicates -12.0, singletons -12	0	1	87
+bank/perks/porcupine_a.png	65.2	32	near_duplicates -20, singletons -12, doubles -1.43	0	0	93
+bank/perks/porcupine_b.png	66.7	36	near_duplicates -20, singletons -12, doubles -1.27	0	0	90
+bank/perks/quarterback_a.png	77.5	36	singletons -12, near_duplicates -10.5	0	0	82
+bank/perks/quarterback_b.png	66.0	30	near_duplicates -18.0, singletons -12, banding -4	0	0	69
+bank/perks/second_wind_a.png	67.7	35	near_duplicates -20, singletons -12, doubles -0.34	0	0	101
+bank/perks/second_wind_b.png	73.0	32	near_duplicates -15.0, singletons -12	0	1	93
+bank/perks/shrimpy_a.png	68.0	23	near_duplicates -20, singletons -12	0	0	48
+bank/perks/shrimpy_b.png	67.3	28	near_duplicates -20, singletons -12, doubles -0.7	0	0	55
+bank/perks/speed_demon_a.png	68.1	27	near_duplicates -19.5, singletons -12, doubles -0.42	0	0	74
+bank/perks/speed_demon_b.png	67.7	28	near_duplicates -19.5, singletons -12, doubles -0.83	0	1	71
+bank/perks/springy_a.png	75.7	36	near_duplicates -12.0, singletons -12, doubles -0.34	0	0	92
+bank/perks/springy_b.png	76.0	33	near_duplicates -12.0, singletons -12	0	0	70
+bank/perks/star_badge.png	77.5	31	singletons -12, near_duplicates -10.5	0	0	96
+bank/perks/unbothered_a.png	69.5	24	near_duplicates -19.5, singletons -6.67, banding -4	0	0	30
+bank/perks/unbothered_b.png	67.6	24	near_duplicates -20, singletons -12, doubles -0.43	0	0	46
+bank/set_dressing/apple_crate.png	63.2	50	near_duplicates -20, singletons -12, banding -4	0	0	258
+bank/set_dressing/balloon_bunch.png	73.3	51	near_duplicates -13.5, singletons -12, palette -1.2	0	0	170
+bank/set_dressing/beehive_box.png	64.0	38	near_duplicates -20, singletons -12, banding -4	0	0	219
+bank/set_dressing/bulb_string.png	68.0	43	near_duplicates -20, singletons -12	0	1	208
+bank/set_dressing/bunting.png	68.0	39	near_duplicates -20, singletons -12	0	1	210
+bank/set_dressing/cattails.png	66.0	50	near_duplicates -20, singletons -12, banding -1.24	0	0	343
+bank/set_dressing/cobweb.png	85.0	14	singletons -12, near_duplicates -3.0	0	1	183
+bank/set_dressing/feed_sacks.png	68.5	45	near_duplicates -20, singletons -11.2, banding -0.31	0	0	211
+bank/set_dressing/fence_post_bird.png	66.5	47	near_duplicates -19.5, singletons -12, banding -2.0	0	0	114
+bank/set_dressing/grass_tufts.png	68.0	43	near_duplicates -20, singletons -12	0	0	411
+bank/set_dressing/hay_pile.png	67.3	37	near_duplicates -20, singletons -12, banding -0.7	0	1	246
+bank/set_dressing/haybale_stack.png	68.0	45	near_duplicates -20, singletons -12	0	0	451
+bank/set_dressing/jack_o_lanterns.png	67.1	48	near_duplicates -20, singletons -12, banding -0.9	0	0	339
+bank/set_dressing/ladder.png	66.8	38	near_duplicates -20, singletons -12, banding -1.2	0	0	276
+bank/set_dressing/mailbox.png	68.0	45	near_duplicates -20, singletons -12	0	0	212
+bank/set_dressing/milk_churn.png	64.8	40	near_duplicates -20, singletons -12, banding -3.24	0	0	240
+bank/set_dressing/nest_box.png	68.0	47	near_duplicates -20, singletons -12	0	0	355
+bank/set_dressing/oil_lantern.png	65.2	52	near_duplicates -20, singletons -12, palette -1.6	0	0	322
+bank/set_dressing/picnic_basket.png	68.0	46	near_duplicates -20, singletons -12	0	0	431
+bank/set_dressing/popcorn_cart.png	61.9	53	near_duplicates -20, singletons -12, holes -2.5	0	1	304
+bank/set_dressing/pumpkin_pile.png	67.3	43	near_duplicates -20, singletons -12, banding -0.7	0	0	385
+bank/set_dressing/rope_coil.png	68.0	38	near_duplicates -20, singletons -12	0	0	350
+bank/set_dressing/signpost.png	68.0	33	near_duplicates -20, singletons -12	0	0	184
+bank/set_dressing/snowman.png	70.0	50	near_duplicates -16.5, singletons -12, palette -0.8	0	0	208
+bank/set_dressing/snowy_pine.png	68.0	37	near_duplicates -20, singletons -12	0	0	269
+bank/set_dressing/sunflowers.png	66.4	52	near_duplicates -20, singletons -12, palette -1.6	0	0	379
+bank/set_dressing/ticket_booth.png	66.6	45	near_duplicates -20, singletons -12, banding -1.43	0	0	362
+bank/set_dressing/tire_swing.png	67.0	43	near_duplicates -20, singletons -12, banding -0.97	0	0	216
+bank/set_dressing/tool_rack.png	65.6	52	near_duplicates -20, singletons -12, palette -1.6	0	0	269
+bank/set_dressing/water_pump.png	68.0	26	near_duplicates -20, singletons -12	0	0	212
+bank/set_dressing/wheelbarrow_hay.png	66.8	51	near_duplicates -20, singletons -12, palette -1.2	0	0	293
+bank/set_dressing/wildflowers.png	68.0	46	near_duplicates -20, singletons -12	0	0	333
+bank/weapons/baseball_bat.png	65.9	36	near_duplicates -20, singletons -12, doubles -2.13	0	0	48
+bank/weapons/boomerang.png	68.0	27	near_duplicates -20, singletons -12	0	0	34
+bank/weapons/broom.png	67.3	41	near_duplicates -20, singletons -12, doubles -0.7	0	0	68
+bank/weapons/bubble_wand.png	74.5	37	near_duplicates -13.5, singletons -12	0	0	45
+bank/weapons/bug_spray.png	67.2	47	near_duplicates -20, singletons -12, doubles -0.83	0	0	62
+bank/weapons/butterfly_net.png	68.0	47	near_duplicates -20, singletons -12	0	0	82
+bank/weapons/chicken_on_stick.png	67.4	43	near_duplicates -20, singletons -12, doubles -0.55	0	0	77
+bank/weapons/corn_cannon.png	64.1	51	near_duplicates -20, singletons -12, doubles -2.67	0	0	100
+bank/weapons/corn_shot.png	76.0	20	near_duplicates -12.0, singletons -12	0	0	19
+bank/weapons/cream_pie.png	68.0	46	near_duplicates -20, singletons -12	0	0	67
+bank/weapons/egg_beater.png	66.9	40	near_duplicates -20, singletons -12, doubles -1.14	0	1	50
+bank/weapons/feather_duster.png	65.7	22	near_duplicates -19.5, singletons -12, doubles -2.8	0	0	31
+bank/weapons/fly_swatter.png	68.0	23	near_duplicates -20, singletons -12	0	0	53
+bank/weapons/garden_hose.png	68.0	40	near_duplicates -20, singletons -12	0	0	108
+bank/weapons/giant_spoon.png	68.0	37	near_duplicates -20, singletons -12	0	0	52
+bank/weapons/gnome_on_stick.png	66.6	43	near_duplicates -16.5, singletons -12, doubles -4.85	0	0	52
+bank/weapons/hoe.png	64.7	42	near_duplicates -20, singletons -12, doubles -3.31	0	0	46
+bank/weapons/lasso.png	67.9	48	near_duplicates -20, singletons -12, doubles -0.11	0	0	106
+bank/weapons/leaf_blower.png	67.4	45	near_duplicates -20, singletons -12, doubles -0.6	0	0	81
+bank/weapons/mallet.png	67.4	35	near_duplicates -20, singletons -12, doubles -0.62	0	0	69
+bank/weapons/megaphone.png	68.0	40	near_duplicates -20, singletons -12	0	0	62
+bank/weapons/pea_shooter.png	68.0	32	near_duplicates -20, singletons -12	0	0	67
+bank/weapons/pebble.png	77.5	19	singletons -12, near_duplicates -10.5	0	0	24
+bank/weapons/pie_splat.png	75.2	25	near_duplicates -12.0, singletons -12, doubles -0.83	0	0	47
+bank/weapons/plunger_crossbow.png	67.1	46	near_duplicates -20, singletons -12, doubles -0.88	0	1	61
+bank/weapons/popcorn.png	68.0	30	near_duplicates -20, singletons -12	0	0	53
+bank/weapons/rake.png	67.3	37	near_duplicates -20, singletons -12, doubles -0.68	0	0	59
+bank/weapons/shovel.png	68.0	40	near_duplicates -20, singletons -12	0	0	59
+bank/weapons/slingshot.png	68.0	38	near_duplicates -20, singletons -12	0	0	47
+bank/weapons/slingshot_loaded.png	66.4	44	near_duplicates -20, singletons -12, doubles -1.62	0	0	84
+bank/weapons/spatula.png	68.5	29	near_duplicates -19.5, singletons -12	0	0	42
+bank/weapons/squirt_gun_green.png	68.0	39	near_duplicates -20, singletons -12	0	0	85
+bank/weapons/squirt_gun_orange.png	64.0	32	near_duplicates -20, singletons -12, holes -2.5	0	0	48
+bank/weapons/trumpet.png	64.6	40	near_duplicates -19.5, singletons -12, doubles -3.88	0	0	78
+bank/weapons/umbrella.png	66.9	30	near_duplicates -20, singletons -12, doubles -1.09	0	1	45
+bank/weapons/water_balloon.png	73.0	18	near_duplicates -15.0, singletons -12	0	0	31
