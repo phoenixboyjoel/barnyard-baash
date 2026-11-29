@@ -102,7 +102,7 @@ Joel: "make sure that things have their relevant animations". Every banked subje
 ## Gate: stop here
 
 Before any banked sprite replaces a current one, Joel picks. Then integration is the usual pipeline, one set per commit:
-1. Add the pick to `tools/art/pixellab.py` (crop box).
+1. Run `python tools/bank_clean.py` (already done once; rerun after adding to the bank), and add the pick from `tools/art/pixellab/clean/` to `tools/art/pixellab.py` (crop box).
 2. Run `python tools/gen_art.py pixellab`.
 3. Point the GDScript at `Art.pl(...)`.
 4. Check it in game on a bright farm and a dark one.

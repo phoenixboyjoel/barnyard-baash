@@ -35,12 +35,22 @@ Joel asked for a quality test against the three games the design points at. The 
 3. **Busy play-height backdrops.** On the Pumpkin Patch the pumpkins, jack-o-lanterns and the scarecrow column sit at the same height and value as the fighters, so animals compete with the scenery. Duck Game keeps the area behind the action plain. The backdrop grade shader helps, but this farm is still busy. The PixelLab backdrop candidates add detail rather than remove it, so run them through the same grade and judge them in game, not on contact sheets.
 4. **Outline.** Ours is a 1 px pure ink outline. The bank uses a 1 px very dark brown or navy. At play size they sit together, but mixing both on screen is a style call for Joel.
 
+## Done (2026-11-28, Joel: "do the camera zoom, directional shake and colour cleanup")
+
+- **Group-framing camera** (`Match._group_camera`): during a fight the camera eases in on the living fighters inside the arena, up to 1.3x. It keeps 70 px of room at the sides and 50 px plus the HUD strip at the top and bottom, and never shows past the stage edges. It eases back to 1x between rounds, and the final-KO zoom takes over when it runs. The barn lobby keeps a fixed camera. Off-screen player bubbles and the KO edge sparkle now follow the zoomed view. **SETTINGS > CAMERA ZOOM** turns it off.
+  - Checked in a windowed 4-CPU match (`camera-zoom.png`): grouped fighters are framed at about 1.3x, so a median animal goes from 10.6% to about 13.8% of the screen.
+  - Cost: at 1.3x the pixels scale unevenly, as in Duck Game; snapping to 1.5x steps is the alternative if it shimmers.
+- **Directional shake** (`Juice.shake(amount, dir)`): a damped spring pushes the picture along the hit, knockout, stomp, honk or recoil, then settles in about 0.25 s. The old wobble stays at a third of the strength, or full strength when there's no direction. Peak shake is capped at 6.5 px (2.4% of the view), and shake drops to 60% while 3 or 4 fighters are alive, as ROUNDS does. The SCREEN SHAKE slider still scales all of it.
+- **Colour cleanup** (`tools/bank_clean.py`): merges near-duplicate colours in OKLab, always into an existing colour, never an average. Sprites and animation strips go to at most 12 colours (one shared palette per strip), backdrops to 32. The raw bank stays untouched; the cleaned copies are in `tools/art/pixellab/clean/` and are what integration should import. Medians: junk 29 to 12, hats 30 to 12, weapons 39 to 12, backdrops 53 to 32. `colour-cleanup-sample.png` shows before and after; small accents such as the pumpkin stem keep their colour.
+
+Scorecard after this: check 2 (camera framing) **pass**; check 10 (directional, settles in under 0.3 s) **pass**; check 11 **pass** on peak and on player count. Check 1 (fighter size) improves during play but the possum is still small at 1x.
+
 ## What to do, in order of payoff
 
-1. **Group-framing camera:** zoom to fit the living fighters, about 1.0x to 1.3x, during play. It is the cheapest way to make every animal read bigger, and it is how Duck Game gets 12-15%. The cost: pixels scale unevenly at fractional zoom (Duck Game accepts this), or snap to 1x/1.5x/2x.
-2. **Directional shake that drops with player count:** push the offset along the hit direction and halve it with 3-4 fighters alive, as ROUNDS does.
+1. ~~**Group-framing camera:**~~ done, see above. zoom to fit the living fighters, about 1.0x to 1.3x, during play. It is the cheapest way to make every animal read bigger, and it is how Duck Game gets 12-15%. The cost: pixels scale unevenly at fractional zoom (Duck Game accepts this), or snap to 1x/1.5x/2x.
+2. ~~**Directional shake that drops with player count:**~~ done. push the offset along the hit direction and halve it with 3-4 fighters alive, as ROUNDS does.
 3. **Cap heavy hit-stop at 0.10 s (6 frames).**
-4. **Quantize the bank to <= 12 colours at import** (no visible loss in the test).
+4. ~~**Quantize the bank to <= 12 colours at import**~~ done (`tools/bank_clean.py`) (no visible loss in the test).
 5. **Bigger small animals:** raise the possum, hedgehog and frog to at least 24 px tall in the generator, following the "enlarge the identifying feature" note in `docs/art-process.md`. That's generator work, not PixelLab edits on animals.
 6. **Calm the Pumpkin Patch's play height** (fewer bright pumpkins near the fighters' feet).
 7. **An option to turn off full-screen flashes.**
