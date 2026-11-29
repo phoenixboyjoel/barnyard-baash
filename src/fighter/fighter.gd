@@ -1216,7 +1216,7 @@ func _begin_active() -> void:
 			var life := 0.2 + 0.28 * charge_pct
 			var kb := 300.0 * (1.0 + CHARGE_KB * charge_pct)
 			arena.spawn_shockwaves(global_position, self, kb, 78.0, life, 1.0 + charge_pct * 0.5)
-			Juice.shake(0.3 + 0.2 * charge_pct)
+			Juice.shake(0.3 + 0.2 * charge_pct, Vector2.DOWN)
 			Audio.sfx("stomp")
 			arena.fx.dust(global_position, 8)
 		"dive":
@@ -1245,7 +1245,7 @@ func _begin_active() -> void:
 		"honk":
 			arena.fx.honk_waves(global_position + Vector2(facing * 16.0, -12.0), facing)
 			arena.fx.text_pop(center() + Vector2(facing * 20.0, -20.0), "HONK!", Color.WHITE, true)
-			Juice.shake(0.2 + 0.15 * charge_pct)
+			Juice.shake(0.2 + 0.15 * charge_pct, Vector2(facing, 0.0))
 		"goose_dive":
 			velocity = Vector2(facing * 250.0, 300.0)
 		"spit":
@@ -1968,7 +1968,7 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 	visual.flash(0.1)
 	if armor and kind != &"hazard":
 		Juice.hitstop(0.035)
-		Juice.shake(0.12)
+		Juice.shake(0.12, dir)
 		Audio.sfx("hit_light", -4.0)
 		arena.fx.hit_spark(point, false, Color.WHITE)
 		if planted:
@@ -2021,7 +2021,7 @@ func receive_hit(attacker_slot: int, kb: float, dir: Vector2, rattle_add: int, h
 	if stop <= 0.0:
 		stop = clampf(0.045 + speed * 0.00009, 0.06, 0.13) if heavy else 0.035
 	Juice.hitstop(stop)
-	Juice.shake(clampf(speed / 950.0, 0.25, 0.65) if heavy else 0.12)
+	Juice.shake(clampf(speed / 950.0, 0.25, 0.65) if heavy else 0.12, dir)
 	Controls.rumble(device, 0.35, clampf(speed / 800.0, 0.2, 1.0) if heavy else 0.0, 0.2 if heavy else 0.08)
 	if attacker_slot >= 0:
 		var atk := arena.fighter_for_slot(attacker_slot)

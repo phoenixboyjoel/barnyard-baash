@@ -226,7 +226,7 @@ func use(f: Fighter) -> void:
 			var v2 := Vector2(dir * 360.0, -150.0 if aim >= -0.5 else -340.0)
 			p.setup(f, arena, &"corn", v2, muzzle)
 			Audio.sfx("corn_cannon_boom", -3.0)
-			Juice.shake(0.2)
+			Juice.shake(0.2, Vector2(-dir, 0.0))
 			arena.fx.dust(muzzle, 5)
 			f.velocity.x -= dir * 150.0
 		if uses_left <= 0:
@@ -259,7 +259,7 @@ func use(f: Fighter) -> void:
 		Audio.sfx("airhorn")
 		arena.fx.honk_waves(f.global_position + Vector2(dir * 14.0, -14.0), int(dir))
 		arena.fx.text_pop(f.center() + Vector2(dir * 18.0, -20.0), "HOOONK!", Color.WHITE, true)
-		Juice.shake(0.3)
+		Juice.shake(0.3, Vector2(dir, 0.0))
 		f.velocity.x -= dir * 60.0
 		if uses_left <= 0:
 			f.held_prop = null

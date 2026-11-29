@@ -390,7 +390,17 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_group_camera(delta)
-	camera.offset = Juice.shake_offset.round() / camera.zoom.x
+	# offset the camera against the kick so the picture itself jolts along the hit
+	camera.offset = -Juice.shake_offset.round() / camera.zoom.x
+	Juice.crowd = 0.6 if _alive_count() >= 3 else 1.0
+
+
+func _alive_count() -> int:
+	var n := 0
+	for f in fighters:
+		if f.is_alive():
+			n += 1
+	return n
 
 
 ## The part of the stage the camera shows right now, in world coordinates.
@@ -578,11 +588,11 @@ func _ko(f: Fighter) -> void:
 		fx.sparkle(edge, Const.GOLD)
 		fx.text_pop(edge + Vector2(0, 14), "TWINKLE!", Const.GOLD)
 		Audio.sfx("ko_star")
-		Juice.shake(0.3)
+		Juice.shake(0.3, Vector2.UP)
 	else:
 		fx.ko_blast(edge, (edge - center).normalized(), f.color)
 		Audio.sfx("ko_blast")
-		Juice.shake(0.75)
+		Juice.shake(0.75, (edge - center).normalized())
 		Juice.hitstop(0.09)
 	Audio.voice(f.def.voice_ko, -2.0)
 	if Game.autotest.has("trace"):
