@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS := {
 	"voice": 0.9,
 	"fullscreen": false,
 	"shake": 1.0,
+	"camera_zoom": true,
 	"announcer_voice": true,
 	"outlines": true,
 	"rumble": true,

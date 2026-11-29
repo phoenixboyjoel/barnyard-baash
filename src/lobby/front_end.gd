@@ -38,6 +38,7 @@ func configure(params: Dictionary) -> void:
 
 
 func _ready() -> void:
+	group_camera = false
 	if Game.autotest.has("seed"):
 		rng.seed = int(Game.autotest["seed"])
 	else:

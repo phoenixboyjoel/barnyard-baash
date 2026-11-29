@@ -28,6 +28,11 @@ const RESPAWN_DELAY := 1.3
 const KO_CREDIT := 5.0
 const INTRO_LEN := 3.4
 const PROP_INTERVALS := [0.0, 8.5, 5.0, 2.4]
+## Group-framing camera: max zoom, room around the fighters, ease rate.
+const CAM_MAX_ZOOM := 1.3
+const CAM_MARGIN := Vector2(70.0, 50.0)
+const CAM_HUD_STRIP := 22.0
+const CAM_EASE := 2.5
 const PROP_MAXES := [0, 5, 7, 10]
 ## With round modifiers on Some, this share of rounds is a plain CLASSIC ROUND.
 const CLASSIC_CHANCE := 0.35
@@ -101,6 +106,8 @@ var _round_log: Array[String] = []
 var _last_ko_pos := Vector2(-1, -1)
 var _last_ko_time := -100.0
 var _cam_tw: Tween
+## Group framing (see _group_camera). FrontEnd turns it off: the barn is one fixed room.
+var group_camera := true
 var _picker: PerkPicker
 ## Online: this round's setup as the host chose it (sent to clients).
 var net_round: Dictionary = {}
@@ -381,8 +388,56 @@ func _physics_process(delta: float) -> void:
 	_autotest_tick(delta)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_group_camera(delta)
 	camera.offset = Juice.shake_offset.round() / camera.zoom.x
+
+
+## The part of the stage the camera shows right now, in world coordinates.
+func view_rect() -> Rect2:
+	var size := Const.VIEW / camera.zoom.x
+	return Rect2(camera.position - size * 0.5, size)
+
+
+## Where a world point lands on the screen (CanvasLayer HUD space).
+func world_to_screen(p: Vector2) -> Vector2:
+	return (p - camera.position) * camera.zoom.x + Const.VIEW * 0.5
+
+
+## Duck Game style framing: during a fight the camera eases in on the living
+## fighters (up to CAM_MAX_ZOOM) so small animals read bigger, and never shows
+## past the stage edges. The match-winning zoom (_final_cam) takes over when it runs.
+func _group_camera(delta: float) -> void:
+	if not group_camera or Net.mirroring() or (_cam_tw != null and _cam_tw.is_valid()):
+		return
+	var target_z := 1.0
+	var target_c := Const.VIEW * 0.5
+	if phase == Phase.FIGHT and bool(Game.settings.get("camera_zoom", true)):
+		var box := Rect2()
+		var n := 0
+		for f in fighters:
+			if not f.is_alive() or not f.visible:
+				continue
+			var p := f.center()
+			# fighters flying out of the arena don't drag the camera along
+			if p.x < 0.0 or p.x > Const.VIEW.x or p.y < -40.0 or p.y > Const.VIEW.y:
+				continue
+			box = Rect2(p, Vector2.ZERO) if n == 0 else box.expand(p)
+			n += 1
+		if n > 0:
+			# room around the group, plus the HUD strip along the bottom of the screen
+			box = box.grow_individual(CAM_MARGIN.x, CAM_MARGIN.y + 20.0, CAM_MARGIN.x, CAM_MARGIN.y + CAM_HUD_STRIP)
+			target_z = clampf(minf(Const.VIEW.x / box.size.x, Const.VIEW.y / box.size.y), 1.0, CAM_MAX_ZOOM)
+			target_c = box.get_center()
+	var k := 1.0 - exp(-CAM_EASE * delta)
+	var z := lerpf(camera.zoom.x, target_z, k)
+	if absf(z - 1.0) < 0.002:
+		z = 1.0
+	var half := Const.VIEW * 0.5 / z
+	var c := camera.position.lerp(target_c, k)
+	c = Vector2(clampf(c.x, half.x, Const.VIEW.x - half.x), clampf(c.y, half.y, Const.VIEW.y - half.y))
+	camera.zoom = Vector2(z, z)
+	camera.position = c
 
 
 func _tick_intro() -> void:
@@ -514,7 +569,9 @@ func _ko(f: Fighter) -> void:
 		killer = f.last_attacker
 	var view := Rect2(Vector2.ZERO, Const.VIEW)
 	var p := f.global_position
-	var edge := Vector2(clampf(p.x, 4.0, Const.VIEW.x - 4.0), clampf(p.y, 4.0, Const.VIEW.y - 4.0))
+	# the edge sparkle goes on the edge of what the (possibly zoomed) camera shows
+	var seen := view_rect().grow(-4.0)
+	var edge := Vector2(clampf(p.x, seen.position.x, seen.end.x), clampf(p.y, seen.position.y, seen.end.y))
 	var center := Const.VIEW * 0.5
 	var star := p.y < view.position.y - 20.0 and p.x > 20.0 and p.x < Const.VIEW.x - 20.0
 	if star:

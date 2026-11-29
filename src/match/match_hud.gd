@@ -240,7 +240,7 @@ func _draw_offscreen() -> void:
 	for f in m.fighters:
 		if f.st == Fighter.St.KO or f.eliminated:
 			continue
-		var p := f.center()
+		var p := m.world_to_screen(f.center())
 		var margin := 6.0
 		if p.x >= 0 and p.x <= Const.VIEW.x and p.y >= 0 and p.y <= Const.VIEW.y:
 			continue

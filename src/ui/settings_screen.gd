@@ -1,10 +1,10 @@
 extends Node2D
 ## Volume, display and comfort settings. Saved on exit.
 
-const ROWS := ["master", "music", "sfx", "voice", "fullscreen", "shake", "announcer_voice", "outlines", "rumble", "back"]
+const ROWS := ["master", "music", "sfx", "voice", "fullscreen", "shake", "camera_zoom", "announcer_voice", "outlines", "rumble", "back"]
 const LABELS := {
 	"master": "MASTER VOLUME", "music": "MUSIC", "sfx": "SOUND EFFECTS", "voice": "VOICES",
-	"fullscreen": "FULLSCREEN", "shake": "SCREEN SHAKE", "announcer_voice": "MC HAYSEED BABBLE",
+	"fullscreen": "FULLSCREEN", "shake": "SCREEN SHAKE", "camera_zoom": "CAMERA ZOOM", "announcer_voice": "MC HAYSEED BABBLE",
 	"outlines": "PLAYER OUTLINES", "rumble": "CONTROLLER RUMBLE", "back": "BACK",
 }
 
@@ -22,7 +22,7 @@ func _value(key: String) -> String:
 	match key:
 		"master", "music", "sfx", "voice":
 			return "%d%%" % int(round(float(s[key]) * 100.0))
-		"fullscreen", "announcer_voice", "outlines", "rumble":
+		"fullscreen", "camera_zoom", "announcer_voice", "outlines", "rumble":
 			return "ON" if s.get(key, true) else "OFF"
 		"shake":
 			var v := float(s["shake"])
@@ -41,7 +41,7 @@ func _change(key: String, d: int) -> void:
 		"fullscreen":
 			s[key] = not bool(s[key])
 			Game.apply_settings()
-		"announcer_voice", "outlines", "rumble":
+		"camera_zoom", "announcer_voice", "outlines", "rumble":
 			s[key] = not bool(s.get(key, true))
 		"shake":
 			var v := float(s["shake"])
@@ -93,7 +93,7 @@ func _draw() -> void:
 	TextDraw.panel(self, r, Color(Const.INK, 0.75), Const.CREAM)
 	for i in ROWS.size():
 		var key: String = ROWS[i]
-		var y := 60.0 + i * 16.0
+		var y := 60.0 + i * 15.0
 		if key == "back":
 			var sel := i == _sel
 			TextDraw.centered(self, Art.font_small, 240.0, y + 2.0, "> BACK <" if sel else "BACK", 8, Const.GOLD if sel else Const.CREAM)
