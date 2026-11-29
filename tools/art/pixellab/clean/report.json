@@ -1,0 +1,1650 @@
+{
+ "animations/balloon_bob.png": [
+  25,
+  12
+ ],
+ "animations/bee_swarm_buzz.png": [
+  35,
+  12
+ ],
+ "animations/bulb_string_twinkle.png": [
+  43,
+  12
+ ],
+ "animations/bunting_flutter.png": [
+  47,
+  12
+ ],
+ "animations/burlap_sack_wriggle.png": [
+  26,
+  12
+ ],
+ "animations/catfish_a_leap.png": [
+  64,
+  12
+ ],
+ "animations/coop_hen_a_bob.png": [
+  36,
+  12
+ ],
+ "animations/crow_flap.png": [
+  27,
+  12
+ ],
+ "animations/curse_cloud_swirl.png": [
+  55,
+  12
+ ],
+ "animations/dark_eyes_blink.png": [
+  33,
+  12
+ ],
+ "animations/dinner_bell_ring.png": [
+  40,
+  12
+ ],
+ "animations/dust_wave_burst.png": [
+  16,
+  12
+ ],
+ "animations/farmer_hand_grab.png": [
+  37,
+  12
+ ],
+ "animations/farmer_peek_a_look.png": [
+  74,
+  12
+ ],
+ "animations/firework_fizz.png": [
+  51,
+  12
+ ],
+ "animations/flood_wave_roll.png": [
+  27,
+  12
+ ],
+ "animations/golden_egg_gleam.png": [
+  47,
+  12
+ ],
+ "animations/grain_chute_pour.png": [
+  61,
+  12
+ ],
+ "animations/grass_tufts_sway.png": [
+  45,
+  12
+ ],
+ "animations/hayseed_rap_loop.png": [
+  42,
+  12
+ ],
+ "animations/heat_lines_ripple.png": [
+  20,
+  12
+ ],
+ "animations/hit_spark_burst.png": [
+  30,
+  12
+ ],
+ "animations/hose_jet_spray.png": [
+  43,
+  12
+ ],
+ "animations/hot_egg_flames.png": [
+  40,
+  12
+ ],
+ "animations/jack_o_lanterns_flicker.png": [
+  52,
+  12
+ ],
+ "animations/lasso_loop_spin.png": [
+  31,
+  12
+ ],
+ "animations/light_bulb_flicker.png": [
+  46,
+  12
+ ],
+ "animations/lightning_flash.png": [
+  30,
+  12
+ ],
+ "animations/magic_poof_burst.png": [
+  14,
+  12
+ ],
+ "animations/mud_trough_bubble.png": [
+  44,
+  12
+ ],
+ "animations/music_notes_bob.png": [
+  16,
+  12
+ ],
+ "animations/oil_lantern_flicker.png": [
+  57,
+  12
+ ],
+ "animations/pond_ripples_loop.png": [
+  23,
+  12
+ ],
+ "animations/smoke_puff_fade.png": [
+  15,
+  12
+ ],
+ "animations/spit_blob_wobble.png": [
+  22,
+  12
+ ],
+ "animations/stink_cloud_billow.png": [
+  24,
+  12
+ ],
+ "animations/storm_cloud_rain.png": [
+  30,
+  12
+ ],
+ "animations/sunflowers_sway.png": [
+  57,
+  12
+ ],
+ "animations/tire_swing_sway.png": [
+  43,
+  12
+ ],
+ "animations/tornado_a_spin.png": [
+  107,
+  12
+ ],
+ "animations/tornado_b_spin.png": [
+  97,
+  12
+ ],
+ "animations/tornado_c_spin.png": [
+  64,
+  12
+ ],
+ "animations/tornado_siren_spin.png": [
+  82,
+  12
+ ],
+ "animations/tractor_a_drive.png": [
+  28,
+  12
+ ],
+ "animations/ufo_b_hover.png": [
+  56,
+  12
+ ],
+ "animations/ufo_beam_shimmer.png": [
+  7,
+  7
+ ],
+ "animations/wagon_horse_walk.png": [
+  63,
+  12
+ ],
+ "animations/warn_arrow_bounce.png": [
+  23,
+  12
+ ],
+ "animations/warn_lamp_blink.png": [
+  89,
+  12
+ ],
+ "animations/water_splash_burst.png": [
+  30,
+  12
+ ],
+ "animations/zzz_drift.png": [
+  10,
+  10
+ ],
+ "backdrops/barn_a.png": [
+  29,
+  29
+ ],
+ "backdrops/barn_b.png": [
+  33,
+  32
+ ],
+ "backdrops/barn_c.png": [
+  30,
+  30
+ ],
+ "backdrops/barnyard_a.png": [
+  42,
+  32
+ ],
+ "backdrops/barnyard_b.png": [
+  57,
+  32
+ ],
+ "backdrops/barnyard_c.png": [
+  37,
+  32
+ ],
+ "backdrops/coop_a.png": [
+  30,
+  30
+ ],
+ "backdrops/coop_b.png": [
+  28,
+  28
+ ],
+ "backdrops/coop_c.png": [
+  28,
+  28
+ ],
+ "backdrops/cropcircle_a.png": [
+  49,
+  32
+ ],
+ "backdrops/cropcircle_b.png": [
+  53,
+  32
+ ],
+ "backdrops/cropcircle_c.png": [
+  54,
+  32
+ ],
+ "backdrops/duckpond_a.png": [
+  60,
+  32
+ ],
+ "backdrops/duckpond_b.png": [
+  55,
+  32
+ ],
+ "backdrops/duckpond_c.png": [
+  57,
+  32
+ ],
+ "backdrops/fair_a.png": [
+  62,
+  32
+ ],
+ "backdrops/fair_b.png": [
+  61,
+  32
+ ],
+ "backdrops/fair_c.png": [
+  60,
+  32
+ ],
+ "backdrops/frozen_a.png": [
+  56,
+  32
+ ],
+ "backdrops/frozen_b.png": [
+  61,
+  32
+ ],
+ "backdrops/frozen_c.png": [
+  40,
+  32
+ ],
+ "backdrops/hayloft_a.png": [
+  22,
+  22
+ ],
+ "backdrops/hayloft_b.png": [
+  25,
+  25
+ ],
+ "backdrops/hayloft_c.png": [
+  19,
+  19
+ ],
+ "backdrops/orchard_a.png": [
+  63,
+  32
+ ],
+ "backdrops/orchard_b.png": [
+  52,
+  32
+ ],
+ "backdrops/orchard_c.png": [
+  60,
+  32
+ ],
+ "backdrops/pigpen_a.png": [
+  46,
+  32
+ ],
+ "backdrops/pigpen_b.png": [
+  41,
+  32
+ ],
+ "backdrops/pigpen_c.png": [
+  43,
+  32
+ ],
+ "backdrops/pitch_a.png": [
+  61,
+  32
+ ],
+ "backdrops/pitch_b.png": [
+  58,
+  32
+ ],
+ "backdrops/pitch_c.png": [
+  63,
+  32
+ ],
+ "backdrops/pumpkins_a.png": [
+  61,
+  32
+ ],
+ "backdrops/pumpkins_b.png": [
+  59,
+  32
+ ],
+ "backdrops/pumpkins_c.png": [
+  59,
+  32
+ ],
+ "backdrops/silo_a.png": [
+  48,
+  32
+ ],
+ "backdrops/silo_b.png": [
+  38,
+  32
+ ],
+ "backdrops/silo_c.png": [
+  45,
+  32
+ ],
+ "backdrops/tornado_a.png": [
+  53,
+  32
+ ],
+ "backdrops/tornado_b.png": [
+  57,
+  32
+ ],
+ "backdrops/tornado_c.png": [
+  49,
+  32
+ ],
+ "backdrops/wagon_a.png": [
+  56,
+  32
+ ],
+ "backdrops/wagon_b.png": [
+  56,
+  32
+ ],
+ "backdrops/wagon_c.png": [
+  59,
+  32
+ ],
+ "backdrops/windmill_a.png": [
+  42,
+  32
+ ],
+ "backdrops/windmill_b.png": [
+  39,
+  32
+ ],
+ "backdrops/windmill_c.png": [
+  43,
+  32
+ ],
+ "centrepieces/catfish_a.png": [
+  28,
+  12
+ ],
+ "centrepieces/catfish_b.png": [
+  26,
+  12
+ ],
+ "centrepieces/catfish_c.png": [
+  29,
+  12
+ ],
+ "centrepieces/coop_hen_a.png": [
+  31,
+  12
+ ],
+ "centrepieces/coop_hen_b.png": [
+  30,
+  12
+ ],
+ "centrepieces/coop_hen_c.png": [
+  30,
+  12
+ ],
+ "centrepieces/crow_a.png": [
+  26,
+  12
+ ],
+ "centrepieces/crow_glide.png": [
+  26,
+  12
+ ],
+ "centrepieces/crow_wings_down.png": [
+  26,
+  12
+ ],
+ "centrepieces/crow_wings_up.png": [
+  26,
+  12
+ ],
+ "centrepieces/giant_pumpkin_a.png": [
+  28,
+  12
+ ],
+ "centrepieces/giant_pumpkin_b.png": [
+  29,
+  12
+ ],
+ "centrepieces/giant_pumpkin_c.png": [
+  31,
+  12
+ ],
+ "centrepieces/prize_wheel_a.png": [
+  31,
+  12
+ ],
+ "centrepieces/prize_wheel_b.png": [
+  31,
+  12
+ ],
+ "centrepieces/prize_wheel_c.png": [
+  31,
+  12
+ ],
+ "centrepieces/tornado_a.png": [
+  47,
+  12
+ ],
+ "centrepieces/tornado_b.png": [
+  49,
+  12
+ ],
+ "centrepieces/tornado_c.png": [
+  39,
+  12
+ ],
+ "centrepieces/tractor_a.png": [
+  27,
+  12
+ ],
+ "centrepieces/tractor_b.png": [
+  30,
+  12
+ ],
+ "centrepieces/tractor_c.png": [
+  28,
+  12
+ ],
+ "centrepieces/ufo_a.png": [
+  29,
+  12
+ ],
+ "centrepieces/ufo_b.png": [
+  31,
+  12
+ ],
+ "centrepieces/ufo_c.png": [
+  28,
+  12
+ ],
+ "centrepieces/wagon_horse_a.png": [
+  35,
+  12
+ ],
+ "centrepieces/wagon_horse_b.png": [
+  36,
+  12
+ ],
+ "centrepieces/wagon_horse_c.png": [
+  34,
+  12
+ ],
+ "centrepieces/wagon_horse_d.png": [
+  33,
+  12
+ ],
+ "effects/bee.png": [
+  27,
+  12
+ ],
+ "effects/bee_swarm.png": [
+  29,
+  12
+ ],
+ "effects/confetti.png": [
+  25,
+  12
+ ],
+ "effects/dizzy_ring.png": [
+  34,
+  12
+ ],
+ "effects/dizzy_star.png": [
+  29,
+  12
+ ],
+ "effects/dust_puff.png": [
+  10,
+  10
+ ],
+ "effects/dust_wave.png": [
+  15,
+  12
+ ],
+ "effects/egg_splat.png": [
+  30,
+  12
+ ],
+ "effects/exclaim_sign.png": [
+  19,
+  12
+ ],
+ "effects/feathers.png": [
+  24,
+  12
+ ],
+ "effects/halo.png": [
+  22,
+  12
+ ],
+ "effects/heat_lines.png": [
+  14,
+  12
+ ],
+ "effects/hit_spark.png": [
+  17,
+  12
+ ],
+ "effects/hit_spark_big.png": [
+  27,
+  12
+ ],
+ "effects/ko_burst.png": [
+  24,
+  12
+ ],
+ "effects/lasso_loop.png": [
+  30,
+  12
+ ],
+ "effects/lightning.png": [
+  13,
+  12
+ ],
+ "effects/milk_puddle.png": [
+  20,
+  12
+ ],
+ "effects/music_note.png": [
+  25,
+  12
+ ],
+ "effects/music_notes.png": [
+  14,
+  12
+ ],
+ "effects/slime_puddle.png": [
+  24,
+  12
+ ],
+ "effects/smoke_puff.png": [
+  15,
+  12
+ ],
+ "effects/sparkle_stars.png": [
+  33,
+  12
+ ],
+ "effects/spit_blob.png": [
+  22,
+  12
+ ],
+ "effects/spit_drops.png": [
+  16,
+  12
+ ],
+ "effects/stink_cloud.png": [
+  23,
+  12
+ ],
+ "effects/stink_puff.png": [
+  21,
+  12
+ ],
+ "effects/straw_bits.png": [
+  24,
+  12
+ ],
+ "effects/sweat_drop.png": [
+  26,
+  12
+ ],
+ "effects/tongue_tip.png": [
+  23,
+  12
+ ],
+ "effects/warn_arrow.png": [
+  20,
+  12
+ ],
+ "effects/water_splash.png": [
+  26,
+  12
+ ],
+ "effects/wave_crest.png": [
+  25,
+  12
+ ],
+ "effects/wind_gust.png": [
+  7,
+  7
+ ],
+ "effects/zzz.png": [
+  10,
+  10
+ ],
+ "happenings/burlap_sack.png": [
+  26,
+  12
+ ],
+ "happenings/curse_cloud.png": [
+  31,
+  12
+ ],
+ "happenings/dark_eyes.png": [
+  25,
+  12
+ ],
+ "happenings/dinner_bell.png": [
+  33,
+  12
+ ],
+ "happenings/farmer_hand.png": [
+  28,
+  12
+ ],
+ "happenings/farmer_hat_peek.png": [
+  29,
+  12
+ ],
+ "happenings/farmer_peek_a.png": [
+  53,
+  12
+ ],
+ "happenings/farmer_peek_b.png": [
+  59,
+  12
+ ],
+ "happenings/farmer_peek_c.png": [
+  59,
+  12
+ ],
+ "happenings/flood_wave.png": [
+  25,
+  12
+ ],
+ "happenings/gold_haystack.png": [
+  31,
+  12
+ ],
+ "happenings/hay_crown.png": [
+  35,
+  12
+ ],
+ "happenings/light_bulb.png": [
+  36,
+  12
+ ],
+ "happenings/magic_poof.png": [
+  14,
+  12
+ ],
+ "happenings/plaid_sleeve.png": [
+  25,
+  12
+ ],
+ "happenings/slop_trough.png": [
+  26,
+  12
+ ],
+ "happenings/storm_cloud.png": [
+  26,
+  12
+ ],
+ "happenings/tornado_siren.png": [
+  33,
+  12
+ ],
+ "hats/bandana.png": [
+  35,
+  12
+ ],
+ "hats/beekeeper_hat.png": [
+  23,
+  12
+ ],
+ "hats/beret.png": [
+  28,
+  12
+ ],
+ "hats/bird_nest.png": [
+  35,
+  12
+ ],
+ "hats/bowler_hat.png": [
+  12,
+  12
+ ],
+ "hats/bunny_ears.png": [
+  33,
+  12
+ ],
+ "hats/cabbage_leaf.png": [
+  23,
+  12
+ ],
+ "hats/cheese_wedge.png": [
+  29,
+  12
+ ],
+ "hats/corn_cob_hat.png": [
+  31,
+  12
+ ],
+ "hats/cupcake_hat.png": [
+  33,
+  12
+ ],
+ "hats/deerstalker.png": [
+  28,
+  12
+ ],
+ "hats/devil_horns.png": [
+  31,
+  12
+ ],
+ "hats/fez.png": [
+  30,
+  12
+ ],
+ "hats/fishbowl_helmet.png": [
+  39,
+  12
+ ],
+ "hats/flower_pot.png": [
+  32,
+  12
+ ],
+ "hats/football_helmet.png": [
+  40,
+  12
+ ],
+ "hats/jack_o_lantern.png": [
+  34,
+  12
+ ],
+ "hats/jester_hat.png": [
+  25,
+  12
+ ],
+ "hats/knight_helmet.png": [
+  37,
+  12
+ ],
+ "hats/mortarboard.png": [
+  21,
+  12
+ ],
+ "hats/mushroom_cap.png": [
+  30,
+  12
+ ],
+ "hats/newsboy_cap.png": [
+  24,
+  12
+ ],
+ "hats/police_cap.png": [
+  26,
+  12
+ ],
+ "hats/reindeer_antlers.png": [
+  39,
+  12
+ ],
+ "hats/sailor_cap.png": [
+  29,
+  12
+ ],
+ "hats/santa_hat.png": [
+  35,
+  12
+ ],
+ "hats/tiara.png": [
+  22,
+  12
+ ],
+ "hats/tin_foil_hat.png": [
+  26,
+  12
+ ],
+ "hats/trucker_cap.png": [
+  35,
+  12
+ ],
+ "hats/unicorn_horn.png": [
+  25,
+  12
+ ],
+ "hats/witch_hat.png": [
+  17,
+  12
+ ],
+ "hats/wizard_hat.png": [
+  30,
+  12
+ ],
+ "hayseed/cry_laughing_a.png": [
+  31,
+  12
+ ],
+ "hayseed/cry_laughing_b.png": [
+  31,
+  12
+ ],
+ "hayseed/cry_laughing_c.png": [
+  31,
+  12
+ ],
+ "hayseed/laughing_a.png": [
+  31,
+  12
+ ],
+ "hayseed/laughing_b.png": [
+  31,
+  12
+ ],
+ "hayseed/laughing_c.png": [
+  31,
+  12
+ ],
+ "hayseed/mouth_open_a.png": [
+  31,
+  12
+ ],
+ "hayseed/mouth_open_b.png": [
+  31,
+  12
+ ],
+ "hayseed/mouth_open_c.png": [
+  31,
+  12
+ ],
+ "hayseed/neutral_a.png": [
+  31,
+  12
+ ],
+ "hayseed/neutral_b.png": [
+  31,
+  12
+ ],
+ "hayseed/neutral_c.png": [
+  31,
+  12
+ ],
+ "hayseed/shocked_a.png": [
+  31,
+  12
+ ],
+ "hayseed/shocked_b.png": [
+  31,
+  12
+ ],
+ "hayseed/shocked_c.png": [
+  31,
+  12
+ ],
+ "hayseed/shouting_a.png": [
+  31,
+  12
+ ],
+ "hayseed/shouting_b.png": [
+  31,
+  12
+ ],
+ "hayseed/shouting_c.png": [
+  31,
+  12
+ ],
+ "hayseed/smirk_a.png": [
+  31,
+  12
+ ],
+ "hayseed/smirk_b.png": [
+  31,
+  12
+ ],
+ "hayseed/smirk_c.png": [
+  31,
+  12
+ ],
+ "hayseed/winking_a.png": [
+  31,
+  12
+ ],
+ "hayseed/winking_b.png": [
+  31,
+  12
+ ],
+ "hayseed/winking_c.png": [
+  31,
+  12
+ ],
+ "hazards/blank_card.png": [
+  26,
+  12
+ ],
+ "hazards/grain_chute.png": [
+  49,
+  12
+ ],
+ "hazards/hose_coil_nozzle.png": [
+  50,
+  12
+ ],
+ "hazards/hose_jet.png": [
+  37,
+  12
+ ],
+ "hazards/ice_patch.png": [
+  11,
+  11
+ ],
+ "hazards/icicle.png": [
+  21,
+  12
+ ],
+ "hazards/mud_trough.png": [
+  38,
+  12
+ ],
+ "hazards/pond_ripples.png": [
+  23,
+  12
+ ],
+ "hazards/ready_lamp_green.png": [
+  44,
+  12
+ ],
+ "hazards/support_post.png": [
+  23,
+  12
+ ],
+ "hazards/tree_trunk.png": [
+  26,
+  12
+ ],
+ "hazards/ufo_beam.png": [
+  6,
+  6
+ ],
+ "hazards/warn_lamp_red.png": [
+  46,
+  12
+ ],
+ "hazards/wheel_pointer.png": [
+  43,
+  12
+ ],
+ "hazards/windmill_blade.png": [
+  50,
+  12
+ ],
+ "hazards/windmill_hub.png": [
+  30,
+  12
+ ],
+ "junk/air_horn.png": [
+  39,
+  12
+ ],
+ "junk/anvil.png": [
+  26,
+  12
+ ],
+ "junk/apple.png": [
+  27,
+  12
+ ],
+ "junk/balloon.png": [
+  25,
+  12
+ ],
+ "junk/banana_peel.png": [
+  29,
+  12
+ ],
+ "junk/bananas.png": [
+  31,
+  12
+ ],
+ "junk/beehive.png": [
+  30,
+  12
+ ],
+ "junk/bowling_ball.png": [
+  16,
+  12
+ ],
+ "junk/bread_loaf.png": [
+  31,
+  12
+ ],
+ "junk/bucket.png": [
+  17,
+  12
+ ],
+ "junk/cactus_pot.png": [
+  35,
+  12
+ ],
+ "junk/carrot.png": [
+  34,
+  12
+ ],
+ "junk/cheese_wheel.png": [
+  32,
+  12
+ ],
+ "junk/coconut.png": [
+  22,
+  12
+ ],
+ "junk/corn_cob.png": [
+  34,
+  12
+ ],
+ "junk/durian.png": [
+  33,
+  12
+ ],
+ "junk/egg.png": [
+  19,
+  12
+ ],
+ "junk/eggplant.png": [
+  22,
+  12
+ ],
+ "junk/feed_sack.png": [
+  21,
+  12
+ ],
+ "junk/firework.png": [
+  33,
+  12
+ ],
+ "junk/fish.png": [
+  27,
+  12
+ ],
+ "junk/fish_bowl.png": [
+  37,
+  12
+ ],
+ "junk/fishing_bobber.png": [
+  28,
+  12
+ ],
+ "junk/football.png": [
+  27,
+  12
+ ],
+ "junk/frying_pan.png": [
+  24,
+  12
+ ],
+ "junk/garden_gnome.png": [
+  40,
+  12
+ ],
+ "junk/golden_egg.png": [
+  38,
+  12
+ ],
+ "junk/haybale.png": [
+  25,
+  12
+ ],
+ "junk/horseshoe.png": [
+  29,
+  12
+ ],
+ "junk/hot_egg.png": [
+  35,
+  12
+ ],
+ "junk/milk_bottle.png": [
+  26,
+  12
+ ],
+ "junk/milk_pail.png": [
+  35,
+  12
+ ],
+ "junk/pineapple.png": [
+  37,
+  12
+ ],
+ "junk/pitchfork.png": [
+  32,
+  12
+ ],
+ "junk/plunger.png": [
+  30,
+  12
+ ],
+ "junk/potato.png": [
+  18,
+  12
+ ],
+ "junk/pumpkin.png": [
+  33,
+  12
+ ],
+ "junk/rolling_pin.png": [
+  27,
+  12
+ ],
+ "junk/rubber_boot.png": [
+  23,
+  12
+ ],
+ "junk/rubber_chicken.png": [
+  39,
+  12
+ ],
+ "junk/rubber_duck.png": [
+  30,
+  12
+ ],
+ "junk/sock.png": [
+  22,
+  12
+ ],
+ "junk/tin_can.png": [
+  34,
+  12
+ ],
+ "junk/tire.png": [
+  27,
+  12
+ ],
+ "junk/toy_wagon.png": [
+  29,
+  12
+ ],
+ "junk/watering_can.png": [
+  21,
+  12
+ ],
+ "junk/watermelon.png": [
+  34,
+  12
+ ],
+ "junk/wooden_crate.png": [
+  22,
+  12
+ ],
+ "perks/beefcake_a.png": [
+  28,
+  12
+ ],
+ "perks/beefcake_b.png": [
+  28,
+  12
+ ],
+ "perks/big_bones_a.png": [
+  18,
+  12
+ ],
+ "perks/big_bones_b.png": [
+  20,
+  12
+ ],
+ "perks/bulldozer_a.png": [
+  37,
+  12
+ ],
+ "perks/bulldozer_b.png": [
+  41,
+  12
+ ],
+ "perks/chill_pill_a.png": [
+  25,
+  12
+ ],
+ "perks/chill_pill_b.png": [
+  23,
+  12
+ ],
+ "perks/egg_layer_a.png": [
+  29,
+  12
+ ],
+ "perks/egg_layer_b.png": [
+  36,
+  12
+ ],
+ "perks/gassy_a.png": [
+  17,
+  12
+ ],
+ "perks/gassy_b.png": [
+  21,
+  12
+ ],
+ "perks/glass_cannon_a.png": [
+  34,
+  12
+ ],
+ "perks/glass_cannon_b.png": [
+  33,
+  12
+ ],
+ "perks/glider_a.png": [
+  23,
+  12
+ ],
+ "perks/glider_b.png": [
+  23,
+  12
+ ],
+ "perks/hard_hat_a.png": [
+  26,
+  12
+ ],
+ "perks/hard_hat_b.png": [
+  26,
+  12
+ ],
+ "perks/heavy_lander_a.png": [
+  28,
+  12
+ ],
+ "perks/heavy_lander_b.png": [
+  29,
+  12
+ ],
+ "perks/jetpack_a.png": [
+  39,
+  12
+ ],
+ "perks/jetpack_b.png": [
+  38,
+  12
+ ],
+ "perks/last_laugh_a.png": [
+  35,
+  12
+ ],
+ "perks/last_laugh_b.png": [
+  38,
+  12
+ ],
+ "perks/lucky_clover_a.png": [
+  20,
+  12
+ ],
+ "perks/lucky_clover_b.png": [
+  20,
+  12
+ ],
+ "perks/magnet_a.png": [
+  34,
+  12
+ ],
+ "perks/magnet_b.png": [
+  27,
+  12
+ ],
+ "perks/porcupine_a.png": [
+  32,
+  12
+ ],
+ "perks/porcupine_b.png": [
+  36,
+  12
+ ],
+ "perks/quarterback_a.png": [
+  36,
+  12
+ ],
+ "perks/quarterback_b.png": [
+  30,
+  12
+ ],
+ "perks/second_wind_a.png": [
+  35,
+  12
+ ],
+ "perks/second_wind_b.png": [
+  32,
+  12
+ ],
+ "perks/shrimpy_a.png": [
+  23,
+  12
+ ],
+ "perks/shrimpy_b.png": [
+  28,
+  12
+ ],
+ "perks/speed_demon_a.png": [
+  27,
+  12
+ ],
+ "perks/speed_demon_b.png": [
+  28,
+  12
+ ],
+ "perks/springy_a.png": [
+  36,
+  12
+ ],
+ "perks/springy_b.png": [
+  33,
+  12
+ ],
+ "perks/star_badge.png": [
+  31,
+  12
+ ],
+ "perks/unbothered_a.png": [
+  24,
+  12
+ ],
+ "perks/unbothered_b.png": [
+  24,
+  12
+ ],
+ "set_dressing/apple_crate.png": [
+  50,
+  12
+ ],
+ "set_dressing/balloon_bunch.png": [
+  51,
+  12
+ ],
+ "set_dressing/beehive_box.png": [
+  38,
+  12
+ ],
+ "set_dressing/bulb_string.png": [
+  43,
+  12
+ ],
+ "set_dressing/bunting.png": [
+  39,
+  12
+ ],
+ "set_dressing/cattails.png": [
+  50,
+  12
+ ],
+ "set_dressing/cobweb.png": [
+  14,
+  12
+ ],
+ "set_dressing/feed_sacks.png": [
+  45,
+  12
+ ],
+ "set_dressing/fence_post_bird.png": [
+  47,
+  12
+ ],
+ "set_dressing/grass_tufts.png": [
+  43,
+  12
+ ],
+ "set_dressing/hay_pile.png": [
+  37,
+  12
+ ],
+ "set_dressing/haybale_stack.png": [
+  45,
+  12
+ ],
+ "set_dressing/jack_o_lanterns.png": [
+  48,
+  12
+ ],
+ "set_dressing/ladder.png": [
+  38,
+  12
+ ],
+ "set_dressing/mailbox.png": [
+  45,
+  12
+ ],
+ "set_dressing/milk_churn.png": [
+  40,
+  12
+ ],
+ "set_dressing/nest_box.png": [
+  47,
+  12
+ ],
+ "set_dressing/oil_lantern.png": [
+  52,
+  12
+ ],
+ "set_dressing/picnic_basket.png": [
+  46,
+  12
+ ],
+ "set_dressing/popcorn_cart.png": [
+  53,
+  12
+ ],
+ "set_dressing/pumpkin_pile.png": [
+  43,
+  12
+ ],
+ "set_dressing/rope_coil.png": [
+  38,
+  12
+ ],
+ "set_dressing/signpost.png": [
+  33,
+  12
+ ],
+ "set_dressing/snowman.png": [
+  50,
+  12
+ ],
+ "set_dressing/snowy_pine.png": [
+  37,
+  12
+ ],
+ "set_dressing/sunflowers.png": [
+  52,
+  12
+ ],
+ "set_dressing/ticket_booth.png": [
+  45,
+  12
+ ],
+ "set_dressing/tire_swing.png": [
+  43,
+  12
+ ],
+ "set_dressing/tool_rack.png": [
+  52,
+  12
+ ],
+ "set_dressing/water_pump.png": [
+  26,
+  12
+ ],
+ "set_dressing/wheelbarrow_hay.png": [
+  51,
+  12
+ ],
+ "set_dressing/wildflowers.png": [
+  46,
+  12
+ ],
+ "weapons/baseball_bat.png": [
+  36,
+  12
+ ],
+ "weapons/boomerang.png": [
+  27,
+  12
+ ],
+ "weapons/broom.png": [
+  41,
+  12
+ ],
+ "weapons/bubble_wand.png": [
+  37,
+  12
+ ],
+ "weapons/bug_spray.png": [
+  47,
+  12
+ ],
+ "weapons/butterfly_net.png": [
+  47,
+  12
+ ],
+ "weapons/chicken_on_stick.png": [
+  43,
+  12
+ ],
+ "weapons/corn_cannon.png": [
+  51,
+  12
+ ],
+ "weapons/corn_shot.png": [
+  20,
+  12
+ ],
+ "weapons/cream_pie.png": [
+  46,
+  12
+ ],
+ "weapons/egg_beater.png": [
+  40,
+  12
+ ],
+ "weapons/feather_duster.png": [
+  22,
+  12
+ ],
+ "weapons/fly_swatter.png": [
+  23,
+  12
+ ],
+ "weapons/garden_hose.png": [
+  40,
+  12
+ ],
+ "weapons/giant_spoon.png": [
+  37,
+  12
+ ],
+ "weapons/gnome_on_stick.png": [
+  43,
+  12
+ ],
+ "weapons/hoe.png": [
+  42,
+  12
+ ],
+ "weapons/lasso.png": [
+  48,
+  12
+ ],
+ "weapons/leaf_blower.png": [
+  45,
+  12
+ ],
+ "weapons/mallet.png": [
+  35,
+  12
+ ],
+ "weapons/megaphone.png": [
+  40,
+  12
+ ],
+ "weapons/pea_shooter.png": [
+  32,
+  12
+ ],
+ "weapons/pebble.png": [
+  19,
+  12
+ ],
+ "weapons/pie_splat.png": [
+  25,
+  12
+ ],
+ "weapons/plunger_crossbow.png": [
+  46,
+  12
+ ],
+ "weapons/popcorn.png": [
+  30,
+  12
+ ],
+ "weapons/rake.png": [
+  37,
+  12
+ ],
+ "weapons/shovel.png": [
+  40,
+  12
+ ],
+ "weapons/slingshot.png": [
+  38,
+  12
+ ],
+ "weapons/slingshot_loaded.png": [
+  44,
+  12
+ ],
+ "weapons/spatula.png": [
+  29,
+  12
+ ],
+ "weapons/squirt_gun_green.png": [
+  39,
+  12
+ ],
+ "weapons/squirt_gun_orange.png": [
+  32,
+  12
+ ],
+ "weapons/trumpet.png": [
+  40,
+  12
+ ],
+ "weapons/umbrella.png": [
+  30,
+  12
+ ],
+ "weapons/water_balloon.png": [
+  18,
+  12
+ ]
+}
