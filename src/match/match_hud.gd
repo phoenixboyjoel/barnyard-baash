@@ -179,12 +179,11 @@ func _draw_cards() -> void:
 		_c.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), col)
 		var ic := _icon(s)
 		if ic != null and f != null:
-			var src := Rect2(Vector2.ZERO, ic.get_size())
+			# crop around each animal's own head (tall animals like the goose used to lose
+			# the top of the head to a fixed crop measured up from the feet)
 			var cell := Art.sheet_cell(f.def.id)
-			var org := Art.sheet_origin(f.def.id)
-			var crop := Rect2(org.x - 14.0, org.y - 22.0, 28.0, 22.0).intersection(Rect2(Vector2.ZERO, cell))
-			src = crop
-			_c.draw_texture_rect_region(ic, Rect2(r.position + Vector2(4, -7), crop.size), src, Color(1, 1, 1, 0.35) if dead else Color.WHITE)
+			var crop := Art.head_box(f.def.id, Vector2(26, 21)).intersection(Rect2(Vector2.ZERO, cell))
+			_c.draw_texture_rect_region(ic, Rect2(r.position + Vector2(4, r.size.y - 1.0 - crop.size.y), crop.size), crop, Color(1, 1, 1, 0.35) if dead else Color.WHITE)
 		var name := Game.slot_name(s)
 		TextDraw.draw(_c, font, r.position + Vector2(33, 8), name, 8, col.lightened(0.2), Const.INK)
 		var owned: Array = Game.perks[s]
