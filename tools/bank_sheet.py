@@ -103,6 +103,34 @@ def main() -> None:
         sheet(frames, checks, labels, out / "sheet.png", scale)
         bad = [i for i, c in enumerate(checks) if c["flag"]]
         print(f"{n} frames, flagged {bad}")
+    elif a[0] == "anim":
+        # anim JOB SET NAME FRAMES OUT_DIR: an animate_image result (frame 0 is the
+        # input) -> one horizontal strip in the bank, plus a 4x GIF to look at
+        jid, set_, name, n, out = a[1], a[2], a[3], int(a[4]), Path(a[5])
+        out.mkdir(parents=True, exist_ok=True)
+        frames = []
+        for i in range(n + 1):
+            f = out / f"{name}_{i}.png"
+            if not f.exists():
+                _get(IMAGE_URL.format(jid=jid, i=i), f)
+            frames.append(Image.open(f).convert("RGBA"))
+        w, h = frames[0].size
+        strip = Image.new("RGBA", (w * len(frames), h), (0, 0, 0, 0))
+        for i, fr in enumerate(frames):
+            strip.alpha_composite(fr, (i * w, 0))
+        dst = BANK / set_
+        dst.mkdir(parents=True, exist_ok=True)
+        strip.save(dst / f"{name}.png")
+        big = [Image.alpha_composite(Image.new("RGBA", fr.size, (96, 104, 112, 255)), fr)
+               .resize((w * 4, h * 4), Image.Resampling.NEAREST) for fr in frames]
+        big[0].save(out / f"{name}.gif", save_all=True, append_images=big[1:], duration=120, loop=0)
+        ledger_f = BANK / "ledger.json"
+        ledger = json.loads(ledger_f.read_text()) if ledger_f.exists() else []
+        ledger.append({"file": f"bank/{set_}/{name}.png", "id": jid, "index": f"0-{n}",
+                       "prompt": f"animate_image, {n} frames + input frame 0, {w}x{h} each",
+                       "bbox": [w, h], "colors": None})
+        ledger_f.write_text(json.dumps(ledger, indent=1))
+        print(f"{name}: {n + 1} frames of {w}x{h}")
     elif a[0] == "keep":
         out, set_ = Path(a[1]), a[2]
         meta = json.loads((out / "checks.json").read_text())
