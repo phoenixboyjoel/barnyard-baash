@@ -3969,5 +3969,566 @@
    9
   ],
   "colors": 26
+ },
+ {
+  "file": "bank/animations/tornado_a_spin.png",
+  "id": "f56b4df7-0c48-4d35-b4fb-d0a07483cc3d",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 72x180 each",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/wagon_horse_walk.png",
+  "id": "be29544c-cfd8-48d6-8b9d-2a4cf14eb774",
+  "index": "0-8",
+  "prompt": "animate_image, 8 frames + input frame 0, 128x128 each",
+  "bbox": [
+   128,
+   128
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/ufo_b_hover.png",
+  "id": "d14560c3-1417-4617-80a3-cd61c17db89d",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 128x128 each",
+  "bbox": [
+   128,
+   128
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/catfish_a_leap.png",
+  "id": "002cd23e-95a4-4051-bec4-a311390b4b1b",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 128x128 each",
+  "bbox": [
+   128,
+   128
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/coop_hen_a_bob.png",
+  "id": "b1b20ef3-2ed0-4b21-bfc8-1a12cab4fe31",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/crow_flap.png",
+  "id": "f2d04907-55b9-4a9e-9e2b-9447685aff37",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/farmer_peek_a_look.png",
+  "id": "b82a7545-a0fa-48e7-88f7-83202b7060fc",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 128x96 each",
+  "bbox": [
+   128,
+   96
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/tractor_a_drive.png",
+  "id": "d331cebe-1c7b-4bf0-90a4-4b4ccb315273",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/tornado_b_spin.png",
+  "id": "5e63cf12-e4ac-4bdd-9cf5-b589a89261c5",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 72x180 each",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/tornado_c_spin.png",
+  "id": "4aeb3282-d16d-454a-9c68-891266df240e",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 72x180 each",
+  "bbox": [
+   72,
+   180
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/stink_cloud_billow.png",
+  "id": "3c734763-e715-4c18-9d12-51cd119f28fe",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/dinner_bell_ring.png",
+  "id": "85864d21-e87e-4ef5-822b-47b893578c42",
+  "index": "0-6",
+  "prompt": "animate_image, 6 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/farmer_hand_grab.png",
+  "id": "5cb99683-fef3-495e-b9f2-c6af6d86b829",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/flood_wave_roll.png",
+  "id": "ceaa8032-b7c3-49cf-a18d-516a6a136191",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/dark_eyes_blink.png",
+  "id": "acb11b9b-9059-4601-acdc-41972f28c296",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/magic_poof_burst.png",
+  "id": "583bbafe-746f-461f-b57f-48522aa7044e",
+  "index": "0-6",
+  "prompt": "animate_image, 6 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/curse_cloud_swirl.png",
+  "id": "de4f7672-ed5e-45f7-9754-d8ea4d9f8386",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/tornado_siren_spin.png",
+  "id": "a20dca5c-78dc-46ad-b355-e4f3ff73b4a4",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/storm_cloud_rain.png",
+  "id": "eaf9acad-f5e5-4468-8100-4719a46a4443",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/light_bulb_flicker.png",
+  "id": "d6921722-f25d-48f2-978a-6c3d0ece4342",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/burlap_sack_wriggle.png",
+  "id": "967ffaa1-b590-48dd-979f-a167b4019bda",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/ufo_beam_shimmer.png",
+  "id": "3272c9be-7468-48d6-85f9-9c43d0eb436f",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/grain_chute_pour.png",
+  "id": "f843e8dd-d78e-4d43-8487-6002d18b7b3d",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/hose_jet_spray.png",
+  "id": "1fb922ad-f314-4f08-abd5-e609adf297c6",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/mud_trough_bubble.png",
+  "id": "bfc79f4f-5cf3-43a2-87d1-7dda61f10a67",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/pond_ripples_loop.png",
+  "id": "33a86580-ccf8-4e7f-8a4a-ccc23f41cce8",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/warn_lamp_blink.png",
+  "id": "18ebac94-c040-41ab-98d6-2aec72fc8445",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/bee_swarm_buzz.png",
+  "id": "5148673c-309e-4d49-8938-b6375b380669",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/dust_wave_burst.png",
+  "id": "f4b5615d-f5ae-4365-bf6a-9bb10afb4736",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/water_splash_burst.png",
+  "id": "b1afa296-5a1f-492b-8bdc-0bb45f8e8804",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/smoke_puff_fade.png",
+  "id": "5716c7de-8308-4272-974a-2c8fa6e3decf",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/hayseed_rap_loop.png",
+  "id": "010701d2-1125-48f1-b001-db8f0bff6fb9",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 24x24 each",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/grass_tufts_sway.png",
+  "id": "d5fc1d90-44b2-4fa1-af53-321fc3a27d11",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/sunflowers_sway.png",
+  "id": "7aa56f34-5eda-47fc-8c79-d8ab92880892",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/tire_swing_sway.png",
+  "id": "669f80d4-84a1-4ce4-9d31-a557f18db423",
+  "index": "0-6",
+  "prompt": "animate_image, 6 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/bulb_string_twinkle.png",
+  "id": "01cb77f0-a5f0-4877-964b-dd45f868e972",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/oil_lantern_flicker.png",
+  "id": "8b671848-4a88-419f-87d4-1103fa9bdf28",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/jack_o_lanterns_flicker.png",
+  "id": "971789c6-ccc8-488e-a989-90cb91718f22",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/bunting_flutter.png",
+  "id": "b836db6b-23ec-48f1-8edb-ace6bd3784b2",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 64x64 each",
+  "bbox": [
+   64,
+   64
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/firework_fizz.png",
+  "id": "85d7fb11-9249-450e-870a-b0ef02b13f87",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 24x24 each",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/hot_egg_flames.png",
+  "id": "db41675a-0946-4e0a-8a30-0c1c910308c2",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 24x24 each",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/warn_arrow_bounce.png",
+  "id": "18a018d5-a2fb-4efd-9b43-496c1ff5f449",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/music_notes_bob.png",
+  "id": "cb5d6cf8-8c31-4493-8cbe-dc9fd75f833a",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/zzz_drift.png",
+  "id": "025b372d-dd52-4bf3-915a-0ddbc9342178",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/heat_lines_ripple.png",
+  "id": "a0e96506-ce47-4822-bfe5-974602e97bbe",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/lightning_flash.png",
+  "id": "28f86bf6-f1a3-4fe2-ba80-459b19fe189c",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/lasso_loop_spin.png",
+  "id": "3f4192c6-68bd-4614-aeb0-ab87c565d72c",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/balloon_bob.png",
+  "id": "29d43181-0899-4349-8e98-6d60f40839d7",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 24x24 each",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/golden_egg_gleam.png",
+  "id": "0adae6c0-b5e6-46e6-ba67-5d7630550ab5",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 24x24 each",
+  "bbox": [
+   24,
+   24
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/spit_blob_wobble.png",
+  "id": "5bffe391-e14f-477d-9922-f0981781c392",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
+ },
+ {
+  "file": "bank/animations/hit_spark_burst.png",
+  "id": "bcfa7885-d875-43f0-945f-67768ab2cc69",
+  "index": "0-4",
+  "prompt": "animate_image, 4 frames + input frame 0, 32x32 each",
+  "bbox": [
+   32,
+   32
+  ],
+  "colors": null
  }
 ]

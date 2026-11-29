@@ -424,3 +424,59 @@ Packs (style references were our own generated sprites; create_1_direction_objec
 | bank/centrepieces/crow_a.png | create_image_pro (multi-candidate canvas) | crow | 8a12d9a9-631f-4f44-9c51-d05ff6c1cab8 [3] |
 | bank/centrepieces/crow_wings_down.png | create_image_pro (multi-candidate canvas) | crow | 8a12d9a9-631f-4f44-9c51-d05ff6c1cab8 [32] |
 | bank/centrepieces/crow_glide.png | create_image_pro (multi-candidate canvas) | crow | 8a12d9a9-631f-4f44-9c51-d05ff6c1cab8 [36] |
+
+Animations (animate_image, 1 to 2 generations each). Each strip is frame 0 = the banked still it was made from, then the generated frames, left to right. Loops were pinned with last_frame = the first frame:
+
+| Raw file | Tool | Frames | Job id |
+|---|---|---|---|
+| bank/animations/tornado_a_spin.png | animate_image | 4 frames + input frame 0, 72x180 each | f56b4df7-0c48-4d35-b4fb-d0a07483cc3d |
+| bank/animations/wagon_horse_walk.png | animate_image | 8 frames + input frame 0, 128x128 each | be29544c-cfd8-48d6-8b9d-2a4cf14eb774 |
+| bank/animations/ufo_b_hover.png | animate_image | 4 frames + input frame 0, 128x128 each | d14560c3-1417-4617-80a3-cd61c17db89d |
+| bank/animations/catfish_a_leap.png | animate_image | 4 frames + input frame 0, 128x128 each | 002cd23e-95a4-4051-bec4-a311390b4b1b |
+| bank/animations/coop_hen_a_bob.png | animate_image | 4 frames + input frame 0, 32x32 each | b1b20ef3-2ed0-4b21-bfc8-1a12cab4fe31 |
+| bank/animations/crow_flap.png | animate_image | 4 frames + input frame 0, 32x32 each | f2d04907-55b9-4a9e-9e2b-9447685aff37 |
+| bank/animations/farmer_peek_a_look.png | animate_image | 4 frames + input frame 0, 128x96 each | b82a7545-a0fa-48e7-88f7-83202b7060fc |
+| bank/animations/tractor_a_drive.png | animate_image | 4 frames + input frame 0, 64x64 each | d331cebe-1c7b-4bf0-90a4-4b4ccb315273 |
+| bank/animations/tornado_b_spin.png | animate_image | 4 frames + input frame 0, 72x180 each | 5e63cf12-e4ac-4bdd-9cf5-b589a89261c5 |
+| bank/animations/tornado_c_spin.png | animate_image | 4 frames + input frame 0, 72x180 each | 4aeb3282-d16d-454a-9c68-891266df240e |
+| bank/animations/stink_cloud_billow.png | animate_image | 4 frames + input frame 0, 32x32 each | 3c734763-e715-4c18-9d12-51cd119f28fe |
+| bank/animations/dinner_bell_ring.png | animate_image | 6 frames + input frame 0, 64x64 each | 85864d21-e87e-4ef5-822b-47b893578c42 |
+| bank/animations/farmer_hand_grab.png | animate_image | 4 frames + input frame 0, 64x64 each | 5cb99683-fef3-495e-b9f2-c6af6d86b829 |
+| bank/animations/flood_wave_roll.png | animate_image | 4 frames + input frame 0, 64x64 each | ceaa8032-b7c3-49cf-a18d-516a6a136191 |
+| bank/animations/dark_eyes_blink.png | animate_image | 4 frames + input frame 0, 64x64 each | acb11b9b-9059-4601-acdc-41972f28c296 |
+| bank/animations/magic_poof_burst.png | animate_image | 6 frames + input frame 0, 64x64 each | 583bbafe-746f-461f-b57f-48522aa7044e |
+| bank/animations/curse_cloud_swirl.png | animate_image | 4 frames + input frame 0, 64x64 each | de4f7672-ed5e-45f7-9754-d8ea4d9f8386 |
+| bank/animations/tornado_siren_spin.png | animate_image | 4 frames + input frame 0, 64x64 each | a20dca5c-78dc-46ad-b355-e4f3ff73b4a4 |
+| bank/animations/storm_cloud_rain.png | animate_image | 4 frames + input frame 0, 64x64 each | eaf9acad-f5e5-4468-8100-4719a46a4443 |
+| bank/animations/light_bulb_flicker.png | animate_image | 4 frames + input frame 0, 64x64 each | d6921722-f25d-48f2-978a-6c3d0ece4342 |
+| bank/animations/burlap_sack_wriggle.png | animate_image | 4 frames + input frame 0, 64x64 each | 967ffaa1-b590-48dd-979f-a167b4019bda |
+| bank/animations/ufo_beam_shimmer.png | animate_image | 4 frames + input frame 0, 64x64 each | 3272c9be-7468-48d6-85f9-9c43d0eb436f |
+| bank/animations/grain_chute_pour.png | animate_image | 4 frames + input frame 0, 64x64 each | f843e8dd-d78e-4d43-8487-6002d18b7b3d |
+| bank/animations/hose_jet_spray.png | animate_image | 4 frames + input frame 0, 64x64 each | 1fb922ad-f314-4f08-abd5-e609adf297c6 |
+| bank/animations/mud_trough_bubble.png | animate_image | 4 frames + input frame 0, 64x64 each | bfc79f4f-5cf3-43a2-87d1-7dda61f10a67 |
+| bank/animations/pond_ripples_loop.png | animate_image | 4 frames + input frame 0, 64x64 each | 33a86580-ccf8-4e7f-8a4a-ccc23f41cce8 |
+| bank/animations/warn_lamp_blink.png | animate_image | 4 frames + input frame 0, 64x64 each | 18ebac94-c040-41ab-98d6-2aec72fc8445 |
+| bank/animations/bee_swarm_buzz.png | animate_image | 4 frames + input frame 0, 32x32 each | 5148673c-309e-4d49-8938-b6375b380669 |
+| bank/animations/dust_wave_burst.png | animate_image | 4 frames + input frame 0, 32x32 each | f4b5615d-f5ae-4365-bf6a-9bb10afb4736 |
+| bank/animations/water_splash_burst.png | animate_image | 4 frames + input frame 0, 32x32 each | b1afa296-5a1f-492b-8bdc-0bb45f8e8804 |
+| bank/animations/smoke_puff_fade.png | animate_image | 4 frames + input frame 0, 32x32 each | 5716c7de-8308-4272-974a-2c8fa6e3decf |
+| bank/animations/hayseed_rap_loop.png | animate_image | 4 frames + input frame 0, 24x24 each | 010701d2-1125-48f1-b001-db8f0bff6fb9 |
+| bank/animations/grass_tufts_sway.png | animate_image | 4 frames + input frame 0, 64x64 each | d5fc1d90-44b2-4fa1-af53-321fc3a27d11 |
+| bank/animations/sunflowers_sway.png | animate_image | 4 frames + input frame 0, 64x64 each | 7aa56f34-5eda-47fc-8c79-d8ab92880892 |
+| bank/animations/tire_swing_sway.png | animate_image | 6 frames + input frame 0, 64x64 each | 669f80d4-84a1-4ce4-9d31-a557f18db423 |
+| bank/animations/bulb_string_twinkle.png | animate_image | 4 frames + input frame 0, 64x64 each | 01cb77f0-a5f0-4877-964b-dd45f868e972 |
+| bank/animations/oil_lantern_flicker.png | animate_image | 4 frames + input frame 0, 64x64 each | 8b671848-4a88-419f-87d4-1103fa9bdf28 |
+| bank/animations/jack_o_lanterns_flicker.png | animate_image | 4 frames + input frame 0, 64x64 each | 971789c6-ccc8-488e-a989-90cb91718f22 |
+| bank/animations/bunting_flutter.png | animate_image | 4 frames + input frame 0, 64x64 each | b836db6b-23ec-48f1-8edb-ace6bd3784b2 |
+| bank/animations/firework_fizz.png | animate_image | 4 frames + input frame 0, 24x24 each | 85d7fb11-9249-450e-870a-b0ef02b13f87 |
+| bank/animations/hot_egg_flames.png | animate_image | 4 frames + input frame 0, 24x24 each | db41675a-0946-4e0a-8a30-0c1c910308c2 |
+| bank/animations/warn_arrow_bounce.png | animate_image | 4 frames + input frame 0, 32x32 each | 18a018d5-a2fb-4efd-9b43-496c1ff5f449 |
+| bank/animations/music_notes_bob.png | animate_image | 4 frames + input frame 0, 32x32 each | cb5d6cf8-8c31-4493-8cbe-dc9fd75f833a |
+| bank/animations/zzz_drift.png | animate_image | 4 frames + input frame 0, 32x32 each | 025b372d-dd52-4bf3-915a-0ddbc9342178 |
+| bank/animations/heat_lines_ripple.png | animate_image | 4 frames + input frame 0, 32x32 each | a0e96506-ce47-4822-bfe5-974602e97bbe |
+| bank/animations/lightning_flash.png | animate_image | 4 frames + input frame 0, 32x32 each | 28f86bf6-f1a3-4fe2-ba80-459b19fe189c |
+| bank/animations/lasso_loop_spin.png | animate_image | 4 frames + input frame 0, 32x32 each | 3f4192c6-68bd-4614-aeb0-ab87c565d72c |
+| bank/animations/balloon_bob.png | animate_image | 4 frames + input frame 0, 24x24 each | 29d43181-0899-4349-8e98-6d60f40839d7 |
+| bank/animations/golden_egg_gleam.png | animate_image | 4 frames + input frame 0, 24x24 each | 0adae6c0-b5e6-46e6-ba67-5d7630550ab5 |
+| bank/animations/spit_blob_wobble.png | animate_image | 4 frames + input frame 0, 32x32 each | 5bffe391-e14f-477d-9922-f0981781c392 |
+| bank/animations/hit_spark_burst.png | animate_image | 4 frames + input frame 0, 32x32 each | bcfa7885-d875-43f0-945f-67768ab2cc69 |
